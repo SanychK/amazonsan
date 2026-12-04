@@ -144,10 +144,10 @@ export async function onRequestGet({ request, params, env }) {
 
   const replaceMeta = (property, content) => {
     const tag = `<meta property="${property}" content="${escapeHtml(content)}">`;
-    const pattern = new RegExp(
-      `<meta\\\\s+property=["']${property}["'][^>]*>`,
-      "i"
-    );
+   const pattern = new RegExp(
+  `<meta\\s+property=["']${property}["'][^>]*>`,
+  "i"
+);
 
     if (pattern.test(html)) {
       html = html.replace(pattern, tag);
