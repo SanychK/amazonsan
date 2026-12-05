@@ -4,10 +4,13 @@ const NAV=[['home','Огляд',LayersIcon],['research','Дослідження'
 function LayersIcon(){return <Sparkles size={17}/>}
 const EMPTY={title:'',brand:'',model:'',url:'',notes:'',tone:'Експертний і зрозумілий',audience:''}
 const load=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_projects')||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+const loadDraft=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_current_draft')||'null');return x&&typeof x==='object'?x:{}}catch{return {}}}
 export default function AIStudio({session,onClose}){
- const [tab,setTab]=useState('home'),[product,setProduct]=useState(EMPTY),[research,setResearch]=useState(null),[copy,setCopy]=useState(null),[seo,setSeo]=useState(null),[translated,setTranslated]=useState(null),[quality,setQuality]=useState(null),[images,setImages]=useState([]),[selected,setSelected]=useState([]),[projects,setProjects]=useState(load),[active,setActive]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[diagnostic,setDiagnostic]=useState(null),[toast,setToast]=useState(''),[settings,setSettings]=useState(()=>{try{return {...{searchDepth:'advanced',maxResults:8},...JSON.parse(localStorage.getItem('amazonsan_ai_settings')||'{}')}}catch{return {searchDepth:'advanced',maxResults:8}}})
+ const [initialDraft]=useState(loadDraft)
+ const [tab,setTab]=useState('home'),[product,setProduct]=useState(()=>({...EMPTY,...(initialDraft.product||{})})),[research,setResearch]=useState(initialDraft.research||null),[copy,setCopy]=useState(initialDraft.copy||null),[seo,setSeo]=useState(initialDraft.seo||null),[translated,setTranslated]=useState(initialDraft.translated||null),[quality,setQuality]=useState(initialDraft.quality||null),[images,setImages]=useState(initialDraft.images||[]),[selected,setSelected]=useState(initialDraft.selected||[]),[projects,setProjects]=useState(load),[active,setActive]=useState(initialDraft.active||''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[diagnostic,setDiagnostic]=useState(null),[toast,setToast]=useState(''),[settings,setSettings]=useState(()=>{try{return {...{searchDepth:'advanced',maxResults:8},...JSON.parse(localStorage.getItem('amazonsan_ai_settings')||'{}')}}catch{return {searchDepth:'advanced',maxResults:8}}})
  useEffect(()=>{localStorage.setItem('amazonsan_ai_projects',JSON.stringify(projects))},[projects])
  useEffect(()=>{localStorage.setItem('amazonsan_ai_settings',JSON.stringify(settings))},[settings])
+ useEffect(()=>{try{localStorage.setItem('amazonsan_ai_current_draft',JSON.stringify({product,research,copy,seo,translated,quality,images,selected,active,updated:new Date().toISOString()}))}catch(e){console.warn('Не вдалося зберегти поточний проєкт AI Studio',e)}},[product,research,copy,seo,translated,quality,images,selected,active])
  const flash=t=>{setToast(t);window.setTimeout(()=>setToast(''),3000)}
  const set=(k,v)=>setProduct(p=>({...p,[k]:v}))
  const call=async(mode,extra={})=>{
