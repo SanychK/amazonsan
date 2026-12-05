@@ -16,7 +16,7 @@ export default function AIStudio({session,onClose}){
   setBusy(mode);setError('')
   try{const r=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode,product,settings,...extra})});const d=await r.json();if(!r.ok)throw Error(d.error||'Помилка запиту');return d}catch(e){setError(e.message);return null}finally{setBusy('')}
  }
- const doResearch=async()=>{const d=await call('research');if(d){setResearch(d);setCopy(null);setSeo(null);setTab('research');flash('Дослідження готове. Перевір джерела й факти.')}}
+ const doResearch=async()=>{const d=await call('research');if(d){setResearch(d);setCopy(null);setSeo(null);setTranslated(null);setQuality(null);setTab('research');flash('Дослідження готове. Перевір джерела й факти.')}}
  const doCopy=async()=>{if(!research){setTab('research');setError('Спочатку досліди товар.');return}const d=await call('copy',{research});if(d){setCopy(d);setTab('content');flash('Контент створено. Перевір перед використанням.')}}
  const doSeo=async()=>{if(!research){setTab('research');setError('Спочатку досліди товар.');return}const d=await call('seo',{research,copy});if(d){setSeo(d);setTab('seo')}}
  const doTranslate=async()=>{if(!copy){setError('Спочатку створи опис товару.');setTab('content');return}const d=await call('translate',{research,copy,targetLanguage:product.targetLanguage||'English'});if(d){setTranslated(d);setTab('translate')}}
