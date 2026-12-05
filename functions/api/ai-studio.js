@@ -12,17 +12,17 @@ const qs={type:'object',properties:{score:{type:'string'},summary:{type:'string'
 function polishCopy(copy,facts){
   const out={...copy};
   const factText=(facts||[]).map(x=>[x.name,x.value,x.evidence].join(' ')).join(' ');
-  const assistantsConfirmed=/\\b(Siri|Alexa|Google Assistant)\\b|голосов(ий|их) асистент/i.test(factText);
+  const assistantsConfirmed=/\b(Siri|Alexa|Google Assistant)\b|голосов(ий|их) асистент/i.test(factText);
   const fixes=[
-    [/діагональю\\s+драйвера/gi,'діаметром динамічного випромінювача'],
-    [/професійний стандарт бездротової передачі(?: аудіо)?\\s+LDAC/gi,'аудіокодек LDAC'],
+    [/діагональю\s+драйвера/gi,'діаметром динамічного випромінювача'],
+    [/професійний стандарт бездротової передачі(?: аудіо)?\s+LDAC/gi,'аудіокодек LDAC'],
     [/підтримку кодеку/gi,'підтримку кодека'],
-    [/\\bкодеку(?=\\s+LDAC)/gi,'кодека'],
+    [/\bкодеку(?=\s+LDAC)/gi,'кодека'],
     [/кейс(?:у)? для переноски/gi,'чохол для транспортування'],
     [/для переноски/gi,'для транспортування'],
     [/у кейсу/gi,'у чохлі'],
     [/завантаження (відбувається|становить)/gi,'заряджання триває'],
-    [/імпеданс\\s+(\\d+)\\s*Ом\\s*\\(включені\\)\\s*\\/\\s*(\\d+)\\s*Ом\\s*\\(вимкнені\\)/gi,'імпеданс становить $1 Ом за ввімкненого пристрою та $2 Ом — за вимкненого']
+    [/імпеданс\s+(\d+)\s*Ом\s*\(включені\)\s*\/\s*(\d+)\s*Ом\s*\(вимкнені\)/gi,'імпеданс становить $1 Ом за ввімкненого пристрою та $2 Ом — за вимкненого']
   ];
   const assistantPattern=/Siri|Alexa|Google Assistant|голосов(ий|их) асистент/iu;
   for(const key of ['description','shortDescription','benefits','useCases','headlines','factCheckNote']){
@@ -30,8 +30,8 @@ function polishCopy(copy,facts){
     let value=out[key];
     for(const [pattern,replacement] of fixes)value=value.replace(pattern,replacement);
     if(!assistantsConfirmed){
-      value=value.split(/(?<=[.!?])\\s+/u).filter(sentence=>!assistantPattern.test(sentence)).join(' ');
-      value=value.split('\\n').filter(line=>!assistantPattern.test(line)).join('\\n');
+      value=value.split(/(?<=[.!?])\s+/u).filter(sentence=>!assistantPattern.test(sentence)).join(' ');
+      value=value.split('\n').filter(line=>!assistantPattern.test(line)).join('\n');
     }
     out[key]=value.trim();
   }
