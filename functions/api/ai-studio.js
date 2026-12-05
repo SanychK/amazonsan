@@ -82,8 +82,19 @@ function polishCopy(copy,facts){
       value=value.replace(/атмосферний оптимізатор тиску/giu,'функція оптимізації звуку з урахуванням атмосферного тиску');
     }
     if(key==='benefits'||key==='useCases'||key==='headlines'){
-      value=value.replace(/\s*•\s*/gu,'\n• ').replace(/\n{2,}/gu,'\n').trim();
+      value=value.replace(/\s*•\s*/gu,'\\n• ').replace(/\\n{2,}/gu,'\\n').trim();
+      value=value.replace(/\\n•\\s*/gu,(_,i)=>'\\n• ');
+      value=value.split('\\n').map(line=>line.replace(/^(•\\s*)([a-zа-яіїєґ])/iu,(_,bullet,letter)=>bullet+letter.toLocaleUpperCase('uk-UA'))).join('\\n');
     }
+    value=value
+      .replace(/швидке заряджання/giu,'швидке заряджання')
+      .replace(/\\.\\s*швидке заряджання/giu,'. Швидке заряджання')
+      .replace(/заряджання триває за (\\d[\\d,.]*)\\s*годин/giu,'повне заряджання триває приблизно $1 години')
+      .replace(/батарея забезпечує/giu,'вбудований акумулятор забезпечує')
+      .replace(/батарея до/giu,'вбудований акумулятор — до')
+      .replace(/для підключення до джерел живлення використовується USB-C/giu,'для заряджання використовується роз’єм USB-C')
+      .replace(/атмосферний оптимізатор покращує звучання у закритому просторі/giu,'функція оптимізації атмосферного тиску адаптує роботу шумопоглинання до умов використання')
+      .replace(/золотим міні-джеком/giu,'міні-джеком');
     out[key]=value.trim();
   }
   return out;
