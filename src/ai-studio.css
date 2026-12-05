@@ -12,3 +12,115 @@
 @media(max-width:1050px){.ais-app{grid-template-columns:210px minmax(0,1fr)}.ais-work{padding:20px}.ais-top{padding:0 20px}.ais-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.ais-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.ais-app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.ais-sidebar{padding:9px 10px;display:block}.ais-brand{padding:0 4px 9px}.ais-brand-mark{width:30px;height:30px}.ais-brand b{font-size:10px}.ais-brand small{font-size:7px}.ais-nav-label,.ais-sidebar-bottom{display:none}.ais-sidebar nav{display:flex;overflow:auto;gap:4px}.ais-sidebar nav button{flex:0 0 auto;padding:8px 9px;font-size:9px;gap:5px}.ais-sidebar nav button svg{width:13px;height:13px}.ais-top{height:58px;flex-basis:58px;padding:0 12px}.ais-top h1{font-size:15px}.ais-top-right>span{display:none}.ais-work{padding:13px 10px}.ais-hero{min-height:255px;padding:22px 17px;align-items:flex-start}.ais-hero h2{font-size:24px}.ais-hero p{font-size:9px;max-width:85%}.ais-hero-graphic{right:-12%;width:55%;opacity:.35}.ais-stats{grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 20px}.ais-stats article{padding:10px}.ais-stats b{font-size:17px}.ais-stats small{font-size:8px}.ais-tools{grid-template-columns:1fr 1fr;gap:7px}.ais-tools>button{padding:11px;min-height:135px}.ais-tools>button>b{font-size:9px}.ais-tools>button>small{font-size:8px}.ais-intro{align-items:flex-start;flex-direction:column;gap:10px}.ais-intro h2{font-size:20px}.ais-fields{grid-template-columns:1fr;gap:11px}.ais-fields .wide{grid-column:auto}.ais-form-bottom{align-items:flex-start;flex-direction:column}.ais-form-bottom .ais-primary{width:100%}.ais-columns{grid-template-columns:1fr}.ais-fact{grid-template-columns:1fr 1fr}.ais-fact em{grid-column:2;justify-self:start}.ais-next{align-items:flex-start;flex-direction:column;gap:11px}.ais-next .ais-primary{width:100%}.ais-inline-settings{flex-direction:column;align-items:stretch}.ais-inline-settings label{width:100%}.ais-content-grid{grid-template-columns:1fr}.ais-content-grid .full{grid-column:auto}.ais-image-grid{grid-template-columns:1fr 1fr;gap:7px}.ais-image-card>div{height:120px}.ais-projects article{gap:7px;padding:9px}.ais-projects .ais-secondary{padding:7px;font-size:8px}.ais-footer{flex-wrap:wrap}.ais-footer button{margin-left:0}.ais-toast{left:10px;right:10px;bottom:10px;justify-content:center}}
 @media(max-width:380px){.ais-image-grid{grid-template-columns:1fr}.ais-hero-graphic{opacity:.2}.ais-tools>button{min-height:145px}.ais-sidebar nav button{font-size:8px;padding:7px}}
+
+
+/* MOBILE EXPERIENCE — AI STUDIO */
+.ais-overlay{height:100vh;height:100dvh;min-height:0}
+.ais-app{min-height:0}
+.ais-work,.ais-sidebar,.ais-main{overscroll-behavior:contain}
+.ais-work{scrollbar-gutter:stable}
+.ais-prose,.ais-card,.ais-summary,.ais-safe,.ais-image-warning,.ais-fact,.ais-next{overflow-wrap:anywhere;word-break:normal}
+.ais-fields input,.ais-fields textarea,.ais-inline-settings select{min-width:0;max-width:100%}
+.ais-primary,.ais-secondary,.ais-card-head>button,.ais-top-right button,.ais-icon{touch-action:manipulation}
+@media(max-width:740px){
+ .ais-overlay{height:100dvh;min-height:0}
+ .ais-app{height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .ais-sidebar{min-width:0;padding:8px 9px 7px;overflow:hidden}
+ .ais-brand{padding:0 3px 8px;min-height:34px}
+ .ais-brand-mark{flex:0 0 30px}
+ .ais-sidebar nav{width:100%;min-width:0;padding:1px 0 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .ais-sidebar nav button{min-height:38px;scroll-snap-align:start;white-space:nowrap}
+ .ais-main{min-height:0}
+ .ais-top{min-width:0;gap:8px}
+ .ais-top>div:first-child{min-width:0}
+ .ais-top h1{max-width:65vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ais-top-right{flex:0 0 auto}
+ .ais-top-right button,.ais-icon{width:40px;height:40px}
+ .ais-work{min-height:0;padding:14px 12px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+ .ais-work>section{width:100%;min-width:0}
+ .ais-hero{min-height:230px;padding:22px 17px}
+ .ais-hero>div:first-child{max-width:100%}
+ .ais-hero h2{font-size:clamp(22px,6vw,27px);line-height:1.16;overflow-wrap:anywhere}
+ .ais-hero p{max-width:100%;font-size:12px;line-height:1.6}
+ .ais-hero-graphic{right:-18%;width:58%;pointer-events:none}
+ .ais-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ais-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ais-tools>button{min-width:0;min-height:142px}
+ .ais-intro{align-items:stretch;gap:12px}
+ .ais-intro>div{min-width:0}
+ .ais-intro h2{font-size:clamp(19px,5.4vw,23px);line-height:1.2;overflow-wrap:anywhere}
+ .ais-intro p{font-size:12px}
+ .ais-intro>span{align-self:flex-start;white-space:normal}
+ .ais-intro>.ais-primary{width:100%;min-height:44px}
+ .ais-card{padding:14px;border-radius:12px}
+ .ais-card-head{align-items:flex-start;flex-wrap:wrap}
+ .ais-card-head>div{min-width:0}
+ .ais-card-head>button,.ais-secondary{min-height:38px}
+ .ais-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ais-fields .wide{grid-column:1}
+ .ais-fields label,.ais-inline-settings label{font-size:12px}
+ .ais-fields input,.ais-fields textarea,.ais-inline-settings select{font-size:16px;min-height:44px}
+ .ais-fields textarea{min-height:94px}
+ .ais-form-bottom{align-items:stretch}
+ .ais-form-bottom>span{font-size:11px;line-height:1.5}
+ .ais-form-bottom .ais-primary{min-height:46px}
+ .ais-result-title{align-items:flex-start;gap:8px;flex-wrap:wrap}
+ .ais-result-title>div{min-width:0;flex:1}
+ .ais-result-title h3{overflow-wrap:anywhere}
+ .ais-columns,.ais-content-grid{grid-template-columns:minmax(0,1fr)}
+ .ais-content-grid .full{grid-column:1}
+ .ais-fact{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px}
+ .ais-fact>b{overflow-wrap:anywhere}
+ .ais-fact em{grid-column:1/-1;justify-self:start}
+ .ais-summary{align-items:flex-start}
+ .ais-next{align-items:stretch}
+ .ais-next .ais-primary{min-height:44px}
+ .ais-inline-settings{align-items:stretch}
+ .ais-inline-settings label{width:100%}
+ .ais-prose{font-size:14px;line-height:1.75}
+ .ais-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ais-image-card{min-width:0}
+ .ais-image-card>div{height:clamp(105px,30vw,150px)}
+ .ais-image-card>section{padding:9px}
+ .ais-image-card label{align-items:flex-start;line-height:1.4}
+ .ais-image-card input{width:18px;height:18px;flex:0 0 auto}
+ .ais-projects article{min-width:0;flex-wrap:wrap}
+ .ais-projects article>div{min-width:calc(100% - 58px)}
+ .ais-projects article .ais-secondary{margin-left:45px}
+ .ais-footer{gap:9px;line-height:1.5}
+ .ais-footer button{min-height:38px}
+ .ais-error{margin-left:10px;margin-right:10px;align-items:flex-start}
+ .ais-toast{bottom:calc(10px + env(safe-area-inset-bottom));font-size:12px;line-height:1.4}
+}
+@media(max-width:480px){
+ .ais-top{height:54px;flex-basis:54px;padding:0 10px}
+ .ais-top h1{font-size:14px;max-width:62vw}
+ .ais-work{padding-left:10px;padding-right:10px}
+ .ais-hero{min-height:215px;padding:20px 15px}
+ .ais-hero-graphic{right:-27%;opacity:.22}
+ .ais-stats{gap:7px}
+ .ais-stats article{padding:10px}
+ .ais-stats .ais-stat-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .ais-tools{gap:7px}
+ .ais-tools>button{padding:10px;min-height:138px}
+ .ais-tools>button>b{font-size:10px;line-height:1.35}
+ .ais-tools>button>small{font-size:9px}
+ .ais-heading h3{font-size:16px}
+ .ais-image-grid{grid-template-columns:minmax(0,1fr)}
+ .ais-image-card>div{height:190px}
+ .ais-fact{grid-template-columns:minmax(0,1fr)}
+ .ais-fact em{grid-column:1}
+ .ais-projects article .ais-secondary{margin-left:0}
+ .ais-footer{align-items:flex-start;flex-direction:column}
+ .ais-footer button{margin-left:0}
+}
+@media(max-width:360px){
+ .ais-brand small{letter-spacing:1.2px}
+ .ais-sidebar nav button{padding:7px 8px;font-size:8px}
+ .ais-top h1{max-width:58vw;font-size:13px}
+ .ais-work{padding-left:8px;padding-right:8px}
+ .ais-hero{padding:18px 13px}
+ .ais-tools{grid-template-columns:minmax(0,1fr)}
+ .ais-tools>button{min-height:0}
+ .ais-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
