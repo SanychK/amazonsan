@@ -63,6 +63,14 @@ function polishCopy(copy,facts){
     if(typeof out[key]!=='string')continue;
     let value=out[key];
     for(const [pattern,replacement] of fixes)value=value.replace(pattern,replacement);
+    value=value
+      .replace(/працюють на батарейці/giu,'мають вбудований акумулятор')
+      .replace(/працює на батарейці/giu,'має вбудований акумулятор')
+      .replace(/належать до динамічного типу з закритою конструкцією/giu,'є закритими динамічними навушниками')
+      .replace(/динамічного типу з закритою конструкцією/giu,'закритої динамічної конструкції');
+    if(!/позолочен|золотист|gold[- ]plated|golden/iu.test(factText)){
+      value=value.replace(/(?:з\s+)?золот(?:им|им\s+L-подібним|истим)\s+роз'ємом/giu,'роз’ємом');
+    }
     if(!assistantsConfirmed){
       value=value.split(/(?<=[.!?])\s+/u).filter(sentence=>!assistantPattern.test(sentence)).join(' ');
       value=value.split('\n').filter(line=>!assistantPattern.test(line)).join('\n');
