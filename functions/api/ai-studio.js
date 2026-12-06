@@ -31,6 +31,17 @@ const cs={type:'object',properties:{description:{type:'string'},shortDescription
 const ss={type:'object',properties:{title:{type:'string'},metaDescription:{type:'string'},keywords:{type:'string'},headings:{type:'string'},searchIntent:{type:'string'},altText:{type:'string'},note:{type:'string'}},required:['title','metaDescription','keywords','headings','searchIntent','altText','note'],additionalProperties:false}
 const ts={type:'object',properties:{translation:{type:'string'},note:{type:'string'}},required:['translation','note'],additionalProperties:false}
 const qs={type:'object',properties:{score:{type:'string'},summary:{type:'string'},issues:{type:'array',items:{type:'string'}},recommendations:{type:'array',items:{type:'string'}}},required:['score','summary','issues','recommendations'],additionalProperties:false}
+function buildUseCases(facts){
+  const text=(facts||[]).map(x=>[x.name,x.value,x.evidence].join(' ')).join(' ');
+  const items=[];
+  const add=(re,line)=>{if(re.test(text)&&!items.includes(line))items.push(line)};
+  add(/активн.{0,30}шумозаглуш|noise.cancel|\bANC\b/iu,'Використання активного шумозаглушення для зменшення зовнішнього шуму.');
+  add(/режим.{0,30}(навколишнього середовища|прозорості)|ambient sound|ambient mode/iu,'Використання режиму навколишнього середовища, щоб чути звуки довкола.');
+  add(/Bluetooth\s*5?\.?\d*|бездротов.{0,30}Bluetooth/iu,'Бездротове підключення до сумісних пристроїв через Bluetooth.');
+  add(/\bLDAC\b/iu,'Бездротове відтворення аудіо з кодеком LDAC на сумісному джерелі.');
+  add(/знімн.{0,25}кабел|кабель.{0,30}(3[,.]?5\s*мм|3[,.]?5-mm|L-подібн)/iu,'Дротове підключення за допомогою знімного кабелю.');
+  return items.slice(0,4).map(x=>'• '+x).join('\n');
+}
 function polishCopy(copy,facts){
   const out={...copy};
   const factText=(facts||[]).map(x=>[x.name,x.value,x.evidence].join(' ')).join(' ');
@@ -117,6 +128,16 @@ function polishCopy(copy,facts){
       .replace(/для підключення до джерел живлення використовується USB-C/giu,'для заряджання використовується роз’єм USB-C')
       .replace(/атмосферний оптимізатор покращує звучання у закритому просторі/giu,'функція оптимізації атмосферного тиску адаптує роботу шумопоглинання до умов використання')
       .replace(/золотим міні-джеком/giu,'міні-джеком');
+    if(key==='useCases'){
+      const safeCases=buildUseCases(facts);
+      value=safeCases||'Окремі сценарії використання не сформовано: у дослідженні недостатньо підтверджених даних.';
+    }
+    value=value
+      .replace(/у комплекті передбачено функції/giu,'навушники мають функції')
+      .replace(/3-х хвилин(?:\s+підключення до джерела)?/giu,'3 хвилин швидкого заряджання')
+      .replace(/3 хвилини заряджання забезпечують/giu,'3 хвилини швидкого заряджання забезпечують')
+      .replace(/3 хвилин швидкого заряджання забезпечують до 3 годин відтворення/giu,'3 хвилини швидкого заряджання забезпечують до 3 годин відтворення')
+      .replace(/30-годинна автономність у режимі активного шумозаглушення та до 40 годин без нього/giu,'до 30 годин роботи з активним шумозаглушенням та до 40 годин без нього');
     out[key]=value.trim();
   }
   return out;
