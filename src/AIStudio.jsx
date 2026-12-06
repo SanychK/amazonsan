@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {ArrowLeft,Search,Sparkles,FileText,Image as ImageIcon,BarChart3,FolderOpen,Settings2,ShieldCheck,Globe2,Plus,Copy,Download,RefreshCw,CheckCircle2,AlertTriangle,ExternalLink,Save,X,ChevronRight,WandSparkles,Target,BookOpen,FileSearch,BadgeCheck,Trash2} from 'lucide-react'
 const NAV=[['home','Огляд',LayersIcon],['research','Дослідження',Search],['content','AI-копірайтер',FileText],['seo','SEO-лабораторія',BarChart3],['translate','Переклад',Globe2],['quality','Контроль якості',BadgeCheck],['images','Фотостудія',ImageIcon],['projects','Проєкти',FolderOpen],['settings','Налаштування',Settings2]]
 function LayersIcon(){return <Sparkles size={17}/>}
+function CopySectionText({value}){const text=String(value||'').trim();const items=text.split(/\s*•\s*/u).map(x=>x.trim()).filter(Boolean);return items.length>1?<ul className="ais-copy-list">{items.map((item,i)=><li key={i}>{item}</li>)}</ul>:<p className="ais-prose">{text}</p>}
 const EMPTY={title:'',brand:'',model:'',url:'',notes:'',tone:'Експертний і зрозумілий',audience:''}
 const load=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_projects')||'[]');return Array.isArray(x)?x:[]}catch{return []}}
 const loadDraft=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_current_draft')||'null');return x&&typeof x==='object'?x:{}}catch{return {}}}
