@@ -44,7 +44,8 @@ const finalProductTitle=()=>{
  const type=String(product.productType||inferProductType([product.title,research?.identity,research?.summary].filter(Boolean).join(' '))).trim();
  const brand=String(product.brand||'').trim(), model=String(product.model||'').trim(), original=String(product.title||'').trim();
  const tail=[brand,model].filter(Boolean).join(' ').trim();
- const candidate=[type,tail].filter(Boolean).join(' ').trim()||original;
+ const startsWithType=type&&original.toLocaleLowerCase('uk-UA').startsWith(type.toLocaleLowerCase('uk-UA'));
+ const candidate=tail?[type,tail].filter(Boolean).join(' ').trim():(type?(startsWithType?original:type+' '+original):original);
  return candidate.replace(/\s+/g,' ');
 };
 
