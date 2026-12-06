@@ -124,3 +124,6 @@
  .ais-tools>button{min-height:0}
  .ais-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+
+.ais-copy-list{margin:0;padding-left:20px;color:#4d5d74;font-size:11px;line-height:1.85;white-space:normal;display:grid;gap:6px}.ais-copy-list li{padding-left:2px}
+@media(max-width:740px){.ais-copy-list{font-size:14px;line-height:1.7;gap:7px}}
