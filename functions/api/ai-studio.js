@@ -164,9 +164,62 @@ const reviewPrompt='Перевір і відредагуй SEO-пакет пер
 const finalSeo=await ai(env,'Ти незалежний SEO-редактор і фактчекер українського каталогу. Перевіряй суворо, не домислюй.',reviewPrompt+'\\n\\nДОЗВОЛЕНІ ФАКТИ: '+JSON.stringify(seoEvidence)+'\\n\\nЧЕРНЕТКА: '+JSON.stringify(draft),'amazonsan_seo_review',ss);
 return json(finalSeo)
 }if(mode==='quality'){
-const confirmed=(research.facts||[]).filter(x=>x&&x.status==='confirmed').map(x=>({name:clean(x.name,120),value:clean(x.value,400),evidence:clean(x.evidence,350)}));
-const disputed=(research.facts||[]).filter(x=>x&&x.status!=='confirmed').map(x=>({name:clean(x.name,120),value:clean(x.value,300),status:x.status,evidence:clean(x.evidence,250)}));
-const copy=clean(b.copy&&b.copy.description,5000),seo=b.seo||{};
-const prompt='Проведи доказовий аудит картки товару. Твоя головна мета — знаходити РЕАЛЬНІ помилки, а не створювати довгий список формальних зауважень. Єдине джерело підтверджених технічних фактів — CONFIRMED FACTS нижче. Для кожної проблеми в issues наведи конкретне твердження з тексту та поясни, який саме факт йому суперечить або чому доказу немає. Якщо такого доказу немає — не називай це помилкою.\\n\\nКРИТИЧНІ ПРАВИЛА:\\n1) Не оголошуй помилкою коректне округлення одиниць: 32.81 ft ≈ 10 м; формулювання «до 10 м» є прийнятним, якщо джерело вказує 32.81 ft. Не вимагай одночасно метричне й імперське значення.\\n2) Не трактуй імпеданс, потужність, автономність та інші параметри без урахування умов вимірювання. Якщо джерело вказує 48 Ом при NC ON і 16 Ом при NC OFF, це не суперечність. Це дві умови. Вважай помилкою лише якщо текст прибрав важливу умову і через це створив неправильне твердження.\\n3) Відсутність підтвердженої функції в описі НЕ є помилкою сама по собі. Не вимагай перелічувати всі функції у маркетинговому тексті. Можеш згадати корисні пропущені можливості лише в recommendations, і тільки якщо вони є в CONFIRMED FACTS та доречні покупцеві.\\n4) НІКОЛИ не пропонуй додати NFC, iOS, Android, Alexa, Google Assistant, DSEE Extreme, датчики чи іншу функцію, якщо її немає серед CONFIRMED FACTS. Не виводь сумісність із загальної поширеності функції або бренду.\\n5) Не плутай відсутність факту в дослідженні з доказом відсутності функції. Якщо характеристика не досліджена — познач її як невідому, але не вимагай додавання.\\n6) SEO оцінюй за природністю, зрозумілістю, релевантністю й відсутністю неприродних повторів. Не називай скорочення NC ON помилкою, якщо воно використане лише у внутрішньому полі технічних характеристик; у заголовку чи метаописі для покупця краще пояснити як «активне шумозаглушення». Не вимагай ключові слова повторювати кілька разів.\\n7) Не називай факт непідтвердженим, якщо він буквально або еквівалентно підтверджений джерелом. Перевір одиниці, діапазони, умови, режими та контекст до формування issue.\\n8) score/status має відображати фактичну серйозність. Якщо немає реальної помилки або є лише дрібні необов’язкові рекомендації — статус Ready або Good, а не Needs Revision. Needs Revision — лише за суттєвої непідтвердженої/суперечливої заяви, неправильної ідентифікації моделі чи серйозної мовної/SEO проблеми.\\n9) issues — тільки доведені проблеми. recommendations — корисні необов’язкові поліпшення; чітко не змішуй їх. Якщо проблем немає, поверни порожній issues. Не вигадуй відсутні помилки заради суворості.\\n\\nПІДТВЕРДЖЕНІ ФАКТИ: '+JSON.stringify(confirmed)+'\\nНЕПІДТВЕРДЖЕНІ/СУПЕРЕЧЛИВІ ДАНІ (не використовувати як факт): '+JSON.stringify(disputed)+'\\nІДЕНТИФІКАЦІЯ: '+clean(research.identity,300)+'\\nОПИС: '+copy+'\\nSEO: '+JSON.stringify(seo)+'\\nПоверни короткий, конкретний аудит українською. У кожному issue процитуй точний фрагмент опису або SEO-поля.';
-return json(await ai(env,'Ти доказовий редактор-фактчекер. Не шукай вигадані недоліки. Точність і справедливість важливіші за кількість зауважень.',prompt,'amazonsan_quality',qs,3200))
+const confirmed=(research.facts||[]).filter(x=>x&&x.status==='confirmed');
+const factText=confirmed.map(x=>[x.name,x.value,x.evidence].join(' ')).join(' ').toLocaleLowerCase('uk-UA');
+const description=clean(b.copy&&b.copy.description,5000);
+const seo=b.seo||{};
+const issues=[];
+const recommendations=[];
+const numberPattern=/(\d+(?:[.,]\d+)?)\s*(метр(?:ів|а|и)?|м\b|feet\b|foot\b|фут(?:ів|а|и)?|ft\b|ом\b|ohm\b|ω\b|год(?:ин(?:и|у)?)?\b|год\b|h\b|хв\b|мм\b|см\b|кг\b|г\b|ггц\b|мгц\b|дб\b|mah\b|мА·?год\b|вт\b|w\b|%)/giu;
+const toNumber=v=>Number(String(v).replace(',','.'));
+const isSupported=(value,unit)=>{
+ const n=toNumber(value);
+ const u=unit.toLocaleLowerCase('uk-UA');
+ const sameNumber=new RegExp('(?:^|[^0-9])'+String(value).replace(',','[,.]')+'(?:$|[^0-9])','i');
+ if(sameNumber.test(factText))return true;
+ if(/^(?:м|метр|метри|метра|метрів)$/.test(u)){
+   const feet=n/0.3048;
+   return Math.abs(feet-32.81)<0.12&&/32[.,]81/.test(factText);
+ }
+ if(/^(?:ft|feet|foot|фут|фута|футів)$/.test(u)){
+   const metres=n*0.3048;
+   return Math.abs(metres-10)<0.06&&/\\b10(?:[.,]0+)?\\s*(?:м|метр)/i.test(factText);
+ }
+ return false;
+};
+for(const match of description.matchAll(numberPattern)){
+ const value=match[1],unit=match[2];
+ if(!isSupported(value,unit)){
+  const fragment=match[0].trim();
+  if(!issues.some(x=>x.includes(fragment)))issues.push('Числовий параметр «'+fragment+'» в описі не знайдено серед підтверджених даних дослідження. Перевір значення та умову вимірювання або вилучи його.');
+ }
+}
+const sensitiveClaims=[
+ [/\\bNFC\\b/i,'NFC'],
+ [/\\bDSEE\\s*Extreme\\b/i,'DSEE Extreme'],
+ [/\\bAlexa\\b/i,'Alexa'],
+ [/Google\\s+Assistant/i,'Google Assistant'],
+ [/\\biOS\\b/i,'iOS'],
+ [/\\bAndroid\\b/i,'Android'],
+ [/атмосферн.{0,30}тиск/i,'датчик атмосферного тиску'],
+ [/\\bLDAC\\b/i,'LDAC'],
+ [/\\bBluetooth\\s*5(?:\\.\\d)?/i,'версія Bluetooth']
+];
+for(const [re,label] of sensitiveClaims){
+ if(re.test(description)&&!re.test(factText)){
+  issues.push('У тексті згадано «'+label+'», але ця функція або сумісність не підтверджена дослідженням.');
+ }
+}
+const title=clean(seo.title,250),meta=clean(seo.metaDescription,500);
+const seoText=(title+' '+meta).toLocaleLowerCase('uk-UA');
+if(/\\bNC\\s*ON\\b/i.test(seoText)){
+ recommendations.push('Для покупця краще розшифрувати NC ON як «активне шумозаглушення», якщо йдеться саме про цей режим.');
+}
+const repeated=(seoText.match(/навушники sony|навушники/g)||[]).length;
+if(repeated>3)issues.push('У SEO-заголовку та метаописі надмірно повторюється ключова фраза «навушники». Скороти повтори.');
+const score=issues.length?'Needs Revision':'Ready';
+const summary=issues.length
+ ?'Знайдено '+issues.length+' конкретн'+(issues.length===1?'у невідповідність':'і невідповідності')+' для перевірки. Інші побажання не блокують картку.'
+ :'Критичних невідповідностей не виявлено. Підтверджені параметри не потребують повторного редагування; картка готова до ручного перегляду.';
+return json({score,summary,issues,recommendations})
 }return json({error:'Невідомий режим.'},400)}catch(e){return json({error:e.message||'Внутрішня помилка AI Studio.'},500)}}
