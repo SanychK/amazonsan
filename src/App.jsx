@@ -6,6 +6,45 @@ import AIStudio from './AIStudio.jsx'
 
 const money = n => n == null || n === '' ? '—' : new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',maximumFractionDigits:0}).format(Number(n))
 const emptyForm = {title:'',brand:'',model:'',category:categories[0].name,subcategory:'',price_uah:'',original_price_uah:'',price_usd:'',description:'',image_url:'',amazon_url:'',sku:'',specs:'',is_new:true,is_popular:false,is_best_seller:false,is_recommended:false,is_exclusive:false,is_editor_pick:false,is_deal_of_day:false,stock_status:'in_stock',status:'published'}
+const inferCatalogPlacement = value => {
+  const s=String(value||'').toLocaleLowerCase('uk-UA');
+  const rules=[
+    [/навуш|headphone|earbud|headset|колонк|speaker|мікрофон|microphone|саундбар|soundbar|підсилювач|аудіоінтерфейс/,'Електроніка','Телевізори та аудіо'],
+    [/смартфон|iphone|телефон|чохол для телефону|захисне скло|galaxy s|pixel phone/,'Електроніка','Смартфони та аксесуари'],
+    [/ноутбук|laptop|macbook|комп’ютер|компьютер|системний блок|моноблок/,'Електроніка','Комп’ютери та ноутбуки'],
+    [/планшет|ipad|електронна книга|e-reader/,'Електроніка','Планшети та електронні книги'],
+    [/телевізор|телевізій|tv\b|проєктор/,'Електроніка','Телевізори та аудіо'],
+    [/фотоапарат|камера|camera|об’єктив|відеокамер/,'Електроніка','Фото та відео'],
+    [/роутер|маршрутизатор|mesh|модем|мережевий адаптер/,'Електроніка','Мережеве обладнання'],
+    [/розумн.*дім|smart home|розумна розет|датчик руху|відеодзвінок/,'Електроніка','Розумний дім'],
+    [/ігров.*миша|ігров.*клавіатур|геймпад|консол|ігров.*гарнітур/,'Електроніка','Ігрова техніка'],
+    [/кабел|адаптер|перехідник|usb hub/,'Електроніка','Кабелі та адаптери'],
+    [/дрил|шуруповерт|шурупокрут|перфоратор|болгарк|шліфувальник|лобзик|електропил/,'Інструменти','Електроінструменти'],
+    [/викрут|плоскогуб|молоток|гайковий ключ|ручний інструмент/,'Інструменти','Ручні інструменти'],
+    [/мультиметр|далекомір|штангенциркул|вимірювальн/,'Інструменти','Вимірювальні прилади'],
+    [/кавовар|кавомашин|блендер|міксер|мультивар|аерогрил|тостер|чайник|кухонн.*комбайн/,'Дім і кухня','Кухонна техніка'],
+    [/пилосос|робот.*пилосос|парова швабра|пароочисник/,'Дім і кухня','Прибирання'],
+    [/ламп|світильник|люстр|led стріч|нічник/,'Дім і кухня','Освітлення'],
+    [/посуд|сковорід|каструл|тарілк|чашк|келих/,'Дім і кухня','Посуд'],
+    [/фен|стайлер|плойк|випрямляч|електробритв|епілятор/,'Краса та догляд','Електроприлади краси'],
+    [/крем|сироватк|маск.*облич|очищенн.*облич|догляд.*облич/,'Краса та догляд','Догляд за обличчям'],
+    [/шампун|кондиціонер для волос|маск.*волос|догляд.*волос/,'Краса та догляд','Догляд за волоссям'],
+    [/кросів|черевик|туфл|сандал|взуття/,'Одяг і взуття','Взуття'],
+    [/рюкзак|валіз|дорожня сумк|чемодан/,'Багаж і подорожі','Рюкзаки'],
+    [/годинник|smartwatch|смартгодинник/,'Ювелірні вироби','Годинники'],
+    [/велосипед|велошолом|велосипедн/,'Спорт і туризм','Велотовари'],
+    [/гантел|фітнес|тренажер|йога|еспандер/,'Спорт і туризм','Фітнес'],
+    [/намет|спальник|туристичн|кемпінг/,'Спорт і туризм','Туризм і кемпінг'],
+    [/іграшк|конструктор|ляльк|пазл/,'Іграшки та хобі','Конструктори'],
+    [/корм для собак|корм для котів|лежанка для|нашийник для|іграшка для котів|іграшка для собак/,'Товари для тварин','Для собак'],
+    [/дитяч.*коляск|підгуз|пляшечк.*дит|товар.*немовля/,'Дитячі товари','Товари для немовлят'],
+    [/ручк|зошит|блокнот|канцеляр|папір/,'Офіс і канцелярія','Канцелярія'],
+    [/мікроскоп|телескоп|синтезатор|гітар|музичн.*інструмент/,'Музика','Музичні інструменти'],
+    [/насіння|добрив|полив|садов.*інструмент|газонокосар/,'Сад і город','Садовий інструмент']
+  ];
+  const match=rules.find(([re])=>re.test(s));
+  return match?{category:match[1],subcategory:match[2]}:{category:'Інше',subcategory:'Інші товари'};
+};
 const normalizeSearchText = value => String(value || '')
   .toLocaleLowerCase('uk-UA')
   .normalize('NFC')
@@ -984,7 +1023,7 @@ AI використовує лише введені дані. Не вигаду�
     </label>
   ))}
 </div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> Завантажити нову іконку<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" onChange={e=>{const f=e.target.files?.[0];if(f){const u=URL.createObjectURL(f);setSiteIcon(u);notify('Попередній перегляд іконки оновлено. Для постійної заміни заміни public/favicon.svg у файлах сайту.')}}}/></label><p className="muted">Поточна версія підтримує попередній перегляд. Для публікації нової іконки заміни favicon.svg та icon.svg у проєкті й опублікуй оновлення.</p></div></div>}
-  {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const title=draft.title.toLocaleLowerCase("uk-UA");const categoryHint=/навуш|колонк|мікрофон|аудіо|телевіз|смартфон|телефон|планшет|ноутбук|sony|samsung|apple|xiaomi/i.test(title)?"Електроніка":/шуруп|дрил|інструмент|bosch|makita|dewalt/i.test(title)?"Інструменти":/куртк|взут|одяг|кросів/i.test(title)?"Одяг і взуття":/ламп|посуд|кухон|пилосос/i.test(title)?"Дім і кухня":"Інше";const subcategory=categoryHint==="Електроніка"&&/навуш|колонк|мікрофон|аудіо/i.test(title)?"Телевізори та аудіо":categoryHint==="Інструменти"?"Електроінструменти":"";setEditing(null);setForm({...emptyForm,...draft,category:categoryHint,subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано у форму адміністратора. Перевір усі поля та фото перед збереженням.")}}/>}
+  {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/>}
   {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
   {!configured&&<div className="demo-ribbon"><Info size={14}/> ДЕМО-РЕЖИМ · ПІДКЛЮЧИ SUPABASE ДЛЯ ПОВНОЇ РОБОТИ</div>}
  </div>
