@@ -71,9 +71,9 @@ export default function PhotoStudio({session,onAddImage}){
   try{
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
-     const lib=await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2')
+     const lib=await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2')
      if(navigator.gpu){try{return await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16'})}catch(e){console.warn('WebGPU недоступний, пробую WASM',e)}}
-     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32'})
+     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8'})
     })()
    }
    const segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
