@@ -207,3 +207,5 @@
 .ais-top-right .ais-open-projects:hover{border-color:#aebaf2;background:#f5f6ff;color:#5264c6}
 .ais-top-right .ais-open-projects svg{color:#6878d5}
 @media(max-width:740px){.ais-top-right .ais-open-projects{width:40px;height:40px;padding:0;justify-content:center}.ais-top-right .ais-open-projects span{display:none}}
+
+.ais-final-type-field{display:grid;gap:6px;max-width:340px;margin:12px 0 8px;color:var(--ais-muted,#687386);font-size:12px;font-weight:700}.ais-final-type-field input{width:100%;min-width:220px;padding:10px 12px;border:1px solid var(--ais-border,#dce2eb);border-radius:10px;background:var(--ais-surface,#fff);color:var(--ais-text,#172033);font:inherit;font-size:14px;font-weight:500;outline:none}.ais-final-type-field input:focus{border-color:var(--ais-accent,#6578d8);box-shadow:0 0 0 3px rgba(101,120,216,.12)}
