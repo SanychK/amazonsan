@@ -41,7 +41,7 @@ function drawBackground(ctx,w,h,bg){
 }
 export default function PhotoStudio({session,onAddImage}){
  const fileRef=useRef(null),canvasRef=useRef(null),sourceRef=useRef(null),maskRef=useRef(null),previewUrlRef=useRef('')
- const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[mask,setMask]=useState(null),[bg,setBg]=useState('white'),[ratio,setRatio]=useState('1:1')
+ const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[mask,setMask]=useState(null),[bg,setBg]=useState('white'),[ratio,setRatio]=useState('1:1'),[resolution,setResolution]=useState(1200)
  const [brightness,setBrightness]=useState(100),[contrast,setContrast]=useState(105),[saturation,setSaturation]=useState(105),[shadow,setShadow]=useState(true)
  const [headline,setHeadline]=useState(''),[busy,setBusy]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState('')
  const [modelReady,setModelReady]=useState(false)
@@ -49,11 +49,11 @@ export default function PhotoStudio({session,onAddImage}){
  useEffect(()=>{if(!file||!preview)return;let alive=true;(async()=>{try{const img=new Image();img.src=preview;await img.decode();if(alive)sourceRef.current=img}catch{}})();return()=>{alive=false}},[file,preview])
  useEffect(()=>{const canvas=canvasRef.current,img=sourceRef.current;if(!canvas||!img)return
   const sourceW=img.naturalWidth,sourceH=img.naturalHeight,ratioValue=ratios.find(x=>x[0]===ratio)?.[1]||0
-  let w=1200,h=1200
-  if(ratio==='Оригінал'){const scale=Math.min(1,1600/Math.max(sourceW,sourceH));w=Math.max(1,Math.round(sourceW*scale));h=Math.max(1,Math.round(sourceH*scale))}
-  else if(ratioValue>=1){w=1200;h=Math.round(1200/ratioValue)}else{h=1500;w=Math.round(1500*ratioValue)}
+  let w=resolution,h=resolution
+  if(ratio==='Оригінал'){const scale=resolution/Math.max(sourceW,sourceH);w=Math.max(1,Math.round(sourceW*scale));h=Math.max(1,Math.round(sourceH*scale))}
+  else if(ratioValue>=1){w=resolution;h=Math.round(resolution/ratioValue)}else{h=Math.round(resolution/ratioValue);w=resolution}
   canvas.width=w;canvas.height=h
-  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,w,h);drawBackground(ctx,w,h,bg)
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,w,h);drawBackground(ctx,w,h,bg)
   const cutout=document.createElement('canvas');cutout.width=sourceW;cutout.height=sourceH
   const cutCtx=cutout.getContext('2d');cutCtx.filter=`brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;cutCtx.drawImage(img,0,0);cutCtx.filter='none'
   if(maskRef.current){cutCtx.globalCompositeOperation='destination-in';cutCtx.drawImage(maskRef.current,0,0,sourceW,sourceH);cutCtx.globalCompositeOperation='source-over'}
@@ -61,9 +61,9 @@ export default function PhotoStudio({session,onAddImage}){
   if(shadow&&bg!=='transparent'){ctx.save();ctx.shadowColor='rgba(15,23,42,.22)';ctx.shadowBlur=Math.max(12,w*.025);ctx.shadowOffsetY=Math.max(5,h*.012);ctx.drawImage(cutout,dx,dy,dw,dh);ctx.restore()}
   else ctx.drawImage(cutout,dx,dy,dw,dh)
   if(headline.trim()){ctx.save();ctx.fillStyle=bg==='dark'?'#ffffff':'#26364e';ctx.textAlign='center';ctx.textBaseline='top';ctx.font='700 '+Math.max(22,Math.round(w*.032))+'px Arial,sans-serif';ctx.fillText(headline.trim().slice(0,70),w/2,Math.max(22,h*.035),w*.84);ctx.restore()}
- },[file,preview,mask,bg,ratio,brightness,contrast,saturation,shadow,headline])
+ },[file,preview,mask,bg,ratio,resolution,brightness,contrast,saturation,shadow,headline])
  const chooseFile=async f=>{if(!f)return;if(!f.type.startsWith('image/')){setError('Вибери файл зображення.');return}if(f.size>18*1024*1024){setError('Файл завеликий. Максимальний розмір — 18 МБ.');return}
-  try{const {url}=await loadImage(f);if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;setFile(f);setPreview(url);setMask(null);maskRef.current=null;setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.')}catch(e){setError(e.message)}
+  try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;setFile(f);setPreview(url);setMask(null);maskRef.current=null;setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.')}catch(e){setError(e.message)}
  }
  const removeBackground=async()=>{
   if(!file||!preview)return
@@ -112,8 +112,8 @@ export default function PhotoStudio({session,onAddImage}){
    <div className="ais-photo-preview"><div className="ais-photo-preview-top"><b>Попередній перегляд</b><small>{file.name} · {Math.round(file.size/1024)} КБ</small></div><div className="ais-photo-canvas-wrap"><canvas ref={canvasRef}/></div><div className="ais-photo-downloads"><button className="ais-secondary" onClick={()=>download(bg==='transparent'?'image/png':'image/webp')}><Download size={14}/> Завантажити фото</button><button className="ais-primary" onClick={addToCatalog} disabled={!!busy}><ImagePlus size={14}/>{busy==='upload'?'Завантажую…':'Додати до картки товару'}</button></div></div>
    <div className="ais-photo-controls">
     <div className="ais-photo-control-card"><b><Scissors size={15}/> Видалення фону</b><p>Безкоштовна модель BiRefNet працює на твоєму комп’ютері. Під час першого запуску завантажується модель десятки або понад 100 МБ.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Модель завантажена в цій вкладці</small>}</div>
-    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
-    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Корекція зображення</b>{[['Яскравість',brightness,setBrightness],['Контраст',contrast,setContrast],['Насиченість',saturation,setSaturation]].map(([label,value,change])=><label className="ais-photo-slider" key={label}>{label}<span>{value}%</span><input type="range" min="60" max="150" value={value} onChange={e=>change(Number(e.target.value))}/></label>)}<button className="ais-photo-reset" onClick={()=>{setBrightness(100);setContrast(105);setSaturation(105);setHeadline('');setShadow(true);setRatio('1:1')}}><RefreshCw size={13}/> Скинути налаштування</button></div>
+    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label>Розмір експорту<select value={resolution} onChange={e=>setResolution(Number(e.target.value))}><option value={1200}>1200 px · стандарт</option><option value={1800}>1800 px · великий</option><option value={2400}>2400 px · максимальний</option></select></label><small>Збільшення виконується якісною інтерполяцією браузера; воно не відновлює деталі, яких немає в оригіналі.</small><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
+    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Корекція зображення</b>{[['Яскравість',brightness,setBrightness],['Контраст',contrast,setContrast],['Насиченість',saturation,setSaturation]].map(([label,value,change])=><label className="ais-photo-slider" key={label}>{label}<span>{value}%</span><input type="range" min="60" max="150" value={value} onChange={e=>change(Number(e.target.value))}/></label>)}<button className="ais-photo-reset" onClick={()=>{setBrightness(100);setContrast(105);setSaturation(105);setHeadline('');setShadow(true);setRatio('1:1');setResolution(1200)}}><RefreshCw size={13}/> Скинути налаштування</button></div>
    </div>
   </div>}
   {message&&<div className="ais-photo-message"><CheckCircle2 size={15}/>{message}</div>}
