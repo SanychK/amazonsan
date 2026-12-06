@@ -200,3 +200,10 @@
 .ais-photo-search-field{display:grid;gap:5px;margin-top:9px;max-width:360px;color:#75839a;font-size:9px;font-weight:600}
 .ais-photo-search-field input{width:100%;box-sizing:border-box;border:1px solid #dfe6f0;border-radius:8px;background:#fff;padding:9px 11px;color:#34445e;font:inherit;font-size:11px;outline:none}
 .ais-photo-search-field input:focus{border-color:#7886df;box-shadow:0 0 0 3px #7886df20}
+
+
+/* Quick access to saved AI Studio projects */
+.ais-top-right .ais-open-projects{display:flex;align-items:center;gap:7px;width:auto;min-width:0;padding:0 12px;border:1px solid #dfe6f0;border-radius:9px;background:#fff;color:#52647e;font-size:10px;font-weight:700;white-space:nowrap}
+.ais-top-right .ais-open-projects:hover{border-color:#aebaf2;background:#f5f6ff;color:#5264c6}
+.ais-top-right .ais-open-projects svg{color:#6878d5}
+@media(max-width:740px){.ais-top-right .ais-open-projects{width:40px;height:40px;padding:0;justify-content:center}.ais-top-right .ais-open-projects span{display:none}}
