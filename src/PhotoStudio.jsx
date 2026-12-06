@@ -3,7 +3,8 @@ import {supabase,configured} from './supabase'
 import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle} from 'lucide-react'
 
 const MODEL='onnx-community/BiRefNet_lite-ONNX'
-let segmenterPromise=null
+let transformersPromise=null,segmenterPromise=null,upscalerPromise=null
+async function getTransformers(){if(!transformersPromise)transformersPromise=import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');return transformersPromise}
 const backgrounds=[
  {id:'transparent',label:'Прозорий',kind:'transparent'},
  {id:'white',label:'Білий',color:'#ffffff'},
@@ -71,7 +72,7 @@ export default function PhotoStudio({session,onAddImage}){
   try{
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
-     const lib=await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2')
+     const lib=await getTransformers()
      if(navigator.gpu){try{return await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16'})}catch(e){console.warn('WebGPU недоступний, пробую WASM',e)}}
      return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8'})
     })()
@@ -84,6 +85,35 @@ export default function PhotoStudio({session,onAddImage}){
    maskRef.current=fullMask;setMask({ready:true});setBg('transparent')
    setMessage('Фон видалено. Тепер вибери фон, формат і оформлення.')
   }catch(e){segmenterPromise=null;setError('Не вдалося обробити фото: '+(e?.message||'невідома помилка')+'. Перевір інтернет для першого завантаження моделі та спробуй ще раз.');setMessage('')}
+  finally{setBusy('')}
+ }
+ const upscaleImage=async()=>{
+  const img=sourceRef.current
+  if(!preview||!img)return
+  if(img.naturalWidth*img.naturalHeight>4000000){setError('Для AI-збільшення ×2 вибери оригінал до 4 мегапікселів. Великі фото можна зберегти у форматі 2400 px без AI-збільшення.');return}
+  setBusy('upscale');setError('');setMessage('Завантажую відкриту модель Swin2SR для локального збільшення…')
+  try{
+   if(!upscalerPromise){
+    upscalerPromise=(async()=>{
+     const lib=await getTransformers()
+     if(navigator.gpu){try{return await lib.pipeline('image-to-image','Xenova/swin2SR-classical-sr-x2-64',{device:'webgpu',dtype:'fp16'})}catch(e){console.warn('WebGPU недоступний для збільшення, пробую WASM',e)}}
+     return await lib.pipeline('image-to-image','Xenova/swin2SR-classical-sr-x2-64',{device:'wasm',dtype:'q8'})
+    })()
+   }
+   const upscaler=await upscalerPromise;setMessage('AI-модель збільшує зображення вдвічі. Не закривай цю вкладку…')
+   const response=await upscaler(preview),raw=Array.isArray(response)?response[0]:response
+   if(!raw?.data||!raw.width||!raw.height)throw Error('Модель не повернула готове зображення.')
+   const out=document.createElement('canvas');out.width=raw.width;out.height=raw.height
+   const ctx=out.getContext('2d'),pixels=ctx.createImageData(raw.width,raw.height),channels=raw.channels||3
+   for(let i=0;i<raw.width*raw.height;i++){
+    const si=i*channels,di=i*4
+    pixels.data[di]=raw.data[si]||0;pixels.data[di+1]=raw.data[si+(channels>1?1:0)]||0;pixels.data[di+2]=raw.data[si+(channels>2?2:0)]||0;pixels.data[di+3]=channels>3?raw.data[si+3]:255
+   }
+   ctx.putImageData(pixels,0,0)
+   const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(Error('Не вдалося створити PNG.')),'image/png'))
+   await chooseFile(new File([blob],'amazonsan-ai-upscale.png',{type:'image/png'}))
+   setMessage('AI-збільшення ×2 завершено. Перевір логотипи, написи та дрібні елементи; після цього за потреби видали фон повторно.')
+  }catch(e){upscalerPromise=null;setError('Не вдалося збільшити фото: '+(e?.message||'невідома помилка')+'. Спробуй менше зображення або повтори запуск.');setMessage('')}
   finally{setBusy('')}
  }
  const exportBlob=type=>new Promise((resolve,reject)=>{const c=canvasRef.current;if(!c)return reject(Error('Немає готового зображення'));c.toBlob(b=>b?resolve(b):reject(Error('Браузер не зміг сформувати файл.')),type,type==='image/jpeg'?.92:.9)})
@@ -113,6 +143,7 @@ export default function PhotoStudio({session,onAddImage}){
    <div className="ais-photo-controls">
     <div className="ais-photo-control-card"><b><Scissors size={15}/> Видалення фону</b><p>Безкоштовна модель BiRefNet працює на твоєму комп’ютері. Під час першого запуску завантажується модель десятки або понад 100 МБ.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Модель завантажена в цій вкладці</small>}</div>
     <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label>Розмір експорту<select value={resolution} onChange={e=>setResolution(Number(e.target.value))}><option value={1200}>1200 px · стандарт</option><option value={1800}>1800 px · великий</option><option value={2400}>2400 px · максимальний</option></select></label><small>Збільшення виконується якісною інтерполяцією браузера; воно не відновлює деталі, яких немає в оригіналі.</small><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
+    <div className="ais-photo-control-card"><b><Sparkles size={15}/> AI-покращення та збільшення ×2</b><p>Відкрита модель Swin2SR (Apache-2.0) працює на твоєму пристрої. Першого разу завантажується модель; доступно для оригіналів до 4 Мп.</p><button className="ais-secondary" onClick={upscaleImage} disabled={!!busy}>{busy==='upscale'?<><LoaderCircle className="ais-spin" size={14}/> Покращую…</>:<><Sparkles size={14}/> Покращити фото за допомогою ШІ ×2</>}</button><small>Модель може змінити дрібні написи або логотипи — перевір їх перед використанням.</small></div>
     <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Корекція зображення</b>{[['Яскравість',brightness,setBrightness],['Контраст',contrast,setContrast],['Насиченість',saturation,setSaturation]].map(([label,value,change])=><label className="ais-photo-slider" key={label}>{label}<span>{value}%</span><input type="range" min="60" max="150" value={value} onChange={e=>change(Number(e.target.value))}/></label>)}<button className="ais-photo-reset" onClick={()=>{setBrightness(100);setContrast(105);setSaturation(105);setHeadline('');setShadow(true);setRatio('1:1');setResolution(1200)}}><RefreshCw size={13}/> Скинути налаштування</button></div>
    </div>
   </div>}
