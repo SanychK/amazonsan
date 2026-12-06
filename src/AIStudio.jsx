@@ -5,7 +5,49 @@ import {ArrowLeft,Search,Sparkles,FileText,Image as ImageIcon,BarChart3,FolderOp
 const NAV=[['home','Огляд',LayersIcon],['research','Дослідження',Search],['content','AI-копірайтер',FileText],['seo','SEO-лабораторія',BarChart3],['quality','Контроль якості',BadgeCheck],['images','Фотостудія',ImageIcon],['final','Готова картка',BadgeCheck],['projects','Проєкти',FolderOpen],['settings','Налаштування',Settings2]]
 function LayersIcon(){return <Sparkles size={17}/>}
 function CopySectionText({value}){const text=String(value||'').trim();const items=text.split(/\s*•\s*/u).map(x=>x.trim()).filter(Boolean);return items.length>1?<ul className="ais-copy-list">{items.map((item,i)=><li key={i}>{item}</li>)}</ul>:<p className="ais-prose">{text}</p>}
-const EMPTY={title:'',brand:'',model:'',url:'',notes:'',tone:'Експертний і зрозумілий',audience:''}
+const EMPTY={title:'',productType:'',brand:'',model:'',url:'',notes:'',tone:'Експертний і зрозумілий',audience:''}
+const inferProductType=value=>{
+ const s=String(value||'').toLocaleLowerCase('uk-UA');
+ const rules=[
+  [/навуш|headphone|earbud|headset/,'Навушники'],
+  [/смартфон|телефон|iphone|galaxy s|pixel phone/,'Смартфон'],
+  [/планшет|ipad|tablet/,'Планшет'],
+  [/ноутбук|laptop|macbook/,'Ноутбук'],
+  [/монітор|monitor/,'Монітор'],
+  [/телевізор|телевізій|tv\b/,'Телевізор'],
+  [/колонк|speaker/,'Портативна колонка'],
+  [/мікрофон|microphone/,'Мікрофон'],
+  [/фотоапарат|камера|camera/,'Фотоапарат'],
+  [/годинник|watch/,'Годинник'],
+  [/зарядн|charger|адаптер живлен/,'Зарядний пристрій'],
+  [/кабел|cable/,'Кабель'],
+  [/павербанк|power ?bank/,'Павербанк'],
+  [/роутер|маршрутизатор|router/,'Маршрутизатор'],
+  [/пилосос|vacuum/,'Пилосос'],
+  [/кавовар|coffee maker|еспресо/,'Кавоварка'],
+  [/блендер|blender/,'Блендер'],
+  [/мультивар|multicooker/,'Мультиварка'],
+  [/фен|hair dryer/,'Фен'],
+  [/праск|iron/,'Праска'],
+  [/ламп|світильник|світлодіод|led strip/,'Світильник'],
+  [/дрил|шуруповерт|шурупокрут|перфоратор|болгарк|шліфувальник/,'Електроінструмент'],
+  [/викрут|плоскогуб|молоток|ключ гайков/,'Ручний інструмент'],
+  [/куртк|пальто/,'Куртка'],
+  [/кросів|взут|черевик/,'Взуття'],
+  [/рюкзак|backpack/,'Рюкзак'],
+  [/валіз|suitcase/,'Валіза'],
+  [/іграшк|toy/,'Іграшка']
+ ];
+ return rules.find(([re])=>re.test(s))?.[1]||'';
+};
+const finalProductTitle=()=>{
+ const type=String(product.productType||inferProductType([product.title,research?.identity,research?.summary].filter(Boolean).join(' '))).trim();
+ const brand=String(product.brand||'').trim(), model=String(product.model||'').trim(), original=String(product.title||'').trim();
+ const tail=[brand,model].filter(Boolean).join(' ').trim();
+ const candidate=[type,tail].filter(Boolean).join(' ').trim()||original;
+ return candidate.replace(/\s+/g,' ');
+};
+
 const load=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_projects')||'[]');return Array.isArray(x)?x:[]}catch{return []}}
 const loadDraft=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_current_draft')||'null');return x&&typeof x==='object'?x:{}}catch{return {}}}
 export default function AIStudio({session,onClose,onPrepare}){
@@ -71,9 +113,9 @@ export default function AIStudio({session,onClose,onPrepare}){
  {tab==='images'&&<section><PhotoStudio session={session} onAddImage={addEditedImage}/><div className="ais-intro"><div><small>04 / VISUAL MATCHING</small><h2>Фотостудія товару</h2><p>Пошук фото-кандидатів. Це не підтверджені фотографії точної моделі.</p><label className="ais-photo-search-field">Назва або модель для пошуку фото<input value={product.title} onChange={e=>set('title',e.target.value)} placeholder="Наприклад, Sony WH-1000XM5"/></label></div><button className="ais-primary" disabled={!!busy} onClick={doImages}><Search size={16}/>{busy==='images'?'Шукаю…':'Знайти фото'}</button></div><div className="ais-image-warning"><AlertTriangle size={18}/><div><b>Жодних випадкових замін</b><p>Звіряй корпус, панель, маркування, комплектацію та точну модель. Не використовуй фото, якщо збіг не підтверджений. AI lifestyle-зображення потрібно окремо позначати як ілюстративні.</p></div></div>{images.length?<><div className="ais-image-grid">{images.map((im,i)=><article className={"ais-image-card "+(selected.includes(i)?"is-selected":"")} key={i}><button type="button" className="ais-image-pick" aria-pressed={selected.includes(i)} onClick={()=>setSelected(x=>x.includes(i)?x.filter(v=>v!==i):[...x,i])}><img src={im.url} alt={im.description||'Кандидат зображення'} loading="lazy"/><span>КАНДИДАТ {i+1}</span><em>{selected.includes(i)?'✓ ВИБРАНО':'НАТИСНИ, ЩОБ ВИБРАТИ'}</em></button><section><b>{im.description||'Зображення з пошуку'}</b><small>{im.source}</small><a href={im.url} target="_blank" rel="noreferrer">Відкрити оригінал <ExternalLink size={12}/></a><label><input type="checkbox" checked={selected.includes(i)} onChange={e=>setSelected(x=>e.target.checked?[...x,i]:x.filter(v=>v!==i))}/> Позначити для перевірки</label></section></article>)}</div><div className="ais-image-actions"><span>Вибрано: <b>{selected.length}</b> із {images.length}</span><button className="ais-primary" disabled={!selected.length||!!busy} onClick={async()=>{const ok=await save();if(ok){setTab('final');flash('Фото збережено. Перевір готову картку товару.')}}}><CheckCircle2 size={16}/> Підтвердити вибір і продовжити</button></div><div className="ais-safe"><ShieldCheck size={17}/>Вибір не змінює фото в каталозі. Перед використанням перевір точність моделі та права на зображення.</div></>:<div className="ais-empty"><ImageIcon size={28}/><b>Результатів поки немає</b><p>Введи назву та точну модель, потім запусти пошук.</p></div>}</section>}
  {tab==='final'&&<section>
   <div className="ais-intro"><div><small>07 / PRODUCT REVIEW</small><h2>Готова картка товару</h2><p>Усі матеріали зібрані в одному місці. Переглянь опис, характеристики та фото перед передачею в каталог.</p></div><span><ShieldCheck size={15}/> Публікація лише після ручної перевірки</span></div>
-  <div className="ais-final-action"><button className="ais-secondary" onClick={()=>setTab('images')}>← Повернутися до фото</button><button className="ais-secondary" onClick={()=>setTab('quality')}>Перевірити якість</button><button className="ais-primary" disabled={!product.title.trim()||!onPrepare} onClick={()=>{const chosen=selected.map(i=>images[i]).filter(im=>im?.url);const confirmed=(research?.facts||[]).filter(f=>f.status==='confirmed');onPrepare({title:product.title,brand:product.brand||'',model:product.model||'',description:copy?.description||'',shortDescription:copy?.shortDescription||'',specs:confirmed.map(f=>f.name+': '+f.value),image_urls:chosen.map(im=>im.url),amazon_url:product.url||'',seo,categoryHint:product.title})}}><CheckCircle2 size={16}/> Передати в каталог для редагування</button></div>
+  <div className="ais-final-action"><button className="ais-secondary" onClick={()=>setTab('images')}>← Повернутися до фото</button><button className="ais-secondary" onClick={()=>setTab('quality')}>Перевірити якість</button><button className="ais-primary" disabled={!product.title.trim()||!onPrepare} onClick={()=>{const chosen=selected.map(i=>images[i]).filter(im=>im?.url);const confirmed=(research?.facts||[]).filter(f=>f.status==='confirmed');onPrepare({title:finalProductTitle(),productType:product.productType||inferProductType([product.title,research?.identity,research?.summary].filter(Boolean).join(' ')),brand:product.brand||'',model:product.model||'',description:copy?.description||'',shortDescription:copy?.shortDescription||'',specs:confirmed.map(f=>f.name+': '+f.value),image_urls:chosen.map(im=>im.url),amazon_url:product.url||'',seo,categoryHint:[product.productType,product.title,product.brand,product.model,research?.identity,research?.summary].filter(Boolean).join(' ')})}}><CheckCircle2 size={16}/> Передати в каталог для редагування</button></div>
   <div className="ais-final-preview">
-   <div className="ais-final-head"><div><small>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</small><h3>{product.title||'Назва товару'}</h3><p>{[product.brand,product.model].filter(Boolean).join(' · ')||'Бренд і модель не вказані'}</p></div><span className="ais-final-status">{quality?.score||'Потрібна перевірка'}</span></div>
+   <div className="ais-final-head"><div><small>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</small><label className="ais-final-type-field">Тип товару<input value={product.productType||inferProductType([product.title,research?.identity,research?.summary].filter(Boolean).join(' '))} onChange={e=>set('productType',e.target.value)} placeholder="Наприклад, навушники"/></label><h3>{finalProductTitle()||'Назва товару'}</h3><p>{[product.brand,product.model].filter(Boolean).join(' · ')||'Бренд і модель не вказані'}</p></div><span className="ais-final-status">{quality?.score||'Потрібна перевірка'}</span></div>
    <div className="ais-final-gallery">{selected.map((idx)=>(images[idx]||{})).filter(im=>im.url).map((im,i)=><a key={im.url+'-'+i} href={im.url} target="_blank" rel="noreferrer"><img src={im.url} alt={im.description||'Вибране фото товару'}/><small>{im.description||'Фото-кандидат'} · відкрити оригінал</small></a>)}{!selected.length&&<p>Фото не вибрано.</p>}</div>
    <div className="ais-final-body">
     <article className="ais-card"><div className="ais-card-head"><b>Опис товару</b><button onClick={()=>copyText(copy?.description||'')} disabled={!copy?.description}><Copy size={14}/> Копіювати</button></div><p className="ais-prose">{copy?.description||'Опис ще не створено.'}</p>{copy?.shortDescription&&<><b>Короткий опис</b><p className="ais-prose">{copy.shortDescription}</p></>}</article>
