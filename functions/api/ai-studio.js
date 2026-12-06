@@ -183,7 +183,7 @@ const isSupported=(value,unit)=>{
  }
  if(/^(?:ft|feet|foot|фут|фута|футів)$/.test(u)){
    const metres=n*0.3048;
-   return Math.abs(metres-10)<0.06&&/\\b10(?:[.,]0+)?\\s*(?:м|метр)/i.test(factText);
+   return Math.abs(metres-10)<0.06&&/\b10(?:[.,]0+)?\s*(?:м|метр)/i.test(factText);
  }
  return false;
 };
@@ -195,15 +195,15 @@ for(const match of description.matchAll(numberPattern)){
  }
 }
 const sensitiveClaims=[
- [/\\bNFC\\b/i,'NFC'],
- [/\\bDSEE\\s*Extreme\\b/i,'DSEE Extreme'],
- [/\\bAlexa\\b/i,'Alexa'],
- [/Google\\s+Assistant/i,'Google Assistant'],
- [/\\biOS\\b/i,'iOS'],
- [/\\bAndroid\\b/i,'Android'],
+ [/\bNFC\b/i,'NFC'],
+ [/\bDSEE\s*Extreme\b/i,'DSEE Extreme'],
+ [/\bAlexa\b/i,'Alexa'],
+ [/Google\s+Assistant/i,'Google Assistant'],
+ [/\biOS\b/i,'iOS'],
+ [/\bAndroid\b/i,'Android'],
  [/атмосферн.{0,30}тиск/i,'датчик атмосферного тиску'],
- [/\\bLDAC\\b/i,'LDAC'],
- [/\\bBluetooth\\s*5(?:\\.\\d)?/i,'версія Bluetooth']
+ [/\bLDAC\b/i,'LDAC'],
+ [/\bBluetooth\s*5(?:\.\d)?/i,'версія Bluetooth']
 ];
 for(const [re,label] of sensitiveClaims){
  if(re.test(description)&&!re.test(factText)){
@@ -212,7 +212,7 @@ for(const [re,label] of sensitiveClaims){
 }
 const title=clean(seo.title,250),meta=clean(seo.metaDescription,500);
 const seoText=(title+' '+meta).toLocaleLowerCase('uk-UA');
-if(/\\bNC\\s*ON\\b/i.test(seoText)){
+if(/\bNC\s*ON\b/i.test(seoText)){
  recommendations.push('Для покупця краще розшифрувати NC ON як «активне шумозаглушення», якщо йдеться саме про цей режим.');
 }
 const repeated=(seoText.match(/навушники sony|навушники/g)||[]).length;
