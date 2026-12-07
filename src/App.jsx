@@ -704,7 +704,7 @@ AI використовує лише введені дані. Не вигаду�
   setStockFilter('all')
   setCategoryFocus(false)
   window.scrollTo({top:0,behavior:'smooth'})
-}}><img className="brand-owner-photo" src="/icon.svg" alt="AMAZONSAN"/><span className="brand-copy"><span className="brand-name">amazonsan</span><small>КАТАЛОГ ТОВАРІВ</small></span></button>
+}}><img className="brand-owner-photo" src="/icon.svg" alt="AMAZONSAN"/><span className="brand-copy" style={{display:"flex",flexDirection:"column",alignItems:"flex-start",justifyContent:"center",gap:"3px",minWidth:"max-content",position:"relative",zIndex:2,opacity:1,visibility:"visible",overflow:"visible",color:"#ffffff",lineHeight:1.15}}><span className="brand-name" style={{display:"block",fontFamily:"Manrope,sans-serif",fontSize:"20px",fontWeight:800,letterSpacing:"-.8px",color:"#ffffff",whiteSpace:"nowrap",visibility:"visible",opacity:1}}>amazonsan</span><small style={{display:"block",fontFamily:"DM Sans,sans-serif",fontSize:"8px",fontWeight:700,letterSpacing:"1.5px",color:"#b9c9e3",whiteSpace:"nowrap",visibility:"visible",opacity:1}}>КАТАЛОГ ТОВАРІВ</small></span></button>
    <div className="search-wrap">
     <div className="searchbox"><Search size={19}/><input
       value={query}
