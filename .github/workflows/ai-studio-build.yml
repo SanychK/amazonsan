@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/ai-studio
+      - release/ai-studio-seo-light-theme
   workflow_dispatch:
 permissions:
   contents: read
