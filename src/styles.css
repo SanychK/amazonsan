@@ -1886,3 +1886,75 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   -webkit-text-fill-color:#68748a !important;
   opacity:1 !important;
 }
+
+/* AMAZONSAN readability update — brighter navy surfaces and accessible search */
+:root{
+  --fd-bg:#263b58;
+  --fd-panel:#304967;
+  --fd-panel-2:#385575;
+  --fd-panel-3:#405f80;
+  --fd-line:rgba(190,211,239,.24);
+  --fd-text:#f7faff;
+  --fd-muted:#c2d0e3;
+  color-scheme:dark;
+  background:#263b58;
+}
+html{background:#263b58!important}
+body{
+  color:#f5f8ff!important;
+  background:
+    radial-gradient(ellipse at 12% 3%,rgba(94,151,211,.28),transparent 36%),
+    radial-gradient(ellipse at 88% 17%,rgba(142,127,213,.18),transparent 33%),
+    linear-gradient(180deg,#2b4261 0%,#304966 48%,#263b58 100%)!important;
+}
+.app-shell{color:#f5f8ff!important}
+.topbar{background:rgba(37,57,83,.96)!important;border-color:rgba(190,211,239,.24)!important}
+.sidebar{background:linear-gradient(155deg,rgba(49,73,104,.98),rgba(39,60,88,.98))!important;border-color:rgba(190,211,239,.25)!important}
+.catalog-section,.account-page,.admin-bar,.quick-stats>div,.empty,.comparison-section,.product-detail-section,
+.home-hero-carousel,.home-section{
+  background:linear-gradient(150deg,rgba(52,78,111,.98),rgba(43,66,96,.98))!important;
+  border-color:rgba(190,211,239,.25)!important;
+  color:#f5f8ff!important;
+}
+.product-card{background:linear-gradient(155deg,#3a5879,#304968)!important;border-color:rgba(190,211,239,.25)!important;color:#f7faff!important}
+.product-info h3,.product-bottom b,.section-head h2,.account-page h1,.empty h3,
+.modal-head h2,.detail-grid h2{color:#fbfdff!important}
+.product-info>p,.product-category,.product-bottom small,.section-head p,
+.quick-stats span,.account-page p,.empty p,.muted,.inquiry-note{color:#d0dced!important}
+.side-head,.subcats button,.sidebar-bottom,footer,footer button{color:#c0cee2!important}
+.cat-link{color:#e1eafa!important}
+.subcats button:hover,.subcats button.sub-active{color:#fff!important}
+.searchbox{
+  background:#f8fbff!important;
+  border:1px solid #d7e2f1!important;
+  color:#405575!important;
+  box-shadow:0 5px 18px rgba(8,20,38,.16)!important;
+}
+.searchbox:focus-within{border-color:#648de0!important;box-shadow:0 0 0 3px rgba(100,141,224,.2)!important}
+.searchbox input,.searchbox input:focus,.searchbox input:active{
+  color:#17263f!important;
+  -webkit-text-fill-color:#17263f!important;
+  caret-color:#315db5!important;
+  opacity:1!important;
+  font-weight:600!important;
+}
+.searchbox input::placeholder{
+  color:#5d6f89!important;
+  -webkit-text-fill-color:#5d6f89!important;
+  opacity:1!important;
+  font-weight:500!important;
+}
+.searchbox>svg,.searchbox kbd{color:#526b8e!important}
+.search-suggestions{
+  background:#f8fbff!important;
+  border:1px solid #d8e2ef!important;
+  color:#1c2d48!important;
+  box-shadow:0 18px 40px rgba(10,25,46,.25)!important;
+}
+.search-suggestions>button{color:#263b58!important}
+.search-suggestions>button:hover{background:#e8eff9!important}
+.search-suggestions .clear-search-history{color:#2859a7!important;border-top-color:#d7e2f1!important}
+.search-suggestions small,.search-suggestions .muted{color:#61728b!important}
+@media(max-width:760px){
+  .sidebar{background:linear-gradient(155deg,#314b6d,#263d5b)!important}
+}
