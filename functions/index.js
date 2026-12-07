@@ -1,3 +1,5 @@
+import { categories } from "../src/data.js";
+
 const SITE_URL = "https://amazonsan.pages.dev";
 
 const escapeHtml = value =>
@@ -104,6 +106,12 @@ export async function onRequestGet({ request, env }) {
 
   const products = await fetchPublishedProducts(env);
   const cards = makeProductCards(products).join("");
+  const categoryMarkup = categories.map(category => `
+    <article class="as-seo-category">
+      <h3>${escapeHtml(category.name)}</h3>
+      <p>${category.subs.map(escapeHtml).join(" · ")}</p>
+    </article>
+  `).join("");
   const description =
     "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
@@ -115,6 +123,11 @@ export async function onRequestGet({ request, env }) {
         <p>AMAZONSAN — незалежний інформаційний каталог, який допомагає знаходити товари з Amazon, переглядати їхні описи, характеристики та фотографії в одному місці.</p>
         <p>Переглядайте категорії та картки товарів, порівнюйте доступну інформацію й надсилайте власнику каталогу запит, якщо вас зацікавила певна позиція. Надсилання звернення не є оформленням замовлення або оплатою на сайті.</p>
         <p class="as-seo-note">AMAZONSAN не є офіційним сайтом Amazon і не афілійований з Amazon. Інформація в каталозі має ознайомчий характер.</p>
+        <section class="as-seo-category-section" aria-labelledby="as-seo-category-title">
+          <h2 id="as-seo-category-title">Категорії товарів</h2>
+          <p>Для зручного пошуку товари каталогу згруповані за основними напрямами та підкатегоріями:</p>
+          <div class="as-seo-categories">${categoryMarkup}</div>
+        </section>
         ${products.length ? `
           <div class="as-seo-products-head">
             <h2>Товари в каталозі</h2>
@@ -142,6 +155,18 @@ export async function onRequestGet({ request, env }) {
         "@id": `${SITE_URL}/#organization`,
         name: "AMAZONSAN",
         url: `${SITE_URL}/`
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#categories`,
+        name: "Категорії товарів каталогу AMAZONSAN",
+        numberOfItems: categories.length,
+        itemListElement: categories.map((category, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: category.name,
+          description: category.subs.join(", ")
+        }))
       },
       ...(products.length ? [{
         "@type": "ItemList",
@@ -180,6 +205,13 @@ export async function onRequestGet({ request, env }) {
       .as-seo-home h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 16px;color:#17243b}
       .as-seo-home p{max-width:850px;line-height:1.75;margin:0 0 12px;color:#4b5870}
       .as-seo-home .as-seo-note{font-size:13px;color:#68758b;margin-top:18px}
+      .as-seo-category-section{margin-top:34px}
+      .as-seo-category-section>h2{margin-bottom:12px}
+      .as-seo-category-section>p{margin-bottom:18px}
+      .as-seo-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+      .as-seo-category{min-width:0;padding:15px 16px;background:#fff;border:1px solid #e5eaf2;border-radius:12px}
+      .as-seo-category h3{font-size:14px;line-height:1.4;margin:0 0 8px;color:#1d2b43}
+      .as-seo-category p{font-size:12px;line-height:1.6;margin:0;color:#65728a}
       .as-seo-products-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:34px 0 16px}
       .as-seo-products-head h2{margin:0}
       .as-seo-products-head span{font-size:13px;color:#68758b}
