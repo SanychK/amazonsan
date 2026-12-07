@@ -77,8 +77,19 @@ export default function PhotoStudio({session,onAddImage,productContext}){
      return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
-   const segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
-   const result=await segmenter(preview)
+   let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
+   let result
+   try{result=await segmenter(preview)}catch(gpuError){
+    const detail=String(gpuError?.message||gpuError)
+    if(!/storage buffer|webgpu|OrtRun|shader/i.test(detail))throw gpuError
+    console.warn('BiRefNet WebGPU не підтримує потрібні операції на цьому пристрої. Перемикаюся на WASM.',gpuError)
+    setMessage('Графічний режим цього пристрою не підтримує модель. Перемикаюся на сумісний режим CPU…')
+    segmenterPromise=null
+    const lib=await getTransformers()
+    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
+    segmenter=await segmenterPromise
+    result=await segmenter(preview)
+   }
    const raw=result?.[0]?.mask||result?.[0]
    const img=sourceRef.current
    const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
