@@ -187,13 +187,7 @@ export async function onRequestGet({ request, env }) {
       .as-seo-home h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 16px;color:#17243b}
       .as-seo-home p{max-width:850px;line-height:1.75;margin:0 0 12px;color:#4b5870}
       .as-seo-home .as-seo-note{font-size:13px;color:#68758b;margin-top:18px}
-      .as-seo-category-section{margin-top:34px}
-      .as-seo-category-section>h2{margin-bottom:12px}
-      .as-seo-category-section>p{margin-bottom:18px}
       .as-seo-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-      .as-seo-category{min-width:0;padding:15px 16px;background:#fff;border:1px solid #e5eaf2;border-radius:12px}
-      .as-seo-category h3{font-size:14px;line-height:1.4;margin:0 0 8px;color:#1d2b43}
-      .as-seo-category p{font-size:12px;line-height:1.6;margin:0;color:#65728a}
       .as-seo-products-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:34px 0 16px}
       .as-seo-products-head h2{margin:0}
       .as-seo-products-head span{font-size:13px;color:#68758b}
