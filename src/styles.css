@@ -2048,3 +2048,46 @@ body{
 }
 
 .footer-owner-photo{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;object-position:center;border-radius:11px;overflow:visible;padding:0;}
+
+
+/* Видимий текстовий блок логотипа AMAZONSAN */
+.top-inner > .brand{
+  height:auto !important;
+  min-height:52px !important;
+  align-items:center !important;
+  overflow:visible !important;
+  flex-shrink:0 !important;
+}
+.brand-copy{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  gap:3px !important;
+  min-width:max-content !important;
+  min-height:34px !important;
+  overflow:visible !important;
+  line-height:1.15 !important;
+  color:inherit !important;
+}
+.brand-copy .brand-name{
+  display:block !important;
+  font:800 20px/1.15 Manrope,sans-serif !important;
+  letter-spacing:-.8px !important;
+  color:inherit !important;
+  white-space:nowrap !important;
+}
+.brand-copy small{
+  display:block !important;
+  position:static !important;
+  margin:0 !important;
+  padding:0 !important;
+  font:700 8px/1.25 'DM Sans',sans-serif !important;
+  letter-spacing:1.5px !important;
+  color:#7182a1 !important;
+  white-space:nowrap !important;
+}
+@media(max-width:760px){
+  .brand-copy .brand-name{font-size:16px !important}
+  .brand-copy small{font-size:6px !important;letter-spacing:1px !important}
+}
