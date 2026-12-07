@@ -63,8 +63,8 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   else ctx.drawImage(cutout,dx,dy,dw,dh)
   if(headline.trim()){ctx.save();ctx.fillStyle=bg==='dark'?'#ffffff':'#26364e';ctx.textAlign='center';ctx.textBaseline='top';ctx.font='700 '+Math.max(22,Math.round(w*.032))+'px Arial,sans-serif';ctx.fillText(headline.trim().slice(0,70),w/2,Math.max(22,h*.035),w*.84);ctx.restore()}
  },[file,preview,mask,bg,ratio,resolution,brightness,contrast,saturation,shadow,headline])
- const chooseFile=async f=>{if(!f)return;if(!f.type.startsWith('image/')){setError('Вибери файл зображення.');return}if(f.size>18*1024*1024){setError('Файл завеликий. Максимальний розмір — 18 МБ.');return}
-  try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;sourceRef.current=img;setFile(f);setPreview(url);setMask(null);maskRef.current=null;setAiVariants([]);setAiSelected('');setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.')}catch(e){setError(e.message)}
+ const chooseFile=async(f,{preserveVariants=false}={})=>{if(!f)return;if(!f.type.startsWith('image/')){setError('Вибери файл зображення.');return}if(f.size>18*1024*1024){setError('Файл завеликий. Максимальний розмір — 18 МБ.');return}
+  try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;sourceRef.current=img;setFile(f);setPreview(url);setMask(null);maskRef.current=null;if(!preserveVariants){setAiVariants([]);setAiSelected('')}setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.')}catch(e){setError(e.message)}
  }
  const removeBackground=async()=>{
   if(!file||!preview)return
@@ -128,7 +128,7 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   finally{setBusy('')}
  }
  const useAiVariant=async variant=>{
-  try{setBusy('apply');setError('');const response=await fetch(variant.url),blob=await response.blob();await chooseFile(new File([blob],'amazonsan-ai-product-photo.png',{type:blob.type||'image/png'}));setAiSelected(variant.id);setMessage('Варіант «'+variant.label+'» застосовано. Тепер його можна завантажити або додати до картки товару.')}
+  try{setBusy('apply');setError('');const response=await fetch(variant.url),blob=await response.blob();await chooseFile(new File([blob],'amazonsan-ai-product-photo.png',{type:blob.type||'image/png'}),{preserveVariants:true});setAiSelected(variant.id);setMessage('Варіант «'+variant.label+'» застосовано. Тепер його можна завантажити або додати до картки товару.')}
   catch(e){setError('Не вдалося застосувати варіант: '+(e?.message||'помилка'))}
   finally{setBusy('')}
  }
@@ -171,7 +171,7 @@ export default function PhotoStudio({session,onAddImage,productContext}){
    const {error:uploadError}=await supabase.storage.from('product-images').upload(path,blob,{upsert:false,contentType:transparent?'image/png':'image/webp'})
    if(uploadError)throw uploadError
    const {data}=supabase.storage.from('product-images').getPublicUrl(path)
-   const item={url:data.publicUrl,description:'Оброблене фото товару · '+(transparent?'прозорий фон':backgrounds.find(x=>x.id===bg)?.label),source:'Фотостудія AMAZONSAN',edited:true,storagePath:path}
+   const item={url:data.publicUrl,description:aiSelected?'AI-згенероване рекламне фото · '+(aiVariants.find(v=>v.id===aiSelected)?.label||'новий фон'):'Оброблене фото товару · '+(transparent?'прозорий фон':backgrounds.find(x=>x.id===bg)?.label),source:'Фотостудія AMAZONSAN',edited:true,storagePath:path}
    onAddImage?.(item);setMessage('Фото додано до проєкту та готової картки.');setError('')
   }catch(e){setError('Не вдалося завантажити фото: '+(e?.message||'перевір сховище product-images у Supabase.'));setMessage('')}
   finally{setBusy('')}
