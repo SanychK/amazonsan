@@ -704,7 +704,7 @@ AI використовує лише введені дані. Не вигаду�
   setStockFilter('all')
   setCategoryFocus(false)
   window.scrollTo({top:0,behavior:'smooth'})
-}}><img className="brand-owner-photo" src="/icon.svg" alt="AMAZONSAN"/><span>amazonsan<small>КАТАЛОГ ТОВАРІВ</small></span></button>
+}}><img className="brand-owner-photo" src="/icon.svg" alt="AMAZONSAN"/><span className="brand-copy"><span className="brand-name">amazonsan</span><small>КАТАЛОГ ТОВАРІВ</small></span></button>
    <div className="search-wrap">
     <div className="searchbox"><Search size={19}/><input
       value={query}
