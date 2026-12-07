@@ -77,7 +77,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
     segmenterPromise=(async()=>{
      const lib=await getTransformers()
      if(navigator.gpu){try{return await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})}catch(e){console.warn('WebGPU недоступний, пробую WASM',e)}}
-     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
    let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
@@ -89,7 +89,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
     setMessage('Графічний режим цього пристрою не підтримує модель. Перемикаюся на сумісний режим CPU…')
     segmenterPromise=null
     const lib=await getTransformers()
-    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
+    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
     segmenter=await segmenterPromise
     result=await segmenter(preview)
    }
