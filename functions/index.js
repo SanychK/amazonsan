@@ -109,18 +109,6 @@ export async function onRequestGet({ request, env }) {
   const description =
     "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
-  const intro = products.length ? `
-    <section class="as-seo-home" aria-label="Товари каталогу AMAZONSAN">
-      <div class="as-seo-inner">
-        <div class="as-seo-products-head">
-          <h2>Товари в каталозі</h2>
-          <span>${products.length} ${products.length === 1 ? "позиція" : "позицій"}</span>
-        </div>
-        <div class="as-seo-products">${cards}</div>
-      </div>
-    </section>
-  ` : "";
-
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -206,7 +194,7 @@ export async function onRequestGet({ request, env }) {
   html = html.replace(/<\/head>/i, `${styles}</head>`);
   html = html.replace(
     /<\/body>/i,
-    `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>${intro}</body>`
+    `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script></body>`
   );
 
   return new Response(html, {
