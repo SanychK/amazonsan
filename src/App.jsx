@@ -235,7 +235,7 @@ const [heroPaused,setHeroPaused]=useState(false)
     ].filter(Boolean).join(' '))
     const tokens=text.split(/\s+/).filter(Boolean)
     // Шукаємо ціле слово, а не довільний фрагмент іншого слова.
-    return words.every(word=>tokens.some(token=>token===word))
+    return words.every(word=>tokens.some(token=>token.includes(word)))
   })
 }
    if(sort==='priceUp')arr.sort((a,b)=>(a.price_uah||0)-(b.price_uah||0))
@@ -295,9 +295,9 @@ const [heroPaused,setHeroPaused]=useState(false)
      const tokens=normalizeSearchText([
        p.title,p.brand,p.model,p.sku,p.category,p.subcategory,p.description
      ].filter(Boolean).join(' ')).split(/\s+/).filter(Boolean)
-     return normalizedTerm.every(word=>tokens.includes(word))
-   }).slice(0,5).map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
-   const categoryMatches=categories.filter(c=>c.name.toLocaleLowerCase('uk-UA').includes(term)||c.subs.some(s=>s.toLocaleLowerCase('uk-UA').includes(term))).slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setSearchFocused(false);setQuery('');openHeroCategory(c.name)}}))
+     return normalizedTerm.every(word=>tokens.some(token=>token.includes(word)))
+   }).map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
+   const categoryMatches=productMatches.length?[]:categories.filter(c=>c.name.toLocaleLowerCase('uk-UA').includes(term)||c.subs.some(s=>s.toLocaleLowerCase('uk-UA').includes(term))).slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setSearchFocused(false);setQuery('');openHeroCategory(c.name)}}))
    return [...productMatches,...categoryMatches]
  },[query,searchHistory,publishedProducts])
  const openProduct=p=>{
