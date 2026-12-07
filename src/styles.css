@@ -1865,3 +1865,18 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
 .footer-owner-photo{width:34px;height:34px;object-fit:cover;object-position:center 38%;border-radius:50%;border:1px solid rgba(120,145,180,.3)}
 @media(max-width:760px){.brand-owner-photo{width:35px;height:35px;flex-basis:35px}}
 @media(max-width:390px){.brand-owner-photo{width:31px;height:31px;flex-basis:31px}}
+
+/* Make text typed into the dark header search clearly readable */
+.searchbox input,
+.searchbox input:focus,
+.searchbox input:active{
+  color:#f4f8ff !important;
+  -webkit-text-fill-color:#f4f8ff !important;
+  caret-color:#7fe7ff !important;
+  opacity:1 !important;
+}
+.searchbox input::placeholder{
+  color:#a9bad3 !important;
+  -webkit-text-fill-color:#a9bad3 !important;
+  opacity:1 !important;
+}
