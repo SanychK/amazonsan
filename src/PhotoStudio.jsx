@@ -153,7 +153,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   finally{setBusy('')}
  }
  const useAiVariant=variant=>{
-  setAiSelected(variant.id);setError('');setMessage('Варіант «'+variant.label+'» вибрано. Оригінал і вирізаний товар залишаються незмінними — можна будь-коли повернутися до них.')
+  setAiSelected(variant.id);setBg('white');setError('');setMessage('Варіант «'+variant.label+'» вибрано. Оригінал і вирізаний товар залишаються незмінними — можна будь-коли повернутися до них.')
  }
  const restoreCutout=()=>{
   setAiSelected('');setBg('transparent');setError('');setMessage('Повернулися до оригінального товару з прозорим фоном. Можна вибрати інший згенерований варіант або створити нові.')

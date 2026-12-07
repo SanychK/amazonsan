@@ -159,30 +159,13 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  const context=b.productContext||{},productName=clean(context.title,180),brandName=clean(context.brand,100),modelName=clean(context.model,100),productType=clean(context.productType,100),description=clean(context.description,500);
  const facts=Array.isArray(context.facts)?context.facts.slice(0,10).map(x=>clean(x,160)).filter(Boolean):[];
  const style=clean(b.style,30);
- const categoryText=[productType,productName,brandName,modelName].filter(Boolean).join(' ').toLocaleLowerCase();
- const category=/(навуш|гарнітур|колонк|мікрофон|аудіо)/i.test(categoryText)?'audio':
-  /(телефон|смартфон|планшет|ноутбук|комп|монітор|клавіатур|миша|гаджет)/i.test(categoryText)?'electronics':
-  /(годин|браслет|фітнес)/i.test(categoryText)?'wearable':
-  /(космет|крем|догляд|парфум|шампун|макіяж)/i.test(categoryText)?'beauty':
-  /(кух|посуд|кавовар|блендер|побут|пилосос)/i.test(categoryText)?'home':
-  /(одяг|взут|сумк|рюкзак|аксесуар)/i.test(categoryText)?'fashion':'general';
- const categoryScenes={
-  audio:'a refined listening environment with acoustic-inspired soft forms, subtle sound-wave-like light accents and premium dark or warm materials, no visible speakers or extra devices',
-  electronics:'a clean futuristic technology environment with precise geometric architecture, controlled cool light and a minimal product display surface',
-  wearable:'an elegant everyday lifestyle environment with refined materials, natural light and a subtle modern interior',
-  beauty:'a sophisticated beauty campaign environment with soft diffused light, elegant stone or glass surfaces and restrained botanical-inspired color accents',
-  home:'a tasteful contemporary home environment with natural materials, warm daylight and a clean countertop or display surface',
-  fashion:'a refined editorial studio environment with tactile neutral materials, soft directional light and understated fashion-campaign styling',
-  general:'a polished commercial product-photography environment with a tasteful scene selected to suit the object, refined materials and uncluttered composition'
- };
- const scenes=categoryScenes[category];
  const styles={
-  premium:'Create a premium high-end studio advertising scene. '+scenes+'. Use an elegant tonal palette, soft diffused key light, realistic surface reflections and a subtle display plinth if suitable. Keep the center clear.',
-  modern:'Create a distinctive contemporary campaign scene for this exact product category. '+scenes+'. Use a more expressive composition, architectural lighting and carefully controlled contrast while keeping the center unobstructed.',
-  lifestyle:'Create a believable lifestyle scene showing the kind of environment where this category of product naturally belongs. '+scenes+'. Use realistic natural light, subtle context props that do not compete with the product, and a clean central placement area.'
+  premium:'Create a premium commercial product photography scene: elegant light warm-grey seamless studio, a subtle matte display plinth, soft diffused key light, realistic grounded shadow, restrained luxury art direction, clean negative space.',
+  modern:'Create a modern technology advertising scene: deep graphite and midnight-blue studio environment, subtle architectural light strips and restrained cool reflections, premium cinematic lighting, crisp but uncluttered composition.',
+  lifestyle:'Create a believable minimalist lifestyle scene appropriate to this product category, with a softly blurred tasteful environment, natural directional light and restrained props. The product remains the clear hero.'
  };
  if(!styles[style])return json({error:'Невідомий стиль рекламного фону.'},400);
- const prompt='Use reference image 0 only to understand the product category, approximate scale, and suitable visual mood. Generate a photorealistic EMPTY advertising background plate for a product photograph. IMPORTANT: do not show, draw, render, duplicate, or imply any product, device, packaging, person, hand, logo, text, letters, numbers, badges, or watermark. Leave the center of the composition clean and unobstructed for a real product photo to be composited on top later. Create a subtle realistic display surface or pedestal only if appropriate, but keep the central product placement area empty. Background only: '+styles[style]+' Product context for identity only (do not render text): '+[productName,brandName,modelName,productType].filter(Boolean).join(' · ')+'. Description context: '+description+'. Confirmed details for understanding the object: '+facts.join('; ')+'. Use context to identify the product category and its real-world purpose, and make the three styles visually distinct while staying appropriate to that category. Do not use generic technology scenery for unrelated products. The actual product will be composited from the original photo after this background is generated.';
+ const prompt='Use reference image 0 only to understand the product category, approximate scale, and suitable visual mood. Generate a photorealistic EMPTY advertising background plate for a product photograph. IMPORTANT: do not show, draw, render, duplicate, or imply any product, device, packaging, person, hand, logo, text, letters, numbers, badges, or watermark. Leave the center of the composition clean and unobstructed for a real product photo to be composited on top later. Create a subtle realistic display surface or pedestal only if appropriate, but keep the central product placement area empty. Background only: '+styles[style]+' Product context for identity only (do not render text): '+[productName,brandName,modelName,productType].filter(Boolean).join(' · ')+'. Description context: '+description+'. Confirmed details for understanding the object: '+facts.join('; ')+'. Use context only to choose an appropriate background; the actual product will be composited from the original photo after this background is generated.';
  const form=new FormData();form.append('prompt',prompt);form.append('input_image_0',new Blob([bytes],{type:'image/'+match[1]}),'product-reference.'+(match[1]==='jpeg'?'jpg':match[1]));form.append('width','1024');form.append('height','1024');
  const formRequest=new Response(form);
  const generated=await env.AI.run('@cf/black-forest-labs/flux-2-klein-4b',{multipart:{body:formRequest.body,contentType:formRequest.headers.get('content-type')}});
