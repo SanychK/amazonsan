@@ -90,7 +90,7 @@ export default function PhotoStudio({session,onAddImage,productContext}){
  const makeProductReference=async()=>{
   const img=sourceRef.current,maskCanvas=maskRef.current
   if(!img||!maskCanvas)throw Error('Спочатку видали фон за допомогою ШІ.')
-  const size=512,base=document.createElement('canvas');base.width=size;base.height=size
+  const size=480,base=document.createElement('canvas');base.width=size;base.height=size
   const ctx=base.getContext('2d',{willReadFrequently:true}),scale=Math.min(size/img.naturalWidth,size/img.naturalHeight)
   const dw=Math.max(1,Math.round(img.naturalWidth*scale)),dh=Math.max(1,Math.round(img.naturalHeight*scale)),dx=Math.round((size-dw)/2),dy=Math.round((size-dh)/2)
   ctx.drawImage(img,dx,dy,dw,dh)
