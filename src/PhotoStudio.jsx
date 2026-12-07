@@ -87,10 +87,10 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   }catch(e){segmenterPromise=null;setError('Не вдалося обробити фото: '+(e?.message||'невідома помилка')+'. Перевір інтернет для першого завантаження моделі та спробуй ще раз.');setMessage('')}
   finally{setBusy('')}
  }
- const makeProductReference=async()=>{
+ const makeProductAssets=async()=>{
   const img=sourceRef.current,maskCanvas=maskRef.current
   if(!img||!maskCanvas)throw Error('Спочатку видали фон за допомогою ШІ.')
-  const size=480,base=document.createElement('canvas');base.width=size;base.height=size
+  const size=1024,base=document.createElement('canvas');base.width=size;base.height=size
   const ctx=base.getContext('2d',{willReadFrequently:true}),scale=Math.min(size/img.naturalWidth,size/img.naturalHeight)
   const dw=Math.max(1,Math.round(img.naturalWidth*scale)),dh=Math.max(1,Math.round(img.naturalHeight*scale)),dx=Math.round((size-dw)/2),dy=Math.round((size-dh)/2)
   ctx.drawImage(img,dx,dy,dw,dh)
@@ -101,10 +101,21 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   let minX=size,minY=size,maxX=-1,maxY=-1
   for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(pixels[(y*size+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
   if(maxX<minX||maxY<minY)throw Error('Не вдалося знайти товар після видалення фону. Повтори видалення.')
-  const cropW=maxX-minX+1,cropH=maxY-minY+1,pad=18,fit=Math.min((size-pad*2)/cropW,(size-pad*2)/cropH),outW=cropW*fit,outH=cropH*fit
-  const out=document.createElement('canvas');out.width=size;out.height=size
-  out.getContext('2d').drawImage(base,minX,minY,cropW,cropH,(size-outW)/2,(size-outH)/2,outW,outH)
-  return out.toDataURL('image/png')
+  const cropW=maxX-minX+1,cropH=maxY-minY+1,pad=64,fit=Math.min((size-pad*2)/cropW,(size-pad*2)/cropH),outW=cropW*fit,outH=cropH*fit
+  const cutout=document.createElement('canvas');cutout.width=size;cutout.height=size
+  cutout.getContext('2d').drawImage(base,minX,minY,cropW,cropH,(size-outW)/2,(size-outH)/2,outW,outH)
+  const reference=document.createElement('canvas');reference.width=480;reference.height=480
+  reference.getContext('2d').drawImage(cutout,0,0,480,480)
+  return {reference:reference.toDataURL('image/png'),cutout}
+ }
+ const composeProductImage=async(backgroundUrl,cutout)=>{
+  const background=new Image();background.src=backgroundUrl;await background.decode()
+  const size=1024,canvas=document.createElement('canvas');canvas.width=size;canvas.height=size
+  const ctx=canvas.getContext('2d');ctx.drawImage(background,0,0,size,size)
+  const productSize=Math.round(size*.88),offset=Math.round((size-productSize)/2)
+  ctx.save();ctx.shadowColor='rgba(10,18,32,.28)';ctx.shadowBlur=34;ctx.shadowOffsetY=16;ctx.drawImage(cutout,offset,offset,productSize,productSize);ctx.restore()
+  ctx.drawImage(cutout,offset,offset,productSize,productSize)
+  return canvas.toDataURL('image/png')
  }
  const createAiBackgrounds=async()=>{
   if(!maskRef.current){setError('Спочатку натисни «Видалити фон за допомогою ШІ».');return}
@@ -112,15 +123,15 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   setBusy('generate');setError('');setAiVariants([]);setAiSelected('')
   const styles=[{id:'premium',label:'Преміальна студія'},{id:'modern',label:'Сучасний технологічний'},{id:'lifestyle',label:'Lifestyle-сцена'}]
   try{
-   const image=await makeProductReference()
+   const assets=await makeProductAssets()
    for(let i=0;i<styles.length;i++){
     const style=styles[i]
     setMessage('Створюю варіант '+(i+1)+' із 3: '+style.label+'. Не закривай фотостудію…')
-    const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'photo-background',image,style:style.id,productContext})})
+    const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'photo-background',image:assets.reference,style:style.id,productContext})})
     const result=await response.json()
     if(!response.ok)throw Error(result.error||'Сервіс генерації фото тимчасово недоступний.')
     if(!result.image)throw Error('AI не повернув готове зображення.')
-    const variant={id:style.id+'-'+Date.now(),label:style.label,url:'data:'+(result.mimeType||'image/png')+';base64,'+result.image}
+    const backgroundUrl='data:'+(result.mimeType||'image/png')+';base64,'+result.image,composedUrl=await composeProductImage(backgroundUrl,assets.cutout);const variant={id:style.id+'-'+Date.now(),label:style.label,url:composedUrl}
     setAiVariants(old=>[...old,variant])
     setMessage('Готово '+(i+1)+' із 3. '+(i<2?'Створюю наступний варіант…':'Усі три варіанти готові. Вибери той, що подобається.'))
    }
@@ -196,7 +207,7 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   {aiVariants.length>0&&<div className="ais-ai-gallery"><div className="ais-ai-gallery-head"><div><b>Варіанти нового фону</b><small>Вибери зображення, яке хочеш використати</small></div><span>{aiVariants.length} / 3</span></div><div className="ais-ai-gallery-grid">{aiVariants.map(v=><article className={'ais-ai-variant '+(aiSelected===v.id?'is-active':'')} key={v.id}><img src={v.url} alt={'Товар: '+v.label}/><div><b>{v.label}</b><button className={aiSelected===v.id?'ais-secondary':'ais-primary'} onClick={()=>useAiVariant(v)} disabled={!!busy}>{aiSelected===v.id?'Вибрано':'Використати цей варіант'}</button></div></article>)}</div><small className="ais-ai-gallery-note">Після вибору фото з’явиться у великому попередньому перегляді. Його можна завантажити на пристрій або додати до картки товару.</small></div>}
   {message&&<div className="ais-photo-message"><CheckCircle2 size={15}/>{message}</div>}
   {error&&<div className="ais-photo-error"><AlertTriangle size={15}/>{error}</div>}
-  <div className="ais-photo-foot"><AlertTriangle size={15}/><span>ШІ може неточно відокремити складні краї або прозорі деталі. Перед публікацією збільш фото й перевір, чи не зникли частини товару. Заміна фону та рекламний текст не змінюють характеристики товару.</span></div>
+  <div className="ais-photo-foot"><AlertTriangle size={15}/><span>Під час генерації використовується оригінальний вирізаний товар, який накладається на новий фон без перемальовування самого виробу. Перевір краї вирізання, тінь і відповідність сцени перед публікацією.</span></div>
  </div>
 }
 function ShieldCheckIcon(){return <CheckCircle2 size={15}/>}
