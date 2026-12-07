@@ -106,33 +106,20 @@ export async function onRequestGet({ request, env }) {
 
   const products = await fetchPublishedProducts(env);
   const cards = makeProductCards(products).join("");
-  const categoryMarkup = categories.map(category => `
-    <article class="as-seo-category">
-      <h3>${escapeHtml(category.name)}</h3>
-      <p>${category.subs.map(escapeHtml).join(" · ")}</p>
-    </article>
-  `).join("");
   const description =
     "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
-  const intro = `
-    <section class="as-seo-home" aria-label="Категорії товарів AMAZONSAN">
+  const intro = products.length ? `
+    <section class="as-seo-home" aria-label="Товари каталогу AMAZONSAN">
       <div class="as-seo-inner">
-        <section class="as-seo-category-section" aria-labelledby="as-seo-category-title">
-          <h2 id="as-seo-category-title">Категорії товарів</h2>
-          <p>Для зручного пошуку товари каталогу згруповані за основними напрямами та підкатегоріями:</p>
-          <div class="as-seo-categories">${categoryMarkup}</div>
-        </section>
-        ${products.length ? `
-          <div class="as-seo-products-head">
-            <h2>Товари в каталозі</h2>
-            <span>${products.length} ${products.length === 1 ? "позиція" : "позицій"}</span>
-          </div>
-          <div class="as-seo-products">${cards}</div>
-        ` : ""}
+        <div class="as-seo-products-head">
+          <h2>Товари в каталозі</h2>
+          <span>${products.length} ${products.length === 1 ? "позиція" : "позицій"}</span>
+        </div>
+        <div class="as-seo-products">${cards}</div>
       </div>
     </section>
-  `;
+  ` : "";
 
   const schema = {
     "@context": "https://schema.org",
