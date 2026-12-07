@@ -7,7 +7,7 @@ const env = {
   SUPABASE_ANON_KEY: "test-anon-key"
 };
 
-test("sitemap returns XML with homepage and valid published product URLs", async () => {
+test("sitemap returns XML with homepage, valid published products and image metadata", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     const parsed = new URL(url);
@@ -15,8 +15,13 @@ test("sitemap returns XML with homepage and valid published product URLs", async
     assert.equal(parsed.searchParams.get("status"), "eq.published");
     assert.equal(options.headers.apikey, "test-anon-key");
     return new Response(JSON.stringify([
-      { id: "529f561f-1558-484c-bff3-95ca665915d1", updated_at: "2026-12-05T12:00:00.000Z" },
-      { id: "not-a-uuid", updated_at: "invalid" }
+      {
+        id: "529f561f-1558-484c-bff3-95ca665915d1",
+        updated_at: "2026-12-05T12:00:00.000Z",
+        title: "Навушники Sony",
+        image_url: "https://cdn.example.com/sony.jpg"
+      },
+      { id: "not-a-uuid", updated_at: "invalid", image_url: "javascript:alert(1)" }
     ]), { status: 200, headers: { "Content-Type": "application/json" } });
   };
 
@@ -26,11 +31,14 @@ test("sitemap returns XML with homepage and valid published product URLs", async
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /^application\/xml; charset=utf-8$/i);
     assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
-    assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-    assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/\<\/loc>/);
+    assert.match(xml, /xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
+    assert.match(xml, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
+    assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/<\/loc>/);
     assert.match(xml, /https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
     assert.match(xml, /<lastmod>2026-12-05T12:00:00\.000Z<\/lastmod>/);
-    assert.doesNotMatch(xml, /not-a-uuid/);
+    assert.match(xml, /<image:loc>https:\/\/cdn\.example\.com\/sony\.jpg<\/image:loc>/);
+    assert.doesNotMatch(xml, /not-a-uuid|javascript:/);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=0, s-maxage=300");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -44,7 +52,7 @@ test("sitemap returns a non-cacheable error when the database is unavailable", a
     const response = await onRequestGet({ env });
     assert.equal(response.status, 502);
     assert.equal(response.headers.get("cache-control"), "no-store");
-    assert.match(await response.text(), /database status 503/);
+    assert.match(await response.text(), /HTTP 503/);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -52,6 +60,7 @@ test("sitemap returns a non-cacheable error when the database is unavailable", a
 
 test("sitemap rejects missing Supabase configuration", async () => {
   const response = await onRequestGet({ env: {} });
-  assert.equal(response.status, 503);
-  assert.match(await response.text(), /configuration is incomplete/i);
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.match(await response.text(), /Не налаштовано доступ/);
 });
