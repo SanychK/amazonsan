@@ -79,7 +79,8 @@ const CategoryIcon = ({name, size = 20}) => {
 function App(){
  const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
- const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setView]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
+ const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
+ const setView=next=>{const target=typeof next==='function'?next(view):next;if(target===view)return;window.history.pushState({...window.history.state,amazonsanView:target},'',window.location.href);setViewState(target)}
  const [authOpen,setAuthOpen]=useState(false),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState('')
  const [adminOpen,setAdminOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(emptyForm),[notice,setNotice]=useState(''),[loading,setLoading]=useState(false)
  const [aiModel,setAiModel]=useState('')
@@ -176,7 +177,8 @@ const [heroPaused,setHeroPaused]=useState(false)
   loadCatalog()
 },[session])
  useEffect(()=>{
-  const syncProductFromUrl=()=>{
+  const syncProductFromUrl=event=>{
+    if(event)setViewState(event.state?.amazonsanView||'catalog')
     const match=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
     if(!match){
       setSelected(null)
@@ -192,6 +194,9 @@ const [heroPaused,setHeroPaused]=useState(false)
     }
   }
 
+  if(!window.history.state?.amazonsanView){
+    window.history.replaceState({...window.history.state,amazonsanView:'catalog'},'',window.location.href)
+  }
   syncProductFromUrl()
   window.addEventListener('popstate',syncProductFromUrl)
   return ()=>window.removeEventListener('popstate',syncProductFromUrl)
@@ -287,7 +292,7 @@ const [heroPaused,setHeroPaused]=useState(false)
 
   const productUrl=`/product/${p.id}`
   if(window.location.pathname!==productUrl){
-    window.history.pushState({productId:p.id},'',productUrl)
+    window.history.pushState({...window.history.state,amazonsanView:view,productId:p.id},'',productUrl)
   }
 
   setSelectedImageIndex(0)
@@ -300,7 +305,7 @@ const [heroPaused,setHeroPaused]=useState(false)
  }
  const closeProduct=()=>{
   if(window.location.pathname.startsWith('/product/')){
-    window.history.replaceState({},'', '/')
+    window.history.replaceState({...window.history.state,amazonsanView:view},'', '/')
   }
   setSelected(null)
   setSelectedImageIndex(0)
