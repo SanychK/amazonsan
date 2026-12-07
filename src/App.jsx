@@ -230,9 +230,8 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(query.trim()){
   const words=normalizeSearchText(query).split(/\s+/).filter(Boolean)
   arr=arr.filter(p=>{
-    // Пошук лише за ідентифікаційними полями товару — без опису та категорій.
-    const text=normalizeSearchText([p.title,p.brand,p.model,p.sku].filter(Boolean).join(' '))
-    const tokens=text.split(/\s+/).filter(Boolean)
+    // У пошуку враховується виключно заголовок товару.
+    const tokens=normalizeSearchText(p.title||'').split(/\s+/).filter(Boolean)
     return words.every(word=>tokens.some(token=>token.startsWith(word)))
   })
 }
@@ -290,12 +289,11 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(!term)return searchHistory.slice(0,6).map(label=>({type:'Історія',label,action:()=>runSearch(label)}))
       const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
    const productMatches=publishedProducts.filter(p=>{
-     // Підказки шукають лише в назві, бренді, моделі та артикулі.
-     const tokens=normalizeSearchText([p.title,p.brand,p.model,p.sku].filter(Boolean).join(' ')).split(/\s+/).filter(Boolean)
+     // У списку пошукових підказок враховується виключно заголовок товару.
+     const tokens=normalizeSearchText(p.title||'').split(/\s+/).filter(Boolean)
      return normalizedTerm.every(word=>tokens.some(token=>token.startsWith(word)))
    }).map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
-   const categoryMatches=productMatches.length?[]:categories.filter(c=>c.name.toLocaleLowerCase('uk-UA').includes(term)||c.subs.some(s=>s.toLocaleLowerCase('uk-UA').includes(term))).slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setSearchFocused(false);setQuery('');openHeroCategory(c.name)}}))
-   return [...productMatches,...categoryMatches]
+   return productMatches
  },[query,searchHistory,publishedProducts])
  const openProduct=p=>{
   if(!p?.id)return
