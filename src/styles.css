@@ -1865,7 +1865,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 /* Власник AMAZONSAN замість фірмового знака */
 .brand-owner-photo{width:40px;height:40px;flex:0 0 40px;object-fit:cover;object-position:center 38%;border-radius:13px;border:1px solid rgba(120,145,180,.22);box-shadow:0 3px 12px rgba(30,55,90,.12)}
 footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:9px}
-.footer-owner-photo{width:34px;height:34px;object-fit:cover;object-position:center 38%;border-radius:50%;border:1px solid rgba(120,145,180,.3)}
+.footer-owner-photo{width:34px;height:34px;object-fit:cover;object-position:center 38%;border-radius:10px;border:1px solid rgba(120,145,180,.3)}
 @media(max-width:760px){.brand-owner-photo{width:35px;height:35px;flex-basis:35px}}
 @media(max-width:390px){.brand-owner-photo{width:31px;height:31px;flex-basis:31px}}
 
