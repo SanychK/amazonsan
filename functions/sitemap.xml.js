@@ -1,7 +1,7 @@
 const SITE_URL = "https://amazonsan.pages.dev";
 
 const escapeXml = value =>
-  String(value ?? "").replace(/[<>&'\"]/g, char => ({
+  String(value ?? "").replace(/[<>&'"]/g, char => ({
     "<": "&lt;",
     ">": "&gt;",
     "&": "&amp;",
@@ -19,15 +19,24 @@ const safeHttpUrl = value => {
   }
 };
 
+const errorResponse = (message, status) => new Response(message, {
+  status,
+  headers: {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
+  }
+});
+
+const isUuid = value =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ""));
+
 export async function onRequestGet({ env }) {
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const supabaseKey = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
-    return new Response("Не налаштовано доступ до бази товарів", {
-      status: 500,
-      headers: { "Content-Type": "text/plain; charset=utf-8" }
-    });
+    return errorResponse("Не налаштовано доступ до бази товарів", 500);
   }
 
   const urls = [{ loc: `${SITE_URL}/` }];
@@ -52,45 +61,32 @@ export async function onRequestGet({ env }) {
         }
       });
     } catch {
-      return new Response("Не вдалося підключитися до бази товарів", {
-        status: 502,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
+      return errorResponse("Не вдалося підключитися до бази товарів", 502);
     }
 
     if (!response.ok) {
-      return new Response("Не вдалося отримати список товарів", {
-        status: 502,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
+      return errorResponse(`Не вдалося отримати список товарів (HTTP ${response.status})`, 502);
     }
 
     let products;
     try {
       products = await response.json();
     } catch {
-      return new Response("База товарів повернула некоректну відповідь", {
-        status: 502,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
+      return errorResponse("База товарів повернула некоректну відповідь", 502);
     }
 
     if (!Array.isArray(products)) {
-      return new Response("Некоректний список товарів", {
-        status: 502,
-        headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
+      return errorResponse("Некоректний список товарів", 502);
     }
 
     for (const product of products) {
-      if (!product?.id) continue;
-      const item = {
+      if (!isUuid(product?.id)) continue;
+      urls.push({
         loc: `${SITE_URL}/product/${encodeURIComponent(product.id)}`,
         lastmod: product.updated_at || "",
         image: safeHttpUrl(product.image_url),
         imageTitle: product.title || ""
-      };
-      urls.push(item);
+      });
     }
 
     if (products.length < pageSize) break;
