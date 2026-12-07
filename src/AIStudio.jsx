@@ -44,7 +44,8 @@ const finalProductTitle=(product,research)=>{
  const type=String(product.productType||research?.productType||inferProductType([product.title,research?.identity,research?.summary].filter(Boolean).join(' '))).trim();
  const brand=String(product.brand||research?.brand||'').trim(), model=String(product.model||research?.model||'').trim(), original=String(product.title||'').trim();
  const tail=[brand,model].filter(Boolean).join(' ').trim()||original;
- return [type,tail].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+ const alreadyTyped=type&&tail.toLocaleLowerCase('uk-UA').startsWith(type.toLocaleLowerCase('uk-UA'));
+ return (alreadyTyped?tail:[type,tail].filter(Boolean).join(' ')).replace(/\s+/g,' ').trim();
 };
 
 const load=()=>{try{const x=JSON.parse(localStorage.getItem('amazonsan_ai_projects')||'[]');return Array.isArray(x)?x:[]}catch{return []}}
