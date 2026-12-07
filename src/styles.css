@@ -1866,17 +1866,20 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
 @media(max-width:760px){.brand-owner-photo{width:35px;height:35px;flex-basis:35px}}
 @media(max-width:390px){.brand-owner-photo{width:31px;height:31px;flex-basis:31px}}
 
-/* Make text typed into the dark header search clearly readable */
+/* Keep the search field light and make typed text dark and readable */
+.searchbox{
+  background:#f4f6fa !important;
+}
 .searchbox input,
 .searchbox input:focus,
 .searchbox input:active{
-  color:#f4f8ff !important;
-  -webkit-text-fill-color:#f4f8ff !important;
-  caret-color:#7fe7ff !important;
+  color:#172033 !important;
+  -webkit-text-fill-color:#172033 !important;
+  caret-color:#4257b8 !important;
   opacity:1 !important;
 }
 .searchbox input::placeholder{
-  color:#a9bad3 !important;
-  -webkit-text-fill-color:#a9bad3 !important;
+  color:#68748a !important;
+  -webkit-text-fill-color:#68748a !important;
   opacity:1 !important;
 }
