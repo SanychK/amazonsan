@@ -239,7 +239,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    {backgroundResults.length>0&&<div className="ais-background-results">{backgroundResults.map((item,i)=><button type="button" key={item.url+'-'+i} onClick={()=>useFoundBackground(item)} disabled={!!busy} title={item.description||'Використати цей фон'}><img src={item.url} alt={item.description||'Знайдений фон'} loading="lazy"/><span>{item.description||item.source||'Використати фон'}</span></button>)}</div>}
    {bg==='custom'&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Власний фон застосовано. Вибір іншого фону замінить його.</small>}
    <small>Пошук показує фото з інтернету. Перевір умови використання зображення перед публікацією.</small>
-  </div>
+  </div>}
   {file&&<div className="ais-photo-layout">
    <div className="ais-photo-preview"><div className="ais-photo-preview-top"><b>Попередній перегляд</b><small>{file.name} · {Math.round(file.size/1024)} КБ</small></div><div className="ais-photo-canvas-wrap"><canvas ref={canvasRef}/></div><div className="ais-photo-downloads"><button className="ais-secondary" onClick={()=>download(bg==='transparent'?'image/png':'image/webp')}><Download size={14}/> Завантажити фото</button><button className="ais-primary" onClick={addToCatalog} disabled={!!busy}><ImagePlus size={14}/>{busy==='upload'?'Завантажую…':'Додати до картки товару'}</button></div></div>
    <div className="ais-photo-controls">
