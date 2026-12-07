@@ -40,7 +40,7 @@ function drawBackground(ctx,w,h,bg){
  else ctx.fillStyle=item.color
  ctx.fillRect(0,0,w,h)
 }
-export default function PhotoStudio({session,onAddImage,productContext}){
+export default function PhotoStudio({session,onAddImage,productContext,imageToProcess,onImageProcessed}){
  const fileRef=useRef(null),canvasRef=useRef(null),sourceRef=useRef(null),maskRef=useRef(null),previewUrlRef=useRef('')
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[mask,setMask]=useState(null),[bg,setBg]=useState('white'),[ratio,setRatio]=useState('1:1'),[resolution,setResolution]=useState(1200)
  const [brightness,setBrightness]=useState(100),[contrast,setContrast]=useState(105),[saturation,setSaturation]=useState(105),[shadow,setShadow]=useState(true)
@@ -64,8 +64,9 @@ export default function PhotoStudio({session,onAddImage,productContext}){
   if(headline.trim()){ctx.save();ctx.fillStyle=bg==='dark'?'#ffffff':'#26364e';ctx.textAlign='center';ctx.textBaseline='top';ctx.font='700 '+Math.max(22,Math.round(w*.032))+'px Arial,sans-serif';ctx.fillText(headline.trim().slice(0,70),w/2,Math.max(22,h*.035),w*.84);ctx.restore()}
  },[file,preview,mask,bg,ratio,resolution,brightness,contrast,saturation,shadow,headline])
  const chooseFile=async(f,{preserveVariants=false}={})=>{if(!f)return;if(!f.type.startsWith('image/')){setError('Вибери файл зображення.');return}if(f.size>18*1024*1024){setError('Файл завеликий. Максимальний розмір — 18 МБ.');return}
-  try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;sourceRef.current=img;setFile(f);setPreview(url);setMask(null);maskRef.current=null;if(!preserveVariants){setAiVariants([]);setAiSelected('')}setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.')}catch(e){setError(e.message)}
+  try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;sourceRef.current=img;setFile(f);setPreview(url);setMask(null);maskRef.current=null;if(!preserveVariants){setAiVariants([]);setAiSelected('')}setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.');onImageProcessed?.()}catch(e){setError(e.message)}
  }
+ useEffect(()=>{if(!imageToProcess?.url)return;let cancelled=false;(async()=>{try{setBusy('import');setError('');const response=await fetch(imageToProcess.url);if(!response.ok)throw Error('Джерело не дозволило завантажити фото напряму. Відкрий оригінал і збережи його на пристрій, або вибери інше фото.');const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('За посиланням не знайдено файл зображення.');if(cancelled)return;const ext=blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':'jpg';await chooseFile(new File([blob],'amazonsan-found-photo.'+ext,{type:blob.type}));setMessage('Знайдене фото завантажено у Фотостудію. Тепер можна обробити його за допомогою ШІ.')}catch(e){if(!cancelled)setError('Не вдалося передати знайдене фото: '+(e?.message||'помилка завантаження'))}finally{if(!cancelled)setBusy('')}})();return()=>{cancelled=true}},[imageToProcess?.id]);
  const removeBackground=async()=>{
   if(!file||!preview)return
   setBusy('remove');setError('');setMessage('Завантажую безкоштовну модель BiRefNet… Перше завантаження може тривати кілька хвилин.')
