@@ -80,7 +80,9 @@ function App(){
  const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
- const setView=next=>{const target=typeof next==='function'?next(view):next;if(target===view)return;window.history.pushState({...window.history.state,amazonsanView:target},'',window.location.href);setViewState(target)}
+ const navigationSnapshot=(overrides={})=>({amazonsan:true,amazonsanView:view,amazonsanCategory:category,amazonsanSubcategory:subcategory,amazonsanCategoryFocus:categoryFocus,amazonsanQuery:query,amazonsanOnlyFav:onlyFav,amazonsanOnlyNew:onlyNew,amazonsanBudgetCap:budgetCap,amazonsanStockFilter:stockFilter,amazonsanSort:sort,...overrides})
+ const pushNavigation=(overrides={})=>{const state=navigationSnapshot(overrides);window.history.pushState(state,'',window.location.pathname+window.location.search+window.location.hash);return state}
+ const setView=next=>{const target=typeof next==='function'?next(view):next;if(target===view)return;pushNavigation({amazonsanView:target});setViewState(target)}
  const [authOpen,setAuthOpen]=useState(false),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState('')
  const [adminOpen,setAdminOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(emptyForm),[notice,setNotice]=useState(''),[loading,setLoading]=useState(false)
  const [aiModel,setAiModel]=useState('')
@@ -178,24 +180,35 @@ const [heroPaused,setHeroPaused]=useState(false)
 },[session])
  useEffect(()=>{
   const syncProductFromUrl=event=>{
-    if(event)setViewState(event.state?.amazonsanView||'catalog')
+    if(event){
+      const state=event.state||{}
+      setViewState(state.amazonsanView||'catalog')
+      if(state.amazonsan){
+        setCategory(state.amazonsanCategory||'Усі категорії')
+        setSubcategory(state.amazonsanSubcategory||'Усі підкатегорії')
+        setCategoryFocus(Boolean(state.amazonsanCategoryFocus))
+        setQuery(state.amazonsanQuery||'')
+        setOnlyFav(Boolean(state.amazonsanOnlyFav))
+        setOnlyNew(Boolean(state.amazonsanOnlyNew))
+        setBudgetCap(state.amazonsanBudgetCap||'')
+        setStockFilter(state.amazonsanStockFilter||'all')
+        setSort(state.amazonsanSort||'new')
+      }
+    }
     const match=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
     if(!match){
       setSelected(null)
       return
     }
-
-    const product=products.find(
-      p=>String(p.id).toLowerCase()===match[1].toLowerCase()
-    )
+    const product=products.find(p=>String(p.id).toLowerCase()===match[1].toLowerCase())
     if(product){
       setSelectedImageIndex(0)
       setSelected(product)
     }
   }
 
-  if(!window.history.state?.amazonsanView){
-    window.history.replaceState({...window.history.state,amazonsanView:'catalog'},'',window.location.href)
+  if(!window.history.state?.amazonsan){
+    window.history.replaceState(navigationSnapshot(),'',window.location.href)
   }
   syncProductFromUrl()
   window.addEventListener('popstate',syncProductFromUrl)
@@ -579,8 +592,9 @@ const generateAiDescription = async () => {
 
  const currentSubs=categories.find(c=>c.name===category)?.subs||[]
  const openHeroCategory = name => {
+  const next={amazonsanCategory:name,amazonsanSubcategory:'Усі підкатегорії',amazonsanCategoryFocus:true,amazonsanOnlyFav:false,amazonsanOnlyNew:false,amazonsanQuery:'',amazonsanBudgetCap:'',amazonsanStockFilter:'all',amazonsanSort:'new',amazonsanView:'catalog'}
+  pushNavigation(next)
   setCategory(name)
-  // Усі категорії також відкривають каталог одразу під шапкою.
   setCategoryFocus(true)
   setSubcategory('Усі підкатегорії')
   setOnlyFav(false)
@@ -589,7 +603,7 @@ const generateAiDescription = async () => {
   setBudgetCap('')
   setStockFilter('all')
   setSort('new')
-  setView('catalog')
+  setViewState('catalog')
   closeProduct()
   setSidebar(false)
   setCategoryMenuOpen(false)
@@ -718,7 +732,7 @@ AI використовує лише введені дані. Не вигаду�
   <div className="layout">
    <aside className={`sidebar ${sidebar?'open':''}`}><div className="side-head"><span>КАТАЛОГ</span><button className="mobile-menu icon-btn" onClick={()=>setSidebar(false)}><X/></button></div>
     <button className={`cat-link ${category==='Усі категорії'?'selected':''}`} onClick={()=>openHeroCategory('Усі категорії')}><LayoutGrid size={17}/> Усі категорії</button>
-{categories.map(c=><div key={c.name}><button className={`cat-link ${category===c.name?'selected':''}`} onClick={()=>{setExpandedCategory(expandedCategory===c.name?'':c.name);openHeroCategory(c.name)}}><span className="cat-icon"><CategoryIcon name={c.name} size={18}/></span>{c.name}<ChevronRight size={14} className="cat-arrow"/></button>{expandedCategory===c.name&&<div className="subcats">{c.subs.map(s=><button className={subcategory===s?'sub-active':''} onClick={()=>{setSubcategory(s);setCategoryFocus(true);setOnlyFav(false);setOnlyNew(false);setQuery('');setView('catalog');closeProduct();setSidebar(false);setCategoryMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>{s}</button>)}</div>}</div>)}
+{categories.map(c=><div key={c.name}><button className={`cat-link ${category===c.name?'selected':''}`} onClick={()=>{setExpandedCategory(expandedCategory===c.name?'':c.name);openHeroCategory(c.name)}}><span className="cat-icon"><CategoryIcon name={c.name} size={18}/></span>{c.name}<ChevronRight size={14} className="cat-arrow"/></button>{expandedCategory===c.name&&<div className="subcats">{c.subs.map(s=><button className={subcategory===s?'sub-active':''} onClick={()=>{pushNavigation({amazonsanView:'catalog',amazonsanCategory:c.name,amazonsanSubcategory:s,amazonsanCategoryFocus:true,amazonsanOnlyFav:false,amazonsanOnlyNew:false,amazonsanQuery:'',amazonsanBudgetCap:'',amazonsanStockFilter:'all'});setCategory(c.name);setSubcategory(s);setCategoryFocus(true);setOnlyFav(false);setOnlyNew(false);setQuery('');setViewState('catalog');closeProduct();setSidebar(false);setCategoryMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'})}}>{s}</button>)}</div>}</div>)}
     <div className="sidebar-bottom"><div className="mini-note"><Sparkles size={16}/><b>Знаходь цікаве</b><p>Каталог корисних товарів з Amazon в одному місці.</p></div><span>© 2026 amazonsan</span></div>
    </aside>
    <main className={`main ${categoryFocus?'category-focus':''}`}>
