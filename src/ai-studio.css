@@ -257,3 +257,6 @@
     -webkit-overflow-scrolling:touch;
   }
 }
+
+/* Історія назв товарів у полі AI Studio */
+.ais-title-history-row{display:flex;align-items:stretch;gap:7px;width:100%;min-width:0}.ais-title-history-row>input{flex:1;min-width:0}.ais-clear-history{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #e1e7f0;border-radius:8px;background:#f7f8fb;color:#6c7890;padding:0 10px;font:600 10px Inter,'DM Sans',sans-serif;cursor:pointer}.ais-clear-history:hover:not(:disabled){background:#fff0f0;border-color:#f0caca;color:#b64c4c}.ais-clear-history:disabled{opacity:.45;cursor:not-allowed}.ais-field-hint{font-size:9px;color:#8996aa;line-height:1.45;font-weight:500}@media(max-width:480px){.ais-title-history-row{flex-wrap:wrap}.ais-title-history-row>input{flex-basis:100%}.ais-clear-history{min-height:36px;margin-left:auto}}
