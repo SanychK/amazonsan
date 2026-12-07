@@ -36,4 +36,13 @@
 <circle cx="384" cy="311" r="3" fill="#f7fdff"/>
 <circle cx="84" cy="89" r="5" fill="#4be6ff" filter="url(#glow)"/><circle cx="430" cy="92" r="5" fill="#ffb62f" filter="url(#glow)"/>
 <path d="M95 409h322" stroke="url(#edge)" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+
+<!-- AMAZONSAN brand name beneath the electronics emblem -->
+<text x="256" y="472" text-anchor="middle"
+  font-family="Manrope, Arial, sans-serif" font-size="39"
+  font-weight="800" letter-spacing="2.2"
+  fill="#f4fbff" stroke="#071327" stroke-width="1.2" paint-order="stroke">
+  AMAZONSAN
+</text>
+<path d="M130 486H382" stroke="url(#edge)" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
 </svg>
