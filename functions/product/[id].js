@@ -114,25 +114,34 @@ export async function onRequestGet({ request, params, env }) {
     ? product.specs.filter(item => typeof item === "string" && item.trim()).slice(0, 50)
     : [];
 
+  // AMAZONSAN is an inquiry-based catalog, not a checkout/merchant page.
+  // Do not publish a Google Product rich-result entity without a genuine offer,
+  // customer review, or aggregate rating. Describe the page and its subject instead.
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${canonical}#product`,
-    name: title,
+    "@type": "WebPage",
+    "@id": canonical + "#webpage",
+    name: pageTitle,
     description,
     url: canonical,
-    ...(product.category ? { category: String(product.category) } : {}),
-    ...(product.brand ? { brand: { "@type": "Brand", name: String(product.brand) } } : {}),
-    ...(product.model ? { model: String(product.model) } : {}),
-    ...(product.sku ? { sku: String(product.sku) } : {}),
-    ...(image ? { image: [image] } : {}),
-    ...(specs.length ? {
-      additionalProperty: specs.map((value, index) => ({
-        "@type": "PropertyValue",
-        name: `Характеристика ${index + 1}`,
-        value
-      }))
-    } : {})
+    ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
+    mainEntity: {
+      "@type": "Thing",
+      name: title,
+      description,
+      ...(product.brand ? { brand: { "@type": "Brand", name: String(product.brand) } } : {}),
+      ...(product.model ? { model: String(product.model) } : {}),
+      ...(product.category ? { category: String(product.category) } : {}),
+      ...(product.sku ? { identifier: String(product.sku) } : {}),
+      ...(image ? { image } : {}),
+      ...(specs.length ? {
+        additionalProperty: specs.map((value, index) => ({
+          "@type": "PropertyValue",
+          name: "Характеристика " + (index + 1),
+          value
+        }))
+      } : {})
+    }
   };
 
   const fallback = `
