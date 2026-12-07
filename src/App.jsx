@@ -1001,6 +1001,7 @@ AI використовує лише введені дані. Не вигаду�
     {(selected.image_urls?.[selectedImageIndex]||selected.image_url)
       ?<img src={selected.image_urls?.[selectedImageIndex]||selected.image_url} alt={selected.title}/>
       :<Package/>}
+    {selected.stock_status === 'out_of_stock' && <span className="tag soldout">НЕМАЄ В НАЯВНОСТІ</span>}
   </div>
   {(selected.image_urls?.length||selected.image_url)&&
     <div className="detail-thumbnails">

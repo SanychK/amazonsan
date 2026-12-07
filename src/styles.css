@@ -1958,3 +1958,91 @@ body{
 @media(max-width:760px){
   .sidebar{background:linear-gradient(155deg,#314b6d,#263d5b)!important}
 }
+
+
+/* Каталог: чіткі назви, видимі ціни та єдиний статус наявності */
+.product-card.future-product,
+.product-card.future-product .product-info {
+  background: #ffffff !important;
+  color: #203653 !important;
+}
+.product-card.future-product .product-info h3,
+.product-card.future-product .product-info h3 a {
+  color: #203653 !important;
+  -webkit-text-fill-color: #203653 !important;
+  opacity: 1 !important;
+}
+.product-card.future-product .product-info > p {
+  color: #65758d !important;
+}
+.product-card.future-product .product-bottom b {
+  color: #245fae !important;
+  -webkit-text-fill-color: #245fae !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.product-card.future-product .product-bottom small {
+  color: #71819b !important;
+}
+.product-card .product-image {
+  position: relative;
+}
+.product-card .tag.soldout {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 20px);
+  padding: 9px 13px !important;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 8px !important;
+  background: rgba(25, 38, 58, .88) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1.3;
+  letter-spacing: .45px;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 3px 14px rgba(0,0,0,.22);
+  pointer-events: none;
+}
+
+
+/* Та сама позначка на фото у вікні деталей товару */
+.detail-image {
+  position: relative !important;
+}
+.detail-image .tag.soldout {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  padding: 10px 15px !important;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 8px !important;
+  background: rgba(25, 38, 58, .88) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 3px 14px rgba(0,0,0,.22);
+  pointer-events: none;
+}
