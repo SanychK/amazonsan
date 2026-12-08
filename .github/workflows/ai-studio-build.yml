@@ -2,6 +2,7 @@ name: AI Studio preview build
 on:
   push:
     branches:
+      - preview
       - feature/ai-studio
       - release/ai-studio-seo-light-theme
   workflow_dispatch:
