@@ -150,7 +150,23 @@ function polishCopy(copy,facts){
   }
   return out;
 }
-export async function onRequestPost({request,env}){try{await auth(request,env);const b=await request.json(),mode=clean(b.mode,30),p=b.product||{},title=clean(p.title,250),brand=clean(p.brand,120),model=clean(p.model,120),url=clean(p.url,1000),notes=clean(p.notes,1500);if(mode==='diagnostic')return json({tavilyConfigured:!!(env.TAVILY_API_KEY&&String(env.TAVILY_API_KEY).trim()),workersAIConfigured:!!env.AI});if(mode==='photo-background'){
+export async function onRequestPost({request,env}){try{await auth(request,env);const b=await request.json(),mode=clean(b.mode,30),p=b.product||{},title=clean(p.title,250),brand=clean(p.brand,120),model=clean(p.model,120),url=clean(p.url,1000),notes=clean(p.notes,1500);if(mode==='diagnostic')return json({tavilyConfigured:!!(env.TAVILY_API_KEY&&String(env.TAVILY_API_KEY).trim()),workersAIConfigured:!!env.AI});if(mode==='background-search'){
+ const query=clean(b.query,180);if(query.length<2)return json({error:'Введи, який фон потрібно знайти.'},400);
+ const d=await search(query+' background photography high quality',env,{searchDepth:'basic',maxResults:8},true,true),out=[],seen={};
+ for(const x of d.images||[]){const imageUrl=typeof x==='string'?x:x.url;if(imageUrl&&/^https:\/\//i.test(imageUrl)&&!seen[imageUrl]){seen[imageUrl]=1;out.push({url:imageUrl,description:clean(x.description||x.title||'Фото фону',220),source:clean(x.source||new URL(imageUrl).hostname,120)})}}
+ return json({images:out.slice(0,12)});
+ }if(mode==='background-image-proxy'){
+ const imageUrl=clean(b.url,1800);let parsedUrl;try{parsedUrl=new URL(imageUrl)}catch(e){return json({error:'Некоректне посилання на зображення.'},400)}
+ const host=parsedUrl.hostname.toLowerCase();
+ if(parsedUrl.protocol!=='https:'||!host||host==='localhost'||host.endsWith('.local')||host==='metadata.google.internal'||/^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(host)||host.includes(':'))return json({error:'Це джерело зображення не дозволено.'},400);
+ const response=await fetch(parsedUrl.toString(),{headers:{Accept:'image/avif,image/webp,image/png,image/jpeg'}});
+ if(!response.ok)return json({error:'Не вдалося завантажити зображення з цього джерела.'},502);
+ const mime=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
+ if(!['image/jpeg','image/png','image/webp'].includes(mime))return json({error:'Джерело не повернуло JPG, PNG або WebP.'},415);
+ const buffer=await response.arrayBuffer();if(!buffer.byteLength||buffer.byteLength>8*1024*1024)return json({error:'Зображення порожнє або перевищує 8 МБ.'},413);
+ let binary='';const bytes=new Uint8Array(buffer);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
+ }if(mode==='photo-background'){
  if(!env.AI)return json({error:'Cloudflare Workers AI не підключений у цьому середовищі.'},503);
  const rawImage=clean(b.image,1800000),match=rawImage.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
  if(!match)return json({error:'Не отримано коректне фото товару. Повторно видали фон і спробуй ще раз.'},400);
