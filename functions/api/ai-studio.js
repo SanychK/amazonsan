@@ -175,7 +175,8 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
  }if(mode==='background-remove'){
- if(!env.IMAGES)return json({error:'У Cloudflare Pages ще не підключено Images binding «IMAGES». Додай його один раз у Settings → Functions → Bindings, тип Images, variable name IMAGES, потім повторно розгорни сайт.'},503);
+ if(!env.BACKGROUND_REMOVER||typeof env.BACKGROUND_REMOVER.fetch!=='function')return json({error:'Не підключено сервіс видалення фону. У Cloudflare Pages додай Service binding з назвою BACKGROUND_REMOVER до Worker amazonsan-background-remover.'},503);
+ if(!env.BACKGROUND_REMOVER_SECRET)return json({error:'Не налаштовано секрет BACKGROUND_REMOVER_SECRET у Cloudflare Pages.'},503);
  const imageUrl=clean(b.url,1800);let sourceUrl;
  try{sourceUrl=new URL(imageUrl)}catch(e){return json({error:'Некоректне посилання на вихідне фото.'},400)}
  const supabaseBase=env.VITE_SUPABASE_URL||env.SUPABASE_URL;
@@ -191,8 +192,9 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  if(contentLength>20*1024*1024)return json({error:'Фото перевищує ліміт Cloudflare Images — 20 МБ.'},413);
  const sourceBytes=new Uint8Array(await sourceResponse.arrayBuffer());
  if(!sourceBytes.length||sourceBytes.byteLength>20*1024*1024)return json({error:'Фото порожнє або перевищує ліміт 20 МБ.'},413);
- const processed=await env.IMAGES.input(sourceBytes).transform({segment:'foreground'}).output({format:'image/png'});
- return processed.response({headers:{'Cache-Control':'no-store'}});
+ const workerResponse=await env.BACKGROUND_REMOVER.fetch(new Request('https://background-remover.internal/remove',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-AMAZONSAN-SECRET':env.BACKGROUND_REMOVER_SECRET,'X-IMAGE-CONTENT-TYPE':sourceType},body:sourceBytes}));
+ if(!workerResponse.ok){let detail='Сервіс видалення фону не зміг обробити фото.';try{const payload=await workerResponse.json();if(payload.error)detail=payload.error}catch{}return json({error:detail},workerResponse.status>=400&&workerResponse.status<600?workerResponse.status:502)}
+ return new Response(workerResponse.body,{status:200,headers:{'Content-Type':'image/png','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  }if(mode==='photo-background'){
  if(!env.AI)return json({error:'Cloudflare Workers AI не підключений у цьому середовищі.'},503);
  const rawImage=clean(b.image,1800000),match=rawImage.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
