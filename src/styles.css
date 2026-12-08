@@ -12,7 +12,6 @@
   background: #080d24;
   isolation: isolate;
 }
-
 .hero-banner .hero-background {
   position: absolute;
   inset: 0;
@@ -35,7 +34,6 @@
   );
   z-index: -1;
 }
-
 .hero-banner .hero-overlay {
   position: relative;
   z-index: 1;
@@ -740,7 +738,13 @@ footer{color:#7c8eaa}
   }
 }
 /* Режим перегляду категорій — товари одразу під шапкою */
+.main.category-focus > .hero-layout,
 .main.category-focus > .hero,
+.main.category-focus > .home-hero-carousel,
+.main.category-focus > .category-showcase,
+.main.category-focus > .brand-section,
+.main.category-focus > .home-section,
+.main.category-focus > .new-arrivals-section,
 .main.category-focus > .future-stats,
 .main.category-focus > .engage-toolbar,
 .main.category-focus > .promo-section,
@@ -940,4 +944,1150 @@ footer{color:#7c8eaa}
   font-size: 10px;
   color: #4389ef;
   font-weight: 700;
+}
+
+/* Компактніший головний банер AMAZONSAN */
+.hero-banner {
+  aspect-ratio: 16 / 7.5 !important;
+  min-height: 0 !important;
+}
+
+.hero-overlay {
+  padding: clamp(24px, 3vw, 40px) !important;
+}
+
+.hero-banner h1 {
+  margin-bottom: 12px !important;
+}
+
+.hero-banner p {
+  margin-bottom: 16px !important;
+}
+
+.hero-cta {
+  margin-top: 8px !important;
+  margin-bottom: 16px !important;
+}
+
+.hero-benefits {
+  margin-top: 12px !important;
+}
+
+@media (max-width: 768px) {
+  .hero-banner {
+    aspect-ratio: auto !important;
+    min-height: 365px !important;
+  }
+
+  .hero-overlay {
+    padding: 24px 20px !important;
+  }
+
+  .hero-banner h1 {
+    font-size: clamp(28px, 7vw, 38px) !important;
+  }
+}
+
+/* AMAZONSAN — компактний банер із правою промопанеллю */
+.hero-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 30px;
+  align-items: stretch;
+}
+
+.hero-layout .hero-banner {
+  width: 100%;
+  min-width: 0;
+  min-height: 320px !important;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.hero-layout .hero-overlay {
+  padding: clamp(20px, 2.5vw, 32px) !important;
+}
+
+.hero-layout .hero-background {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-layout .hero-side-promo {
+  position: relative;
+  min-width: 0;
+  min-height: 320px;
+  padding: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #102d55, #1765a5 65%, #35a5d5);
+  color: #fff;
+  box-shadow: 0 12px 35px rgba(15, 55, 100, 0.16);
+}
+
+.hero-side-promo .eyebrow {
+  color: #a9ddff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.hero-side-promo h2 {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 12px;
+  max-width: 300px;
+  font-size: clamp(23px, 2.3vw, 32px);
+  line-height: 1.15;
+}
+
+.hero-side-promo p {
+  position: relative;
+  z-index: 1;
+  max-width: 300px;
+  color: rgba(255,255,255,.85);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.hero-side-promo .btn {
+  align-self: flex-start;
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+}
+
+.hero-promo-decoration {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  color: rgba(255,255,255,.12);
+  font-size: 150px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .hero-layout .hero-banner {
+    min-height: 320px !important;
+    aspect-ratio: auto;
+  }
+
+  .hero-layout .hero-side-promo {
+    min-height: 230px;
+    padding: 24px;
+  }
+}
+
+/* Новинки AMAZONSAN */
+.new-arrivals-section {
+  width: 100%;
+  max-width: 1180px;
+  margin: 28px auto 36px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  border: 1px solid rgba(100, 140, 180, 0.16);
+}
+
+.new-arrivals-section .section-head {
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.new-arrivals-section .section-head h2 {
+  margin: 7px 0;
+  font-size: clamp(22px, 2.5vw, 30px);
+}
+
+.new-arrivals-section .section-head p {
+  margin: 0;
+  opacity: .75;
+}
+
+.new-arrivals-section .product-grid {
+  margin-top: 0;
+}
+
+.new-arrivals-section .product-card {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .new-arrivals-section {
+    margin: 20px auto 28px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .new-arrivals-section .section-head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+/* Покращення тексту головного банера */
+.hero-layout .hero-overlay {
+  padding: 22px 26px !important;
+}
+
+.hero-layout .hero-overlay h1 {
+  font-size: clamp(30px, 3.1vw, 42px) !important;
+  line-height: 1.06 !important;
+  margin: 12px 0 8px !important;
+  max-width: 100%;
+}
+
+.hero-layout .hero-overlay p {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  margin: 8px 0 !important;
+  max-width: 440px;
+}
+
+.hero-layout .hero-benefits {
+  margin-top: 10px;
+  gap: 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .hero-layout .hero-overlay {
+    padding: 20px !important;
+  }
+
+  .hero-layout .hero-overlay h1 {
+    font-size: clamp(28px, 7vw, 36px) !important;
+  }
+}
+
+
+/* Сповіщення про нові звернення покупців */
+.notification-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5e9f1;
+  border-radius: 11px;
+  background: #fff;
+  color: #68748a;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.notification-btn:hover,
+.notification-btn.has-unread {
+  background: #fff5f5;
+  border-color: #ffd5d8;
+  color: #d94352;
+}
+
+.notification-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  background: #e54855;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.inquiry-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffd5d8;
+  border-radius: 9px;
+  background: #fff5f5;
+  color: #d94352;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.inquiry-delete-btn:hover {
+  background: #ffe7e9;
+  border-color: #ffbfc5;
+}
+
+.inquiry-delete-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 760px) {
+  .notification-btn {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+  }
+
+  .notification-btn:hover,
+  .notification-btn.has-unread {
+    background: #fff1f2;
+  }
+}
+/* AMAZONSAN — HOME EXPERIENCE 2026 */
+.search-wrap{position:relative;flex:1;max-width:620px;min-width:160px}
+.search-wrap .searchbox{max-width:none;width:100%}
+.search-submit{border:0;background:transparent;color:#8ea4c9;display:grid;place-items:center;padding:5px;border-radius:8px}
+.search-submit:hover{color:var(--fd-cyan);background:#20365d}
+.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:60;padding:8px;background:#111e36;border:1px solid var(--fd-line);border-radius:13px;box-shadow:0 18px 45px #0007}
+.search-wrap{position:relative;min-width:0;flex:1}
+.search-suggestions{max-height:min(65vh,520px);overflow-y:auto;overscroll-behavior:contain}
+.search-suggestions>button{min-height:42px}
+.search-suggestions>button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#e8f1ff;text-align:left;font-size:12px}
+.search-suggestions>button:hover{background:#20365d}
+.search-suggestions>button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-suggestions>button small{color:#8298bd;font-size:10px}
+.search-suggestions>p{margin:8px;color:#9aadd0;font-size:11px}
+.search-suggestions .clear-search-history{justify-content:center;color:#82e6ff;border-top:1px solid var(--fd-line);border-radius:0;margin-top:5px}
+.home-hero-carousel,.home-section{margin:0 0 22px;padding:24px;border:1px solid var(--fd-line);border-radius:20px;background:linear-gradient(145deg,rgba(18,30,54,.97),rgba(10,19,36,.97));box-shadow:0 16px 45px #0002}
+.home-hero-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.home-hero-heading h1{font:800 clamp(25px,3vw,38px)/1.12 Manrope;margin:10px 0;color:#f2f7ff;letter-spacing:-1.2px;max-width:680px}
+.home-hero-heading h1 em{font-style:normal;color:#7de5ff}
+.home-hero-heading p{margin:0;color:#9aadd0;font-size:12px;line-height:1.6}
+.hero-carousel-stage{position:relative;min-height:300px;border:1px solid rgba(133,170,239,.15);border-radius:17px;background:radial-gradient(ellipse at 25% 50%,#243b65,#111e36 70%);overflow:hidden;padding:22px 58px 42px}
+.hero-feature-card{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px;min-height:235px}
+.hero-feature-card.active{display:grid;animation:heroFade .3s ease}
+@keyframes heroFade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hero-feature-image{width:100%;height:240px;border:0;border-radius:14px;background:linear-gradient(145deg,#1d3153,#0c172a);display:grid;place-items:center;overflow:hidden;color:#8cecff}
+.hero-feature-image img{width:100%;height:100%;object-fit:contain;padding:15px}
+.hero-feature-copy{min-width:0}
+.hero-feature-copy .eyebrow{color:#7de5ff}
+.hero-feature-copy h2{font:800 clamp(20px,2.5vw,30px)/1.2 Manrope;color:#f1f6ff;margin:12px 0}
+.hero-feature-copy>p{font-size:12px;line-height:1.7;color:#a7b9d8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero-feature-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.hero-feature-bottom>b{font:800 22px Manrope;color:#83eaff}
+.hero-carousel-arrow{position:absolute;z-index:2;top:45%;width:36px;height:36px;border-radius:50%;border:1px solid var(--fd-line);background:#172947;color:#a9eaff;display:grid;place-items:center}
+.hero-carousel-arrow.prev{left:12px;transform:rotate(180deg)}
+.hero-carousel-arrow.next{right:12px}
+.hero-carousel-arrow:hover{background:#29436e}
+.hero-carousel-dots{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.hero-carousel-dots button{width:7px;height:7px;padding:0;border:0;border-radius:20px;background:#52688f}
+.hero-carousel-dots button.active{width:23px;background:#73e3ff}
+.hero-empty{min-height:180px;display:grid;place-content:center;justify-items:center;gap:8px;color:#8fa7d0}
+.hero-empty b{color:#eaf2ff}
+.hero-empty span{font-size:11px}
+.home-section{padding:22px;margin-bottom:18px}
+.home-section .section-head{margin-bottom:16px}
+.home-section .section-head h2{color:#f1f6ff;font-size:22px}
+.home-section .section-head p{color:#91a4c6}
+.category-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.category-tile{position:relative;min-width:0;min-height:116px;padding:15px;text-align:left;display:grid;align-content:start;gap:7px;border:1px solid rgba(133,170,239,.15);border-radius:13px;background:linear-gradient(145deg,#172947,#101c32);color:#eaf2ff;transition:.2s}
+.category-tile:hover{transform:translateY(-3px);border-color:#5fcce9;box-shadow:0 10px 25px #0003}
+.category-tile-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#263d66;color:#8cecff;font-size:19px}
+.category-tile b{font:700 12px Manrope;line-height:1.3;padding-right:15px}
+.category-tile small{font-size:10px;color:#8fa4c9}
+.category-tile>svg{position:absolute;right:12px;top:23px;color:#7795c4}
+.home-product-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.home-mini-product{min-width:0;display:flex;flex-direction:column;padding:9px;border:1px solid rgba(133,170,239,.14);border-radius:12px;background:linear-gradient(155deg,#172947,#101b30);transition:.2s}
+.home-mini-product:hover{border-color:rgba(105,228,255,.5);transform:translateY(-2px)}
+.home-mini-image{position:relative;width:100%;height:125px;border:0;border-radius:9px;background:#0c172a;display:grid;place-items:center;overflow:hidden;color:#83eaff}
+.home-mini-image img{width:100%;height:100%;object-fit:contain;padding:8px}
+.home-mini-product>span{margin:10px 0 5px;font-size:9px;color:#8fa7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-mini-product>b{font:700 11px/1.4 Manrope;color:#edf4ff;min-height:31px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.home-mini-product>strong{font:800 13px Manrope;color:#83eaff;margin-top:9px}
+.home-mini-product>del{font-size:10px;color:#8fa0bf;margin-top:3px}
+.sale-pill{position:absolute;left:7px;top:7px;background:#583b2a;color:#ffd19a;border-radius:6px;padding:4px 6px;font-size:9px;font-weight:800}
+.home-muted{font-size:11px;color:#91a4c6}
+.brand-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.brand-tile{min-height:80px;padding:12px;border:1px solid rgba(133,170,239,.15);border-radius:12px;background:#14233d;color:#eaf2ff;display:grid;align-content:center;justify-items:center;gap:6px;transition:.2s}
+.brand-tile:hover{border-color:#73dff7;background:#1b3154}
+.brand-tile b{font:800 14px Manrope;text-align:center;overflow-wrap:anywhere}
+.brand-tile small{font-size:9px;color:#91a4c6}
+.home-info-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 24px}
+.home-info-strip>div{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;padding:16px;border:1px solid var(--fd-line);border-radius:13px;background:#111e36}
+.home-info-strip svg{grid-row:span 2;color:#78e5ff}
+.home-info-strip b{font:700 11px Manrope;color:#eaf2ff}
+.home-info-strip span{font-size:9px;color:#91a4c6;margin-top:3px}
+@media(max-width:1100px){.home-product-row{grid-template-columns:repeat(3,minmax(0,1fr))}.brand-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.category-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .search-wrap{min-width:0}
+ .searchbox{width:100%}
+ .search-suggestions{max-height:60vh;overflow:auto}
+ .home-hero-carousel,.home-section{padding:15px 12px;border-radius:15px;margin-bottom:13px}
+ .home-hero-heading{align-items:flex-start;flex-direction:column}
+ .home-hero-heading .btn{align-self:flex-start}
+ .hero-carousel-stage{padding:14px 38px 37px;min-height:0}
+ .hero-feature-card.active{grid-template-columns:1fr;gap:13px}
+ .hero-feature-image{height:190px}
+ .hero-feature-copy h2{font-size:21px;margin:8px 0}
+ .hero-feature-copy>p{font-size:11px;-webkit-line-clamp:2}
+ .hero-feature-bottom{margin-top:12px}
+ .hero-feature-bottom>b{font-size:18px}
+ .hero-carousel-arrow{width:29px;height:29px;top:27%}
+ .hero-carousel-arrow.prev{left:5px}
+ .hero-carousel-arrow.next{right:5px}
+ .category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .category-tile{min-height:105px;padding:11px}
+ .home-product-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-mini-image{height:125px}
+ .brand-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-info-strip{grid-template-columns:1fr;gap:8px}
+}
+@media(max-width:390px){
+ .home-hero-heading h1{font-size:25px}
+ .hero-feature-image{height:160px}
+ .category-tile{min-height:98px}
+ .home-mini-image{height:105px}
+}
+
+.home-info-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.home-info-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.home-info-strip{grid-template-columns:1fr}}
+.home-info-action .btn{grid-column:2;justify-self:start;margin-top:8px}
+
+
+
+
+/* AMAZONSAN — уточнення головної каруселі та переходу в категорії */
+.home-hero-carousel{position:relative;isolation:isolate;background:linear-gradient(125deg,rgba(18,30,54,.99),rgba(10,19,36,.98) 72%,rgba(37,49,91,.98));border-color:rgba(133,170,239,.2)}
+.home-hero-heading h1{color:#f2f7ff}
+.home-hero-heading p{color:#a9bad7}
+.hero-carousel-stage{background:radial-gradient(ellipse at 25% 50%,#263f6c,#111e36 72%);border-color:rgba(133,170,239,.2)}
+.hero-feature-image{background:linear-gradient(145deg,#1d3153,#0c172a);color:#8cecff}
+.hero-feature-copy h2{color:#f1f6ff}
+.hero-feature-copy>p{color:#a7b9d8}
+.hero-feature-bottom>b{color:#83eaff}
+.hero-carousel-arrow{background:#172947;color:#a9eaff;border-color:rgba(133,170,239,.22)}
+.category-tile{background:linear-gradient(145deg,#172947,#101c32);border-color:rgba(133,170,239,.15);color:#eaf2ff}
+.category-tile-icon{background:#263d66;color:#8cecff}
+.brand-tile{background:#14233d;border-color:rgba(133,170,239,.15);color:#eaf2ff}
+.brand-tile small,.category-tile small{color:#91a4c6}
+.product-category{display:inline-flex;align-items:center;gap:5px}
+.product-category svg{flex:0 0 auto;color:#6978c8}
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-suggestions{z-index:60;box-shadow:0 18px 45px #0007}
+@media(max-width:760px){.home-hero-carousel{padding:15px 12px;border-radius:15px;margin-bottom:13px}.hero-carousel-stage{cursor:grab;touch-action:pan-y}.home-hero-heading h1{color:#f2f7ff}}
+
+/* Fix: carousel drag must not capture clicks on product controls */
+.hero-feature-card button{position:relative;z-index:2;pointer-events:auto}
+.hero-feature-bottom .hero-detail-button{cursor:pointer;pointer-events:auto}
+
+
+/* AMAZONSAN FUTURE DIGITAL — цілісна темна візуальна система */
+:root{
+ color-scheme:dark;
+ --fd-bg:#070b17;
+ --fd-panel:#101a2e;
+ --fd-panel-2:#14223b;
+ --fd-panel-3:#192b49;
+ --fd-line:rgba(132,169,232,.19);
+ --fd-text:#edf4ff;
+ --fd-muted:#91a5c7;
+ --fd-cyan:#72e5ff;
+ --fd-violet:#9a8cff;
+ --fd-green:#65e3bd;
+ background:#070b17;
+ color:var(--fd-text);
+}
+html{background:#070b17;min-height:100%;scroll-behavior:smooth}
+body{
+ min-height:100vh;
+ color:var(--fd-text);
+ background:
+   radial-gradient(ellipse at 12% 4%,rgba(41,92,158,.23),transparent 34%),
+   radial-gradient(ellipse at 88% 18%,rgba(105,77,190,.16),transparent 31%),
+   linear-gradient(180deg,#080e1d 0%,#0a1020 48%,#080d19 100%);
+ background-attachment:fixed;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:linear-gradient(rgba(132,169,232,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(132,169,232,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.app-shell{min-height:100vh;background:transparent;color:var(--fd-text)}
+.topbar{background:rgba(8,15,30,.88);border-bottom:1px solid var(--fd-line);backdrop-filter:blur(18px);box-shadow:0 8px 35px rgba(0,0,0,.18)}
+.brand{color:#f0f6ff}.brand small{color:#8198bd}.brand-mark{background:linear-gradient(145deg,#1b3760,#172344);color:#8cecff;box-shadow:0 0 24px rgba(89,193,255,.17);border:1px solid rgba(117,205,255,.2)}
+.searchbox{background:rgba(19,33,57,.88);border-color:var(--fd-line);color:#9eb3d5;box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.searchbox input{color:#edf5ff}.searchbox input::placeholder{color:#7187aa}.search-submit{color:#8cecff}
+.top-actions .icon-btn{color:#a7bbda}.top-actions .icon-btn:hover,.top-actions .icon-btn.active{background:rgba(102,150,231,.16);color:var(--fd-cyan)}
+.account-btn{background:linear-gradient(145deg,#172a49,#111d34);border-color:var(--fd-line);color:#e9f3ff}.account-btn:hover{border-color:rgba(114,229,255,.5);box-shadow:0 0 22px rgba(83,192,255,.1)}
+.layout{position:relative}
+.sidebar{background:linear-gradient(160deg,rgba(17,29,51,.97),rgba(10,19,35,.97));border-color:var(--fd-line);box-shadow:0 18px 45px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+.side-head{color:#7892b9}.cat-link{color:#b1c2df}.cat-link:hover,.cat-link.selected{background:linear-gradient(100deg,rgba(72,133,207,.2),rgba(111,102,213,.13));color:#8deaff}.cat-arrow{color:#829bc2}.subcats button{color:#879dbf}.subcats button:hover,.subcats button.sub-active{background:rgba(110,143,220,.14);color:#8deaff}.sidebar-bottom{border-color:var(--fd-line);color:#7087aa}.mini-note{background:linear-gradient(140deg,rgba(34,61,103,.75),rgba(30,39,81,.72));color:#8cecff;border:1px solid rgba(114,229,255,.13)}.mini-note p{color:#9db2d3}
+.main{color:var(--fd-text)}
+.catalog-section,.account-page,.admin-bar,.quick-stats>div,.empty,.comparison-section,.product-detail-section{
+ background:linear-gradient(150deg,rgba(17,29,51,.97),rgba(11,20,37,.97));
+ border:1px solid var(--fd-line);
+ color:var(--fd-text);
+ box-shadow:0 16px 42px rgba(0,0,0,.17);
+}
+.section-head h2,.account-page h1,.empty h3{color:#edf5ff}.section-head p,.account-page p,.empty p{color:#91a6c9}
+.quick-stats b{color:#eaf4ff}.quick-stats span{color:#91a6c9}
+.product-card{background:linear-gradient(155deg,#152541,#0f1a2e);border-color:var(--fd-line);color:#edf4ff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.product-card:hover{border-color:rgba(114,229,255,.42);box-shadow:0 16px 36px rgba(0,0,0,.28),0 0 24px rgba(76,176,255,.07)}
+.product-image,.detail-image{background:radial-gradient(ellipse at 50% 35%,#243d65,#0c1729 75%)}
+.product-info h3,.product-bottom b{color:#edf4ff}.product-info>p,.product-category,.product-bottom small{color:#91a5c7}.product-bottom{border-color:var(--fd-line)}
+.fav-btn{background:rgba(8,16,30,.88);color:#a7bad8;border:1px solid rgba(145,177,232,.16)}.arrow-btn{background:rgba(94,131,210,.17);color:#8cecff}
+.filters select,.filter-btn{background:#14233d;border-color:var(--fd-line);color:#c0d0e9}
+.btn.secondary{background:linear-gradient(145deg,#20385f,#192947);color:#dceaff;border:1px solid rgba(133,170,239,.18)}
+.btn.primary{background:linear-gradient(110deg,#536de0,#7a65dc 58%,#328fbd);color:white;box-shadow:0 7px 22px rgba(83,109,224,.25)}.btn.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.admin-bar{border-color:var(--fd-line)}.admin-bar>div:first-child{color:#9eacff}.admin-inline button{color:#9bb5df}
+footer{color:#7188ad}footer .footer-brand{color:#e9f3ff}footer button{color:#9aafd0}
+.overlay{background:rgba(2,7,16,.78);backdrop-filter:blur(9px)}
+.modal{background:linear-gradient(155deg,#172844,#0d182b);border:1px solid rgba(143,179,239,.22);color:#edf4ff;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.modal-head h2,.detail-grid h2{color:#f0f6ff}.modal label{color:#b1c3df}.modal input,.modal select,.modal textarea{background:#0b172a;border-color:rgba(140,173,226,.22);color:#eaf3ff}.modal input::placeholder,.modal textarea::placeholder{color:#7288aa}.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:#70dff7;box-shadow:0 0 0 3px rgba(112,223,247,.12)}
+.upload-label{background:rgba(37,65,105,.3);border-color:rgba(132,182,237,.4);color:#8deaff!important}
+.google-btn{background:#203451;color:#edf4ff}.switch-auth{color:#91a6c8}.switch-auth button{color:#83e7ff}.detail-grid p,.spec-list{color:#a5b8d7}.detail-price{color:#85eaff}.detail-price small{color:#91a6c8}.account-card{background:rgba(23,41,69,.65);border-color:var(--fd-line)}.account-card h3{color:#edf4ff}.account-card p{color:#9bb0d1}.avatar{background:linear-gradient(145deg,#294c7d,#37336f);color:#a4ecff}.setup-warning{background:rgba(122,86,36,.2);color:#ffd28a;border:1px solid rgba(255,210,138,.17)}
+.empty-icon{background:rgba(106,126,224,.18);color:#a3aaff}.active-filter{background:rgba(100,118,225,.16);color:#aeb8ff}.demo-ribbon{background:#302817;color:#ffd38d;border-color:#71552a}
+.search-suggestions{background:#101d33;border:1px solid var(--fd-line);border-radius:13px}.search-suggestions>button:hover{background:#1c3152}
+.notification-btn{color:#a7bbda}.notification-btn:hover{color:#83eaff}
+@media(max-width:760px){.topbar{height:auto;min-height:68px}.top-inner{background:transparent}.layout{padding-top:16px}.sidebar{background:linear-gradient(160deg,#172844,#0b172a)}.catalog-section,.account-page{padding:17px}.product-card{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* AMAZONSAN — Premium Future Digital polish: lighter, tactile, lively */
+:root{
+  --fd-bg:#111a2d;
+  --fd-panel:#1a2943;
+  --fd-panel-2:#203452;
+  --fd-panel-3:#294365;
+  --fd-line:rgba(164,190,235,.22);
+  --fd-text:#f1f6ff;
+  --fd-muted:#a8bad8;
+  --fd-cyan:#83eaff;
+  --fd-violet:#aaa0ff;
+  --fd-green:#77e8c6;
+  color-scheme:dark;
+  background:#111a2d;
+}
+html{background:#111a2d}
+body{
+  background:
+    radial-gradient(ellipse at 12% 3%,rgba(67,124,196,.29),transparent 36%),
+    radial-gradient(ellipse at 88% 17%,rgba(129,99,207,.22),transparent 33%),
+    radial-gradient(ellipse at 48% 85%,rgba(41,126,158,.10),transparent 42%),
+    linear-gradient(180deg,#121e33 0%,#151f34 48%,#101a2d 100%);
+}
+body::before{opacity:.28;background-size:52px 52px}
+::selection{background:rgba(113,190,255,.32);color:#fff}
+
+/* Glass navigation and controls */
+.topbar{background:rgba(17,29,49,.91);border-color:rgba(164,190,235,.2);box-shadow:0 10px 34px rgba(3,9,22,.24)}
+.brand-mark{background:linear-gradient(145deg,#315887,#293765);box-shadow:0 5px 22px rgba(78,170,231,.22),inset 0 1px rgba(255,255,255,.16)}
+.searchbox{background:linear-gradient(115deg,rgba(35,55,84,.96),rgba(27,43,68,.96));border-color:rgba(164,190,235,.23);box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 18px rgba(2,8,20,.12)}
+.searchbox:focus-within{border-color:rgba(131,234,255,.72);box-shadow:0 0 0 3px rgba(99,199,241,.12),0 8px 24px rgba(4,11,25,.2)}
+.account-btn{background:linear-gradient(135deg,#2b4265,#243552);box-shadow:inset 0 1px rgba(255,255,255,.08),0 5px 15px rgba(3,8,19,.14)}
+.icon-btn,.notification-btn,.account-btn,.search-submit,.btn,.filter-btn,.fav-btn,.arrow-btn{transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease,filter .22s ease}
+.top-actions .icon-btn:hover,.notification-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(83,173,229,.13)}
+.account-btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(83,173,229,.16)}
+
+/* Richer, softly illuminated page surfaces */
+.sidebar{background:linear-gradient(155deg,rgba(31,49,77,.97),rgba(21,35,58,.98));border-color:rgba(164,190,235,.2);box-shadow:0 18px 45px rgba(2,8,20,.23),inset 0 1px rgba(255,255,255,.045)}
+.catalog-section,.account-page,.admin-bar,.quick-stats>div,.empty,.comparison-section,.product-detail-section{
+  background:linear-gradient(150deg,rgba(31,48,75,.97),rgba(22,36,59,.98));
+  border-color:rgba(164,190,235,.21);
+  box-shadow:0 16px 40px rgba(2,8,20,.2),inset 0 1px rgba(255,255,255,.045);
+}
+.home-hero-carousel,.home-section{background:linear-gradient(145deg,rgba(32,52,82,.98),rgba(22,37,62,.98));border-color:rgba(164,190,235,.23);box-shadow:0 18px 46px rgba(2,8,20,.22),inset 0 1px rgba(255,255,255,.055)}
+.hero-carousel-stage{background:radial-gradient(ellipse at 23% 38%,#355985 0%,#263f65 42%,#1b2e4c 100%);border-color:rgba(169,207,255,.24);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.hero-feature-image{background:radial-gradient(ellipse at 50% 40%,#3a5c85,#203654 75%);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.hero-carousel-arrow{background:linear-gradient(145deg,#34547c,#263d60);box-shadow:0 6px 18px rgba(2,8,20,.2),inset 0 1px rgba(255,255,255,.1)}
+.hero-carousel-arrow:hover{transform:scale(1.08);background:linear-gradient(145deg,#426b98,#304d75)}
+.hero-carousel-dots button{transition:width .25s ease,background .25s ease,box-shadow .25s ease}
+.hero-carousel-dots button.active{box-shadow:0 0 12px rgba(131,234,255,.55)}
+
+/* Product cards: depth, realistic surfaces and clear hover feedback */
+.product-card,.home-mini-product{
+  background:linear-gradient(155deg,#263d5d 0%,#1e324f 58%,#1a2b46 100%);
+  border-color:rgba(164,190,235,.2);
+  box-shadow:0 9px 25px rgba(2,8,20,.17),inset 0 1px rgba(255,255,255,.055);
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,border-color .24s ease,background .24s ease;
+}
+.product-card:hover,.home-mini-product:hover{transform:translateY(-5px);border-color:rgba(131,234,255,.56);box-shadow:0 18px 38px rgba(2,8,20,.28),0 0 25px rgba(83,184,235,.1),inset 0 1px rgba(255,255,255,.08)}
+.product-image,.detail-image,.home-mini-image{background:radial-gradient(ellipse at 50% 32%,#3b5b80 0%,#263e60 52%,#1c304d 100%);border:1px solid rgba(164,190,235,.12)}
+.product-image img,.detail-image img,.home-mini-image img{transition:transform .35s cubic-bezier(.2,.75,.25,1),filter .35s ease}
+.product-card:hover .product-image img,.home-mini-product:hover .home-mini-image img{transform:scale(1.045);filter:drop-shadow(0 9px 13px rgba(0,0,0,.2))}
+.product-info h3,.home-mini-product>b{color:#f2f7ff}
+.product-bottom b,.home-mini-product>strong,.detail-price{color:#91edff}
+.fav-btn{box-shadow:0 4px 14px rgba(2,8,20,.2)}
+.fav-btn:hover,.arrow-btn:hover{transform:scale(1.08)}
+
+/* Categories, brands, labels and section actions */
+.category-tile,.brand-tile{
+  background:linear-gradient(145deg,#2b4569,#203653 72%,#1d304d);
+  border-color:rgba(164,190,235,.2);
+  box-shadow:0 7px 20px rgba(2,8,20,.14),inset 0 1px rgba(255,255,255,.055);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease;
+}
+.category-tile:hover,.brand-tile:hover{transform:translateY(-4px);border-color:rgba(131,234,255,.56);box-shadow:0 14px 28px rgba(2,8,20,.23),0 0 20px rgba(83,184,235,.09);filter:brightness(1.07)}
+.category-tile-icon{background:linear-gradient(145deg,#426b98,#344f7b);box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.sale-pill{box-shadow:0 4px 12px rgba(0,0,0,.18)}
+
+/* Buttons, filters, forms and accessible focus states */
+.btn.primary{background:linear-gradient(110deg,#607ce9 0%,#8874e8 56%,#3c9fc8 100%);box-shadow:0 8px 22px rgba(89,117,224,.3),inset 0 1px rgba(255,255,255,.2)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 27px rgba(89,117,224,.38),inset 0 1px rgba(255,255,255,.24);filter:brightness(1.08)}
+.btn.secondary,.filter-btn,.filters select{background:linear-gradient(145deg,#304b70,#263e60);border-color:rgba(164,190,235,.23);box-shadow:inset 0 1px rgba(255,255,255,.055)}
+.btn.secondary:hover,.filter-btn:hover{transform:translateY(-1px);border-color:rgba(131,234,255,.48);filter:brightness(1.1)}
+input,select,textarea{accent-color:#81dff4}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid rgba(131,234,255,.82);outline-offset:3px}
+
+/* Dialogs and dropdowns */
+.modal{background:linear-gradient(150deg,#2a4264,#1b2d49);border-color:rgba(175,204,246,.27);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.07)}
+.modal input,.modal select,.modal textarea{background:linear-gradient(145deg,#1b2d48,#17263e);border-color:rgba(164,190,235,.23)}
+.search-suggestions{background:linear-gradient(150deg,#263e60,#1b2e49);border-color:rgba(164,190,235,.24);box-shadow:0 20px 48px rgba(0,0,0,.34)}
+.account-card,.home-info-strip>div{background:linear-gradient(145deg,rgba(43,66,99,.82),rgba(30,48,75,.9));border-color:rgba(164,190,235,.2);box-shadow:inset 0 1px rgba(255,255,255,.055)}
+
+/* Small ambient motion — restrained, not distracting */
+@keyframes fdSoftGlow{0%,100%{box-shadow:0 0 0 rgba(105,206,244,0)}50%{box-shadow:0 0 22px rgba(105,206,244,.08)}}
+.home-hero-carousel{animation:fdSoftGlow 8s ease-in-out infinite}
+@media(hover:hover){.cat-link,.subcats button{transition:background .2s ease,color .2s ease,transform .2s ease}.cat-link:hover,.subcats button:hover{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.home-hero-carousel{animation:none}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* AMAZONSAN — final responsive image and mobile navigation correction */
+.product-image img,
+.future-product .product-image img,
+.hero-feature-image img,
+.home-mini-image img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  max-width: 100%;
+  max-height: 100%;
+  transform: none !important;
+}
+
+.product-card:hover .product-image img,
+.future-product:hover .product-image img,
+.hero-feature-image:hover img,
+.home-mini-product:hover .home-mini-image img {
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .top-inner {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0, 1fr) auto !important;
+    grid-template-rows: 42px 40px !important;
+    align-items: center !important;
+    column-gap: 7px !important;
+    row-gap: 8px !important;
+    padding: 9px 12px !important;
+    width: 100%;
+  }
+
+  .top-inner > .mobile-menu {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    flex: 0 0 36px !important;
+    justify-self: start !important;
+  }
+
+  .top-inner > .brand {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 0 !important;
+    gap: 5px !important;
+    font-size: 14px !important;
+    white-space: nowrap;
+  }
+
+  .top-inner > .brand .brand-mark {
+    width: 31px !important;
+    min-width: 31px !important;
+    height: 31px !important;
+    font-size: 21px !important;
+  }
+
+  .top-inner > .brand small {
+    font-size: 6px !important;
+    letter-spacing: 1px !important;
+  }
+
+  .top-inner > .search-wrap {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .top-inner > .search-wrap .searchbox {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 40px !important;
+  }
+
+  .top-inner > .top-actions {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-self: end !important;
+    justify-content: flex-end !important;
+    gap: 3px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .top-inner > .top-actions > .icon-btn,
+  .top-inner > .top-actions > .notification-btn {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .top-inner > .top-actions > .account-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 104px !important;
+    height: 34px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+
+  .top-inner > .top-actions > .account-btn span {
+    display: inline !important;
+    font-size: 10px !important;
+  }
+
+  .top-inner > .top-actions svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .top-inner {
+    grid-template-columns: 34px minmax(0, 1fr) auto !important;
+    column-gap: 4px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .top-inner > .mobile-menu {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    flex-basis: 32px !important;
+  }
+
+  .top-inner > .brand {
+    font-size: 12px !important;
+    gap: 4px !important;
+  }
+
+  .top-inner > .brand .brand-mark {
+    width: 27px !important;
+    min-width: 27px !important;
+    height: 27px !important;
+    font-size: 18px !important;
+  }
+
+  .top-inner > .top-actions {
+    gap: 1px !important;
+  }
+
+  .top-inner > .top-actions > .icon-btn,
+  .top-inner > .top-actions > .notification-btn {
+    flex-basis: 31px !important;
+    width: 31px !important;
+    min-width: 31px !important;
+    max-width: 31px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+  }
+
+  .top-inner > .top-actions > .account-btn {
+    max-width: 84px !important;
+    padding: 0 6px !important;
+  }
+
+  .top-inner > .top-actions > .account-btn span {
+    font-size: 9px !important;
+  }
+}
+
+
+/* AMAZONSAN — показувати фото товарів повністю в усіх мініатюрах */
+.product-image,
+.future-product .product-image,
+.home-mini-image,
+.hero-feature-image {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.product-image img,
+.future-product .product-image img,
+.home-mini-image img,
+.hero-feature-image img {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: none !important;
+  filter: none !important;
+  margin: auto !important;
+}
+
+/* На картках зберігаємо стабільну висоту області фото */
+.product-card .product-image,
+.future-product .product-image {
+  box-sizing: border-box !important;
+}
+
+/* Не збільшуємо фото при наведенні — краї товару залишаються видимими */
+.product-card:hover .product-image img,
+.future-product:hover .product-image img,
+.home-mini-product:hover .home-mini-image img {
+  transform: none !important;
+  filter: none !important;
+}
+/* AMAZONSAN — mobile category tile alignment
+   Додати в кінець src/styles.css.
+   Не замінює весь основний файл стилів.
+*/
+@media(max-width:760px){
+  .category-tile{
+    display:grid;
+    grid-template-columns:35px minmax(0,1fr) 14px;
+    grid-template-rows:auto auto;
+    align-content:center;
+    align-items:center;
+    column-gap:9px;
+    row-gap:4px;
+    min-height:82px;
+    padding:10px;
+  }
+  .category-tile-icon{
+    grid-column:1;
+    grid-row:1 / 3;
+    align-self:center;
+  }
+  .category-tile b{
+    grid-column:2;
+    grid-row:1;
+    min-width:0;
+    padding-right:0;
+    overflow-wrap:anywhere;
+    align-self:end;
+  }
+  .category-tile small{
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+  .category-tile>svg{
+    position:static;
+    grid-column:3;
+    grid-row:1 / 3;
+    justify-self:center;
+    align-self:center;
+  }
+}
+@media(max-width:390px){
+  .category-tile{
+    min-height:82px;
+    padding:9px;
+    column-gap:7px;
+  }
+  .category-tile-icon{
+    width:32px;
+    height:32px;
+  }
+  .category-tile b{
+    font-size:11px;
+  }
+}
+
+/* Власник AMAZONSAN замість фірмового знака */
+.brand-owner-photo{display:block;width:46px;height:46px;flex:0 0 46px;object-fit:contain;object-position:center;border-radius:12px;overflow:visible;padding:0;box-sizing:border-box;border:1px solid rgba(120,145,180,.22);box-shadow:0 3px 12px rgba(30,55,90,.12)}
+footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:9px}
+.footer-owner-photo{width:34px;height:34px;object-fit:cover;object-position:center 38%;border-radius:10px;border:1px solid rgba(120,145,180,.3)}
+.brand-owner-photo{width:40px;height:40px;flex-basis:40px}
+.brand-owner-photo{width:36px;height:36px;flex-basis:36px}
+
+/* Keep the search field light and make typed text dark and readable */
+.searchbox{
+  background:#f4f6fa !important;
+}
+.searchbox input,
+.searchbox input:focus,
+.searchbox input:active{
+  color:#172033 !important;
+  -webkit-text-fill-color:#172033 !important;
+  caret-color:#4257b8 !important;
+  opacity:1 !important;
+}
+.searchbox input::placeholder{
+  color:#68748a !important;
+  -webkit-text-fill-color:#68748a !important;
+  opacity:1 !important;
+}
+
+/* AMAZONSAN readability update — brighter navy surfaces and accessible search */
+:root{
+  --fd-bg:#263b58;
+  --fd-panel:#304967;
+  --fd-panel-2:#385575;
+  --fd-panel-3:#405f80;
+  --fd-line:rgba(190,211,239,.24);
+  --fd-text:#f7faff;
+  --fd-muted:#c2d0e3;
+  color-scheme:dark;
+  background:#263b58;
+}
+html{background:#263b58!important}
+body{
+  color:#f5f8ff!important;
+  background:
+    radial-gradient(ellipse at 12% 3%,rgba(94,151,211,.28),transparent 36%),
+    radial-gradient(ellipse at 88% 17%,rgba(142,127,213,.18),transparent 33%),
+    linear-gradient(180deg,#2b4261 0%,#304966 48%,#263b58 100%)!important;
+}
+.app-shell{color:#f5f8ff!important}
+.topbar{background:rgba(37,57,83,.96)!important;border-color:rgba(190,211,239,.24)!important}
+.sidebar{background:linear-gradient(155deg,rgba(49,73,104,.98),rgba(39,60,88,.98))!important;border-color:rgba(190,211,239,.25)!important}
+.catalog-section,.account-page,.admin-bar,.quick-stats>div,.empty,.comparison-section,.product-detail-section,
+.home-hero-carousel,.home-section{
+  background:linear-gradient(150deg,rgba(52,78,111,.98),rgba(43,66,96,.98))!important;
+  border-color:rgba(190,211,239,.25)!important;
+  color:#f5f8ff!important;
+}
+.product-card{background:linear-gradient(155deg,#3a5879,#304968)!important;border-color:rgba(190,211,239,.25)!important;color:#f7faff!important}
+.product-info h3,.product-bottom b,.section-head h2,.account-page h1,.empty h3,
+.modal-head h2,.detail-grid h2{color:#fbfdff!important}
+.product-info>p,.product-category,.product-bottom small,.section-head p,
+.quick-stats span,.account-page p,.empty p,.muted,.inquiry-note{color:#d0dced!important}
+.side-head,.subcats button,.sidebar-bottom,footer,footer button{color:#c0cee2!important}
+.cat-link{color:#e1eafa!important}
+.subcats button:hover,.subcats button.sub-active{color:#fff!important}
+.searchbox{
+  background:#f8fbff!important;
+  border:1px solid #d7e2f1!important;
+  color:#405575!important;
+  box-shadow:0 5px 18px rgba(8,20,38,.16)!important;
+}
+.searchbox:focus-within{border-color:#648de0!important;box-shadow:0 0 0 3px rgba(100,141,224,.2)!important}
+.searchbox input,.searchbox input:focus,.searchbox input:active{
+  color:#17263f!important;
+  -webkit-text-fill-color:#17263f!important;
+  caret-color:#315db5!important;
+  opacity:1!important;
+  font-weight:600!important;
+}
+.searchbox input::placeholder{
+  color:#5d6f89!important;
+  -webkit-text-fill-color:#5d6f89!important;
+  opacity:1!important;
+  font-weight:500!important;
+}
+.searchbox>svg,.searchbox kbd{color:#526b8e!important}
+.search-suggestions{
+  background:#f8fbff!important;
+  border:1px solid #d8e2ef!important;
+  color:#1c2d48!important;
+  box-shadow:0 18px 40px rgba(10,25,46,.25)!important;
+}
+.search-suggestions>button{color:#263b58!important}
+.search-suggestions>button:hover{background:#e8eff9!important}
+.search-suggestions .clear-search-history{color:#2859a7!important;border-top-color:#d7e2f1!important}
+.search-suggestions small,.search-suggestions .muted{color:#61728b!important}
+@media(max-width:760px){
+  .sidebar{background:linear-gradient(155deg,#314b6d,#263d5b)!important}
+}
+
+
+/* Каталог: чіткі назви, видимі ціни та єдиний статус наявності */
+.product-card.future-product,
+.product-card.future-product .product-info {
+  background: #ffffff !important;
+  color: #203653 !important;
+}
+.product-card.future-product .product-info h3,
+.product-card.future-product .product-info h3 a {
+  color: #203653 !important;
+  -webkit-text-fill-color: #203653 !important;
+  opacity: 1 !important;
+}
+.product-card.future-product .product-info > p {
+  color: #65758d !important;
+}
+.product-card.future-product .product-bottom b {
+  color: #245fae !important;
+  -webkit-text-fill-color: #245fae !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.product-card.future-product .product-bottom small {
+  color: #71819b !important;
+}
+.product-card .product-image {
+  position: relative;
+}
+.product-card .tag.soldout {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 20px);
+  padding: 9px 13px !important;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 8px !important;
+  background: rgba(25, 38, 58, .88) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1.3;
+  letter-spacing: .45px;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 3px 14px rgba(0,0,0,.22);
+  pointer-events: none;
+}
+
+
+/* Та сама позначка на фото у вікні деталей товару */
+.detail-image {
+  position: relative !important;
+}
+.detail-image .tag.soldout {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  padding: 10px 15px !important;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 8px !important;
+  background: rgba(25, 38, 58, .88) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 3px 14px rgba(0,0,0,.22);
+  pointer-events: none;
+}
+
+.footer-owner-photo{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;object-position:center;border-radius:11px;overflow:visible;padding:0;}
+
+
+/* Видимий текстовий блок логотипа AMAZONSAN */
+.top-inner > .brand{
+  height:auto !important;
+  min-height:52px !important;
+  align-items:center !important;
+  overflow:visible !important;
+  flex-shrink:0 !important;
+}
+.brand-copy{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  gap:3px !important;
+  min-width:max-content !important;
+  min-height:34px !important;
+  overflow:visible !important;
+  line-height:1.15 !important;
+  color:inherit !important;
+}
+.brand-copy .brand-name{
+  display:block !important;
+  font:800 20px/1.15 Manrope,sans-serif !important;
+  letter-spacing:-.8px !important;
+  color:inherit !important;
+  white-space:nowrap !important;
+}
+.brand-copy small{
+  display:block !important;
+  position:static !important;
+  margin:0 !important;
+  padding:0 !important;
+  font:700 8px/1.25 'DM Sans',sans-serif !important;
+  letter-spacing:1.5px !important;
+  color:#7182a1 !important;
+  white-space:nowrap !important;
+}
+@media(max-width:760px){
+  .brand-copy .brand-name{font-size:16px !important}
+  .brand-copy small{font-size:6px !important;letter-spacing:1px !important}
 }
