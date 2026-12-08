@@ -2,13 +2,23 @@ const SITE_URL = "https://amazonsan.pages.dev";
 const PAGE_SIZE = 1000;
 
 const escapeXml = value =>
-  String(value).replace(/[<>&'"]/g, char => ({
+  String(value ?? "").replace(/[<>&'"]/g, char => ({
     "<": "&lt;",
     ">": "&gt;",
     "&": "&amp;",
     "'": "&apos;",
     '"': "&quot;"
   })[char]);
+
+const safeHttpUrl = value => {
+  if (!value) return "";
+  try {
+    const url = new URL(String(value));
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+  } catch {
+    return "";
+  }
+};
 
 const xmlResponse = (body, status = 200) =>
   new Response(body, {
@@ -30,6 +40,9 @@ const errorResponse = (message, status) =>
     }
   });
 
+const isUuid = value =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
+
 export async function onRequestGet({ env }) {
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const supabaseKey = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
@@ -48,17 +61,12 @@ export async function onRequestGet({ env }) {
     return errorResponse("Supabase URL is invalid.", 503);
   }
 
-  const entries = [{
-    loc: SITE_URL + "/",
-    lastmod: null
-  }];
-
+  const entries = [{ loc: `${SITE_URL}/`, lastmod: null, image: "", imageTitle: "" }];
   let offset = 0;
 
-  // Read all published products in stable, bounded batches.
   while (true) {
     const endpoint = new URL("/rest/v1/products", parsedSupabaseUrl);
-    endpoint.searchParams.set("select", "id,updated_at");
+    endpoint.searchParams.set("select", "id,updated_at,title,image_url");
     endpoint.searchParams.set("status", "eq.published");
     endpoint.searchParams.set("order", "id.asc");
     endpoint.searchParams.set("limit", String(PAGE_SIZE));
@@ -96,38 +104,35 @@ export async function onRequestGet({ env }) {
     }
 
     for (const product of products) {
-      // Only canonical UUID product routes are eligible for the sitemap.
-      if (!product?.id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(product.id)) {
-        continue;
-      }
+      if (!isUuid(product?.id)) continue;
 
-      const entry = {
-        loc: `${SITE_URL}/product/${product.id}`,
-        lastmod: null
-      };
+      const lastmodDate = product.updated_at ? new Date(product.updated_at) : null;
+      const lastmod = lastmodDate && !Number.isNaN(lastmodDate.getTime())
+        ? lastmodDate.toISOString()
+        : null;
 
-      if (product.updated_at) {
-        const date = new Date(product.updated_at);
-        if (!Number.isNaN(date.getTime())) {
-          entry.lastmod = date.toISOString();
-        }
-      }
-
-      entries.push(entry);
+      entries.push({
+        loc: `${SITE_URL}/product/${encodeURIComponent(product.id)}`,
+        lastmod,
+        image: safeHttpUrl(product.image_url),
+        imageTitle: String(product.title || "").trim()
+      });
     }
 
     if (products.length < PAGE_SIZE) break;
     offset += PAGE_SIZE;
   }
 
-  // Keep output deterministic and prevent duplicate URLs.
   const uniqueEntries = [...new Map(entries.map(entry => [entry.loc, entry])).values()];
-
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${uniqueEntries.map(entry => `  <url>
     <loc>${escapeXml(entry.loc)}</loc>${entry.lastmod ? `
-    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : ""}
+    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : ""}${entry.image ? `
+    <image:image>
+      <image:loc>${escapeXml(entry.image)}</image:loc>${entry.imageTitle ? `
+      <image:title>${escapeXml(entry.imageTitle)}</image:title>` : ""}
+    </image:image>` : ""}
   </url>`).join("\n")}
 </urlset>
 `;
