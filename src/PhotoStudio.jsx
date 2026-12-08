@@ -2,8 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {supabase,configured} from './supabase'
 import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle,Search} from 'lucide-react'
 
-const WEBGPU_MODEL='Nablo404/birefnet-lite-webgpu',WASM_MODEL='onnx-community/BiRefNet_lite-ONNX'
-let transformersPromise=null,segmenterPromise=null,segmenterDevice='wasm',upscalerPromise=null
+let transformersPromise=null,upscalerPromise=null
 async function getTransformers(){if(!transformersPromise)transformersPromise=import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');return transformersPromise}
 const backgrounds=[
  {id:'transparent',label:'Прозорий',kind:'transparent'},
@@ -93,50 +92,48 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
  }
  const removeBackground=async()=>{
   if(!file||!preview)return
-  setBusy('remove');setError('');setMessage('Завантажую модель BiRefNet у сумісному режимі… Перше завантаження може тривати кілька хвилин.')
+  if(!session?.access_token){setError('Потрібен вхід адміністратора для видалення фону.');return}
+  if(!configured){setError('Спочатку підключи Supabase — він потрібен для безпечної тимчасової передачі фото на обробку.');return}
+  setBusy('remove');setError('');setMessage('Тимчасово передаю фото на сервер. Телефон не завантажуватиме важку AI-модель…')
+  let tempPath=''
   try{
-   if(!segmenterPromise){
-    segmenterPromise=(async()=>{
-     const lib=await getTransformers()
-     // Використовуємо офіційний шлях BiRefNet через AutoProcessor та AutoModel.
-     // На мобільних пристроях примусово запускаємо ONNX Runtime WASM на CPU.
-     if(lib.env?.backends?.onnx?.wasm){
-      lib.env.backends.onnx.wasm.numThreads=1
-      lib.env.backends.onnx.wasm.proxy=false
-     }
-     segmenterDevice='wasm'
-     const processor=await lib.AutoProcessor.from_pretrained(WASM_MODEL)
-     const model=await lib.AutoModel.from_pretrained(WASM_MODEL,{
-      device:'wasm',
-      dtype:'fp32'
-     })
-     return {processor,model,RawImage:lib.RawImage}
-    })()
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'
+   tempPath=`${session.user.id}/temp-background-${Date.now()}-${crypto.randomUUID()}.${ext}`
+   const {error:uploadError}=await supabase.storage.from('product-images').upload(tempPath,file,{upsert:false,contentType:file.type})
+   if(uploadError)throw Error('Не вдалося тимчасово передати фото у сховище: '+uploadError.message)
+   const {data:publicData}=supabase.storage.from('product-images').getPublicUrl(tempPath)
+   if(!publicData?.publicUrl)throw Error('Не вдалося отримати тимчасове посилання на фото.')
+   setMessage('ШІ видаляє фон на сервері Cloudflare. Це не навантажує пам’ять телефона…')
+   const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'background-remove',url:publicData.publicUrl})})
+   if(!response.ok){
+    let detail='Сервер не зміг видалити фон.'
+    try{const result=await response.json();detail=result.error||detail}catch{}
+    throw Error(detail)
    }
-   const {processor,model,RawImage}=await segmenterPromise
-   setModelReady(true)
-   setMessage('Модель BiRefNet завантажена. Визначаю контури об’єкта…')
-   const inputImage=await RawImage.fromURL(preview)
-   const {pixel_values}=await processor(inputImage)
-   const output=await model({input_image:pixel_values})
-   if(!output?.output_image?.[0])throw Error('BiRefNet не повернула карту прозорості об’єкта.')
-   const maskImage=RawImage.fromTensor(output.output_image[0].sigmoid().mul(255).to('uint8')).resize(inputImage.width,inputImage.height)
-   const raw={data:maskImage.data,width:maskImage.width,height:maskImage.height,channels:maskImage.channels||1}
-   const img=sourceRef.current
-   if(!img?.naturalWidth||!img?.naturalHeight)throw Error('Не вдалося прочитати вихідне фото.')
-   const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
-   maskRef.current=fullMask
-   setMask({ready:true})
-   setBg('transparent')
-   setMessage('Фон видалено. Тепер можна накласти новий фон або залишити прозорий.')
+   const cutoutBlob=await response.blob()
+   if(!cutoutBlob.type.includes('png'))throw Error('Сервер повернув результат не у форматі PNG.')
+   const cutoutUrl=URL.createObjectURL(cutoutBlob)
+   try{
+    const cutoutImage=new Image();cutoutImage.src=cutoutUrl;await cutoutImage.decode()
+    const img=sourceRef.current
+    if(!img?.naturalWidth||!img?.naturalHeight)throw Error('Не вдалося прочитати вихідне фото.')
+    const alphaMask=document.createElement('canvas');alphaMask.width=img.naturalWidth;alphaMask.height=img.naturalHeight
+    const maskContext=alphaMask.getContext('2d')
+    maskContext.drawImage(cutoutImage,0,0,alphaMask.width,alphaMask.height)
+    maskRef.current=alphaMask
+    setMask({ready:true})
+    setBg('transparent')
+    setAiVariants([])
+    setAiSelected('')
+    setModelReady(true)
+    setMessage('Фон видалено. Тепер ШІ може створити три тематичні рекламні сцени для цього товару.')
+   }finally{URL.revokeObjectURL(cutoutUrl)}
   }catch(e){
-   segmenterPromise=null
-   segmenterDevice='wasm'
-   console.error('BiRefNet WASM background removal failed:',e)
-   const detail=e?.message||'невідома помилка'
-   setError('Не вдалося видалити фон у режимі сумісності: '+detail+'. Перевір інтернет і пам’ять пристрою та спробуй ще раз.')
+   console.error('Cloudflare Images background removal failed:',e)
+   setError('Не вдалося видалити фон: '+(e?.message||'невідома помилка'))
    setMessage('')
   }finally{
+   if(tempPath){try{await supabase.storage.from('product-images').remove([tempPath])}catch(cleanupError){console.warn('Temporary source cleanup failed:',cleanupError)}}
    setBusy('')
   }
  }
@@ -242,7 +239,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   finally{setBusy('')}
  }
  return <div className="ais-photo-studio">
-  <div className="ais-photo-head"><div><small>ЛОКАЛЬНЕ ВИДАЛЕННЯ ФОНУ · ХМАРНА ГЕНЕРАЦІЯ</small><h3>Створи привабливе фото товару</h3><p>Одне завантаження фото — автоматичне видалення фону — три тематичні рекламні сцени від ШІ. Оригінал зберігається, можна перемикатися між варіантами.</p></div><span><ShieldCheckIcon/> 3 варіанти фону</span></div>
+  <div className="ais-photo-head"><div><small>СЕРВЕРНЕ ВИДАЛЕННЯ ФОНУ · AI-ГЕНЕРАЦІЯ</small><h3>Створи привабливе фото товару</h3><p>Одне завантаження фото — автоматичне видалення фону на сервері — три тематичні рекламні сцени від ШІ. Оригінал зберігається, можна перемикатися між варіантами.</p></div><span><ShieldCheckIcon/> 3 варіанти фону</span></div>
   <div className="ais-photo-upload">
    <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{chooseFile(e.target.files?.[0]);e.target.value=''}}/>
    <button className="ais-secondary" onClick={()=>fileRef.current?.click()}><Upload size={16}/>{file?'Вибрати інше фото':'Завантажити фото товару'}</button>
@@ -260,7 +257,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   {file&&<div className="ais-photo-layout">
    <div className="ais-photo-preview"><div className="ais-photo-preview-top"><b>Попередній перегляд</b><small>{file.name} · {Math.round(file.size/1024)} КБ</small></div><div className="ais-photo-canvas-wrap"><canvas ref={canvasRef}/></div><div className="ais-photo-downloads"><button className="ais-secondary" onClick={()=>download(bg==='transparent'?'image/png':'image/webp')}><Download size={14}/> Завантажити фото</button><button className="ais-primary" onClick={addToCatalog} disabled={!!busy}><ImagePlus size={14}/>{busy==='upload'?'Завантажую…':'Додати до картки товару'}</button></div></div>
    <div className="ais-photo-controls">
-    <div className="ais-photo-control-card"><b><Scissors size={15}/> Крок 1 · Видалити фон</b><p>Безкоштовна модель BiRefNet працює на твоєму комп’ютері. Під час першого запуску завантажується модель десятки або понад 100 МБ.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Модель завантажена в цій вкладці</small>}</div>
+    <div className="ais-photo-control-card"><b><Scissors size={15}/> Крок 1 · Видалити фон</b><p>Фон видаляється на сервері Cloudflare. Телефон не завантажує важку модель і не виконує складні AI-обчислення.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Серверна обробка доступна</small>}</div>
     <div className="ais-photo-control-card ais-ai-generate-card"><b><Sparkles size={15}/> Крок 2 · Накласти новий фон</b><p>Після видалення старого фону натисни кнопку нижче. ШІ створить три рекламні сцени, а вирізаний товар автоматично розмістить поверх нового фону.</p><button className="ais-primary" onClick={createAiBackgrounds} disabled={!mask||!!busy}>{busy==='generate'?<><LoaderCircle className="ais-spin" size={15}/> Створюю фон…</>:<><Sparkles size={15}/> Накласти новий фон за допомогою ШІ</>}</button>{!mask&&<small>Спочатку виконай крок 1 — «Видалити фон».</small>}</div>
     <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}{bg==='custom'&&<option value="custom">Власний / знайдений фон</option>}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label>Розмір експорту<select value={resolution} onChange={e=>setResolution(Number(e.target.value))}><option value={1200}>1200 px · стандарт</option><option value={1800}>1800 px · великий</option><option value={2400}>2400 px · максимальний</option></select></label><small>Збільшення виконується якісною інтерполяцією браузера; воно не відновлює деталі, яких немає в оригіналі.</small><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
     <div className="ais-photo-control-card"><b><Sparkles size={15}/> AI-покращення та збільшення ×2</b><p>Відкрита модель Swin2SR (Apache-2.0) працює на твоєму пристрої. Першого разу завантажується модель; доступно для оригіналів до 4 Мп.</p><button className="ais-secondary" onClick={upscaleImage} disabled={!!busy}>{busy==='upscale'?<><LoaderCircle className="ais-spin" size={14}/> Покращую…</>:<><Sparkles size={14}/> Покращити фото за допомогою ШІ ×2</>}</button><small>Модель може змінити дрібні написи або логотипи — перевір їх перед використанням.</small></div>
