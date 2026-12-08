@@ -100,13 +100,13 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
      const lib=await getTransformers()
      if(navigator.gpu){
       try{
-       const model=await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+       const model=await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
        segmenterDevice='webgpu'
        return model
       }catch(e){console.warn('Не вдалося запустити BiRefNet через WebGPU. Використовую CPU.',e)}
      }
      segmenterDevice='wasm'
-     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
    let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
@@ -118,7 +118,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
     segmenterPromise=null
     segmenterDevice='wasm'
     const lib=await getTransformers()
-    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
+    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
     segmenter=await segmenterPromise
     result=await segmenter(preview)
    }
