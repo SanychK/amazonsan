@@ -126,7 +126,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
     setAiVariants([])
     setAiSelected('')
     setModelReady(true)
-    setMessage('Фон видалено. Тепер ШІ може створити три тематичні рекламні сцени для цього товару.')
+    setMessage('Фон видалено. Тепер ШІ може створити шість тематичних рекламних сцен для цього товару.')
    }finally{URL.revokeObjectURL(cutoutUrl)}
   }catch(e){
    console.error('Cloudflare Images background removal failed:',e)
