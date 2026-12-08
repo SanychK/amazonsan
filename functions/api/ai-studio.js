@@ -159,11 +159,19 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  const imageUrl=clean(b.url,1800);let parsedUrl;try{parsedUrl=new URL(imageUrl)}catch(e){return json({error:'Некоректне посилання на зображення.'},400)}
  const host=parsedUrl.hostname.toLowerCase();
  if(parsedUrl.protocol!=='https:'||!host||host==='localhost'||host.endsWith('.local')||host==='metadata.google.internal'||/^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(host)||host.includes(':'))return json({error:'Це джерело зображення не дозволено.'},400);
- const response=await fetch(parsedUrl.toString(),{headers:{Accept:'image/avif,image/webp,image/png,image/jpeg'}});
- if(!response.ok)return json({error:'Не вдалося завантажити зображення з цього джерела.'},502);
- const mime=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
- if(!['image/jpeg','image/png','image/webp'].includes(mime))return json({error:'Джерело не повернуло JPG, PNG або WebP.'},415);
+ const response=await fetch(parsedUrl.toString(),{redirect:'follow',headers:{Accept:'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8','User-Agent':'Mozilla/5.0 (compatible; AMAZONSAN-ImageFetcher/1.0)'}});
+ if(!response.ok)return json({error:'Не вдалося завантажити зображення з цього джерела (HTTP '+response.status+'). Спробуй інше фото.'},502);
  const buffer=await response.arrayBuffer();if(!buffer.byteLength||buffer.byteLength>8*1024*1024)return json({error:'Зображення порожнє або перевищує 8 МБ.'},413);
+ // Не покладаємося лише на Content-Type: фотохостинги часто віддають справжнє фото як application/octet-stream.
+ const bytes=new Uint8Array(buffer),header=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
+ const is=(...v)=>v.every((x,i)=>bytes[i]===x);
+ let mime='';
+ if(is(0xFF,0xD8,0xFF))mime='image/jpeg';
+ else if(is(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A))mime='image/png';
+ else if(bytes.length>=12&&String.fromCharCode(...bytes.subarray(0,4))==='RIFF'&&String.fromCharCode(...bytes.subarray(8,12))==='WEBP')mime='image/webp';
+ else if(bytes.length>=12&&String.fromCharCode(...bytes.subarray(4,8))==='ftyp'&&/avif|avis/.test(String.fromCharCode(...bytes.subarray(8,16))))mime='image/avif';
+ else if(['image/jpeg','image/png','image/webp','image/avif'].includes(header))mime=header;
+ else return json({error:'Посилання відкрило не саме фото, а сторінку або непідтримуваний формат. Спробуй інше зображення чи відкрий оригінал.'},415);
  let binary='';const bytes=new Uint8Array(buffer);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
  }if(mode==='photo-background'){
