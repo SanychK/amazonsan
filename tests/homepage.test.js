@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestGet } from "../functions/index.js";
+
+const env = {
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
+  ASSETS: {
+    fetch: async () => new Response(`<!doctype html>
+<html lang="uk">
+<head>
+<meta name="description" content="Old description">
+<meta property="og:description" content="Old social description">
+<meta name="twitter:description" content="Old twitter description">
+</head>
+<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+</html>`, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" }
+    })
+  }
+};
+
+test("homepage includes crawlable Ukrainian catalog content and safe published product cards", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const endpoint = new URL(url);
+    assert.equal(endpoint.pathname, "/rest/v1/products");
+    assert.equal(endpoint.searchParams.get("status"), "eq.published");
+    assert.equal(endpoint.searchParams.get("limit"), "24");
+    assert.equal(options.headers.apikey, "test-anon-key");
+    return new Response(JSON.stringify([
+      {
+        id: "529f561f-1558-484c-bff3-95ca665915d1",
+        title: "Навушники Sony & Friends",
+        brand: "Sony",
+        model: "WH-1000XM",
+        category: "Електроніка",
+        subcategory: "Аудіо",
+        description: "Опис товару з характеристиками.",
+        image_url: "https://cdn.example.com/sony.jpg"
+      },
+      {
+        id: "not-a-uuid",
+        title: "<script>alert(1)</script>",
+        image_url: "javascript:alert(1)"
+      }
+    ]), { status: 200 });
+  };
+
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://preview.example/"),
+      env
+    });
+    const html = await response.text();
+
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
+    assert.match(html, /Знаходьте цікаві товари з Amazon/);
+    assert.match(html, /AMAZONSAN — незалежний український каталог товарів з Amazon/);
+    assert.match(html, /<meta name="description" content="AMAZONSAN/);
+    assert.match(html, /<div id="root"><\/div><section class="as-seo-home">/);
+    assert.match(html, /Навушники Sony &amp; Friends/);
+    assert.match(html, /https:\/\/cdn\.example\.com\/sony\.jpg/);
+    assert.match(html, /\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
+    assert.match(html, /application\/ld\+json/);
+    assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
+    assert.equal((html.match(/class="as-seo-card"/g) || []).length, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("homepage remains available with SEO text when the product database is unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("database unavailable", { status: 503 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://preview.example/"),
+      env
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /Знаходьте цікаві товари з Amazon/);
+    assert.doesNotMatch(html, /class="as-seo-card"/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("homepage returns a clear error when the static application cannot be loaded", async () => {
+  const response = await onRequestGet({
+    request: new Request("https://preview.example/"),
+    env: { ASSETS: { fetch: async () => new Response("missing", { status: 404 }) } }
+  });
+  assert.equal(response.status, 502);
+});
