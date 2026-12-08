@@ -98,28 +98,30 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
      const lib=await getTransformers()
-     // На мобільних пристроях WebGPU дає помилку OrtRun/shader_helper.
-     // Примусово використовуємо стабільний WASM CPU backend.
+     // Використовуємо офіційний шлях BiRefNet через AutoProcessor та AutoModel.
+     // На мобільних пристроях примусово запускаємо ONNX Runtime WASM на CPU.
      if(lib.env?.backends?.onnx?.wasm){
       lib.env.backends.onnx.wasm.numThreads=1
       lib.env.backends.onnx.wasm.proxy=false
      }
      segmenterDevice='wasm'
-     return await lib.pipeline('image-segmentation',WASM_MODEL,{
+     const processor=await lib.AutoProcessor.from_pretrained(WASM_MODEL)
+     const model=await lib.AutoModel.from_pretrained(WASM_MODEL,{
       device:'wasm',
-      dtype:'fp32',
-      quantized:false,
-      progress_callback:p=>{
-       if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')
-      }
+      dtype:'fp32'
      })
+     return {processor,model,RawImage:lib.RawImage}
     })()
    }
-   const segmenter=await segmenterPromise
+   const {processor,model,RawImage}=await segmenterPromise
    setModelReady(true)
-   setMessage('Модель завантажена. Обробляю фото на процесорі пристрою…')
-   const result=await segmenter(preview)
-   const raw=result?.[0]?.mask||result?.[0]
+   setMessage('Модель BiRefNet завантажена. Визначаю контури об’єкта…')
+   const inputImage=await RawImage.fromURL(preview)
+   const {pixel_values}=await processor(inputImage)
+   const output=await model({input_image:pixel_values})
+   if(!output?.output_image?.[0])throw Error('BiRefNet не повернула карту прозорості об’єкта.')
+   const maskImage=RawImage.fromTensor(output.output_image[0].sigmoid().mul(255).to('uint8')).resize(inputImage.width,inputImage.height)
+   const raw={data:maskImage.data,width:maskImage.width,height:maskImage.height,channels:maskImage.channels||1}
    const img=sourceRef.current
    if(!img?.naturalWidth||!img?.naturalHeight)throw Error('Не вдалося прочитати вихідне фото.')
    const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
