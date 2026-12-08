@@ -310,3 +310,39 @@
  .ais-inline-editor-head>button{width:100%;justify-content:center;min-height:40px}
 }
 
+
+
+/* Reliable full-width inline photo editor, including narrow mobile screens */
+.ais-image-grid>.ais-inline-candidate-editor{
+  grid-column:1 / -1;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  box-sizing:border-box;
+  align-self:start;
+  justify-self:stretch;
+  overflow:visible;
+  position:relative;
+  place-items:initial;
+  scroll-margin-top:12px;
+}
+.ais-image-grid>.ais-inline-candidate-editor .ais-photo-studio{
+  display:block;
+  width:100%;
+  min-width:0;
+  height:auto;
+  max-height:none;
+  box-sizing:border-box;
+}
+.ais-image-grid{align-items:start;overflow:visible}
+@media(max-width:600px){
+  .ais-image-grid>.ais-inline-candidate-editor{padding:9px}
+  .ais-image-grid>.ais-inline-candidate-editor .ais-photo-studio{padding:10px}
+  .ais-image-grid>.ais-inline-candidate-editor .ais-photo-control-card{min-width:0;width:100%}
+  .ais-image-grid>.ais-inline-candidate-editor .ais-photo-layout,
+  .ais-image-grid>.ais-inline-candidate-editor .ais-photo-controls{grid-template-columns:minmax(0,1fr)}
+}
