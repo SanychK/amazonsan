@@ -172,7 +172,7 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  else if(bytes.length>=12&&String.fromCharCode(...bytes.subarray(4,8))==='ftyp'&&/avif|avis/.test(String.fromCharCode(...bytes.subarray(8,16))))mime='image/avif';
  else if(['image/jpeg','image/png','image/webp','image/avif'].includes(header))mime=header;
  else return json({error:'Посилання відкрило не саме фото, а сторінку або непідтримуваний формат. Спробуй інше зображення чи відкрий оригінал.'},415);
- let binary='';const bytes=new Uint8Array(buffer);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
  }if(mode==='photo-background'){
  if(!env.AI)return json({error:'Cloudflare Workers AI не підключений у цьому середовищі.'},503);
