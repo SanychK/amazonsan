@@ -296,6 +296,8 @@
 
 /* Inline editing workspace for a selected photo candidate */
 .ais-inline-candidate-editor{display:block;padding:14px;margin:0;border-top:1px solid #e5ebf3;background:#f8faff}
+/* Keep the inline editor from inheriting the candidate thumbnail's fixed-height rule. */
+.ais-image-card>.ais-inline-candidate-editor{display:block;height:auto;min-height:0;max-height:none;position:relative;place-items:initial;grid-template-columns:minmax(0,1fr);padding:14px;overflow:visible;}
 .ais-inline-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .ais-inline-editor-head>div{display:grid;gap:4px;min-width:0}
 .ais-inline-editor-head b{font-size:12px;color:#34445e}
