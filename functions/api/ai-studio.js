@@ -211,9 +211,14 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  };
  if(!styles[style])return json({error:'Невідомий стиль рекламного фону.'},400);
  const prompt='Use reference image 0 only to understand the product category, approximate scale, and suitable visual mood. Generate a photorealistic EMPTY advertising background plate for a product photograph. IMPORTANT: do not show, draw, render, duplicate, or imply any product, device, packaging, person, hand, logo, text, letters, numbers, badges, or watermark. Leave the center of the composition clean and unobstructed for a real product photo to be composited on top later. Create a subtle realistic display surface or pedestal only if appropriate, but keep the central product placement area empty. Background only: '+styles[style]+' Product context for identity only (do not render text): '+[productName,brandName,modelName,productType].filter(Boolean).join(' · ')+'. Description context: '+description+'. Confirmed details for understanding the object: '+facts.join('; ')+'. Use context only to choose an appropriate background; the actual product will be composited from the original photo after this background is generated.';
- const form=new FormData();form.append('prompt',prompt);form.append('input_image_0',new Blob([bytes],{type:'image/'+match[1]}),'product-reference.'+(match[1]==='jpeg'?'jpg':match[1]));form.append('width','1024');form.append('height','1024');
- const formRequest=new Response(form);
- const generated=await env.AI.run('@cf/black-forest-labs/flux-2-klein-4b',{multipart:{body:formRequest.body,contentType:formRequest.headers.get('content-type')}});
+ const makeRequest=async(text,withReference)=>{const form=new FormData();form.append('prompt',text);if(withReference)form.append('input_image_0',new Blob([bytes],{type:'image/'+match[1]}),'product-reference.'+(match[1]==='jpeg'?'jpg':match[1]));form.append('width','1024');form.append('height','1024');const request=new Response(form);return env.AI.run('@cf/black-forest-labs/flux-2-klein-4b',{multipart:{body:request.body,contentType:request.headers.get('content-type')}})};
+ let generated;
+ try{generated=await makeRequest(prompt,true)}catch(firstError){
+  const reason=String(firstError&&firstError.message||firstError||'');
+  if(!/flagged|3030|safety|moderation|content.?policy/i.test(reason))throw firstError;
+  const fallback='Create a simple, photorealistic, empty commercial photography background. A clean neutral studio with a soft warm-grey wall, matte floor, gentle diffused lighting and natural soft shadows. Keep the center empty and unobstructed. No products, people, hands, text, logos, symbols, labels or watermarks. Minimal elegant product-photo backdrop, realistic materials, balanced composition.';
+  try{generated=await makeRequest(fallback,false)}catch(retryError){throw Error('Сервіс відхилив цей варіант фону навіть після повторної спроби. Спробуй ще раз — інші варіанти будуть створені окремо.')}
+ }
  const imageResult=generated&&generated.image;
  if(typeof imageResult!=='string'||!imageResult.length)throw Error('Модель не повернула готове зображення. Спробуй ще раз.');
  const mimeType=imageResult.startsWith('iVBORw0KGgo')?'image/png':imageResult.startsWith('/9j/')?'image/jpeg':imageResult.startsWith('UklGR')?'image/webp':'image/png';return json({image:imageResult,mimeType,model:'FLUX.2 klein 4B'});
