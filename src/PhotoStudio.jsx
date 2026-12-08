@@ -3,7 +3,7 @@ import {supabase,configured} from './supabase'
 import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle,Search} from 'lucide-react'
 
 const MODEL='onnx-community/BiRefNet_lite-ONNX'
-let transformersPromise=null,segmenterPromise=null,upscalerPromise=null
+let transformersPromise=null,segmenterPromise=null,segmenterDevice='wasm',upscalerPromise=null
 async function getTransformers(){if(!transformersPromise)transformersPromise=import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');return transformersPromise}
 const backgrounds=[
  {id:'transparent',label:'Прозорий',kind:'transparent'},
@@ -98,18 +98,25 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
      const lib=await getTransformers()
-     if(navigator.gpu){try{return await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})}catch(e){console.warn('WebGPU недоступний, пробую WASM',e)}}
+     if(navigator.gpu){
+      try{
+       const model=await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+       segmenterDevice='webgpu'
+       return model
+      }catch(e){console.warn('Не вдалося запустити BiRefNet через WebGPU. Використовую CPU.',e)}
+     }
+     segmenterDevice='wasm'
      return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
    let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
    let result
-   try{result=await segmenter(preview)}catch(gpuError){
-    const detail=String(gpuError?.message||gpuError)
-    if(!/storage buffer|webgpu|OrtRun|shader/i.test(detail))throw gpuError
-    console.warn('BiRefNet WebGPU не підтримує потрібні операції на цьому пристрої. Перемикаюся на WASM.',gpuError)
-    setMessage('Графічний режим цього пристрою не підтримує модель. Перемикаюся на сумісний режим CPU…')
+   try{result=await segmenter(preview)}catch(inferenceError){
+    if(segmenterDevice!=='webgpu')throw inferenceError
+    console.warn('BiRefNet WebGPU не впорався з обробкою. Автоматично перемикаюся на WASM.',inferenceError)
+    setMessage('Графічний режим не підтримав обробку цього фото. Перемикаюся на сумісний режим CPU…')
     segmenterPromise=null
+    segmenterDevice='wasm'
     const lib=await getTransformers()
     segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
     segmenter=await segmenterPromise
@@ -120,7 +127,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
    maskRef.current=fullMask;setMask({ready:true});setBg('transparent')
    setMessage('Фон видалено. Тепер згенеруй тематичні фони або залиш прозорий.')
-  }catch(e){segmenterPromise=null;setError('Не вдалося обробити фото: '+(e?.message||'невідома помилка')+'. Перевір інтернет для першого завантаження моделі та спробуй ще раз.');setMessage('')}
+  }catch(e){segmenterPromise=null;segmenterDevice='wasm';console.error('BiRefNet background removal failed:',e);setError('Не вдалося видалити фон: '+(e?.message||'невідома помилка')+'. Якщо це перший запуск, перевір інтернет і спробуй ще раз.');setMessage('')}
   finally{setBusy('')}
  }
  const makeProductAssets=async()=>{
