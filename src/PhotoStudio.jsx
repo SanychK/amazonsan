@@ -93,42 +93,50 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
  }
  const removeBackground=async()=>{
   if(!file||!preview)return
-  setBusy('remove');setError('');setMessage('Завантажую безкоштовну модель BiRefNet… Перше завантаження може тривати кілька хвилин.')
+  setBusy('remove');setError('');setMessage('Завантажую модель BiRefNet у сумісному режимі… Перше завантаження може тривати кілька хвилин.')
   try{
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
      const lib=await getTransformers()
-     if(navigator.gpu){
-      try{
-       const model=await lib.pipeline('image-segmentation',WEBGPU_MODEL,{device:'webgpu',dtype:'fp16',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
-       segmenterDevice='webgpu'
-       return model
-      }catch(e){console.warn('Не вдалося запустити BiRefNet через WebGPU. Використовую CPU.',e)}
+     // На мобільних пристроях WebGPU дає помилку OrtRun/shader_helper.
+     // Примусово використовуємо стабільний WASM CPU backend.
+     if(lib.env?.backends?.onnx?.wasm){
+      lib.env.backends.onnx.wasm.numThreads=1
+      lib.env.backends.onnx.wasm.proxy=false
      }
      segmenterDevice='wasm'
-     return await lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+     return await lib.pipeline('image-segmentation',WASM_MODEL,{
+      device:'wasm',
+      dtype:'fp32',
+      quantized:false,
+      progress_callback:p=>{
+       if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')
+      }
+     })
     })()
    }
-   let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
-   let result
-   try{result=await segmenter(preview)}catch(inferenceError){
-    if(segmenterDevice!=='webgpu')throw inferenceError
-    console.warn('BiRefNet WebGPU не впорався з обробкою. Автоматично перемикаюся на WASM.',inferenceError)
-    setMessage('Графічний режим не підтримав обробку цього фото. Перемикаюся на сумісний режим CPU…')
-    segmenterPromise=null
-    segmenterDevice='wasm'
-    const lib=await getTransformers()
-    segmenterPromise=lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
-    segmenter=await segmenterPromise
-    result=await segmenter(preview)
-   }
+   const segmenter=await segmenterPromise
+   setModelReady(true)
+   setMessage('Модель завантажена. Обробляю фото на процесорі пристрою…')
+   const result=await segmenter(preview)
    const raw=result?.[0]?.mask||result?.[0]
    const img=sourceRef.current
+   if(!img?.naturalWidth||!img?.naturalHeight)throw Error('Не вдалося прочитати вихідне фото.')
    const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
-   maskRef.current=fullMask;setMask({ready:true});setBg('transparent')
-   setMessage('Фон видалено. Тепер згенеруй тематичні фони або залиш прозорий.')
-  }catch(e){segmenterPromise=null;segmenterDevice='wasm';console.error('BiRefNet background removal failed:',e);setError('Не вдалося видалити фон: '+(e?.message||'невідома помилка')+'. Якщо це перший запуск, перевір інтернет і спробуй ще раз.');setMessage('')}
-  finally{setBusy('')}
+   maskRef.current=fullMask
+   setMask({ready:true})
+   setBg('transparent')
+   setMessage('Фон видалено. Тепер можна накласти новий фон або залишити прозорий.')
+  }catch(e){
+   segmenterPromise=null
+   segmenterDevice='wasm'
+   console.error('BiRefNet WASM background removal failed:',e)
+   const detail=e?.message||'невідома помилка'
+   setError('Не вдалося видалити фон у режимі сумісності: '+detail+'. Перевір інтернет і пам’ять пристрою та спробуй ще раз.')
+   setMessage('')
+  }finally{
+   setBusy('')
+  }
  }
  const makeProductAssets=async()=>{
   const img=sourceRef.current,maskCanvas=maskRef.current
