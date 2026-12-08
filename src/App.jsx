@@ -997,10 +997,11 @@ AI використовує лише введені дані. Не вигаду�
   </div>
 }
   {selected&&<div className="overlay" onClick={closeProduct}><div className="modal detail-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><span className="eyebrow">ДЕТАЛІ ТОВАРУ</span><button className="icon-btn" onClick={closeProduct}><X/></button></div><div className="detail-grid"><div className="detail-gallery">
-  <div className="detail-image">
+  <div className="detail-image" style={{position:'relative'}}>
     {(selected.image_urls?.[selectedImageIndex]||selected.image_url)
       ?<img src={selected.image_urls?.[selectedImageIndex]||selected.image_url} alt={selected.title}/>
       :<Package/>}
+    {selected.stock_status==='out_of_stock'&&<span className="tag soldout" style={{position:'absolute',top:12,left:12,zIndex:3}}>НЕМАЄ В НАЯВНОСТІ</span>}
   </div>
   {(selected.image_urls?.length||selected.image_url)&&
     <div className="detail-thumbnails">
