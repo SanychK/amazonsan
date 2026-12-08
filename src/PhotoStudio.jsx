@@ -1,9 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {supabase,configured} from './supabase'
-import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle} from 'lucide-react'
+import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle,Search} from 'lucide-react'
 
-const MODEL='onnx-community/BiRefNet_lite-ONNX'
-let transformersPromise=null,segmenterPromise=null,upscalerPromise=null
+const WEBGPU_MODEL='Nablo404/birefnet-lite-webgpu',WASM_MODEL='onnx-community/BiRefNet_lite-ONNX'
+let transformersPromise=null,segmenterPromise=null,segmenterDevice='wasm',upscalerPromise=null
 async function getTransformers(){if(!transformersPromise)transformersPromise=import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');return transformersPromise}
 const backgrounds=[
  {id:'transparent',label:'Прозорий',kind:'transparent'},
@@ -41,20 +41,22 @@ function drawBackground(ctx,w,h,bg){
  ctx.fillRect(0,0,w,h)
 }
 export default function PhotoStudio({session,onAddImage,productContext,imageToProcess,onImageProcessed}){
- const fileRef=useRef(null),canvasRef=useRef(null),sourceRef=useRef(null),maskRef=useRef(null),previewUrlRef=useRef('')
+ const fileRef=useRef(null),backgroundFileRef=useRef(null),canvasRef=useRef(null),sourceRef=useRef(null),maskRef=useRef(null),previewUrlRef=useRef('')
  const [file,setFile]=useState(null),[preview,setPreview]=useState(''),[mask,setMask]=useState(null),[bg,setBg]=useState('white'),[ratio,setRatio]=useState('1:1'),[resolution,setResolution]=useState(1200)
  const [brightness,setBrightness]=useState(100),[contrast,setContrast]=useState(105),[saturation,setSaturation]=useState(105),[shadow,setShadow]=useState(true)
  const [headline,setHeadline]=useState(''),[busy,setBusy]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState('')
- const [modelReady,setModelReady]=useState(false),[aiVariants,setAiVariants]=useState([]),[aiSelected,setAiSelected]=useState('')
+ const [modelReady,setModelReady]=useState(false),[aiVariants,setAiVariants]=useState([]),[aiSelected,setAiSelected]=useState(''),[customBgImage,setCustomBgImage]=useState(null),[backgroundQuery,setBackgroundQuery]=useState(''),[backgroundResults,setBackgroundResults]=useState([]),[backgroundSearchBusy,setBackgroundSearchBusy]=useState(false)
  useEffect(()=>{return()=>{if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current)}},[])
  useEffect(()=>{if(!file||!preview)return;let alive=true;(async()=>{try{const img=new Image();img.src=preview;await img.decode();if(alive)sourceRef.current=img}catch{}})();return()=>{alive=false}},[file,preview])
  useEffect(()=>{const canvas=canvasRef.current,img=sourceRef.current;if(!canvas||!img)return
+  const selectedVariant=aiVariants.find(v=>v.id===aiSelected)
+  if(selectedVariant&&bg!=='custom'){const output=new Image();output.onload=()=>{const ratioValue=ratios.find(x=>x[0]===ratio)?.[1]||1;let w=resolution,h=resolution;if(ratio==='Оригінал'){const scale=resolution/Math.max(output.naturalWidth,output.naturalHeight);w=Math.max(1,Math.round(output.naturalWidth*scale));h=Math.max(1,Math.round(output.naturalHeight*scale))}else if(ratioValue>=1){w=resolution;h=Math.round(resolution/ratioValue)}else{h=Math.round(resolution/ratioValue);w=resolution}canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,w,h);ctx.drawImage(output,0,0,w,h)};output.src=selectedVariant.url;return}
   const sourceW=img.naturalWidth,sourceH=img.naturalHeight,ratioValue=ratios.find(x=>x[0]===ratio)?.[1]||0
   let w=resolution,h=resolution
   if(ratio==='Оригінал'){const scale=resolution/Math.max(sourceW,sourceH);w=Math.max(1,Math.round(sourceW*scale));h=Math.max(1,Math.round(sourceH*scale))}
   else if(ratioValue>=1){w=resolution;h=Math.round(resolution/ratioValue)}else{h=Math.round(resolution/ratioValue);w=resolution}
   canvas.width=w;canvas.height=h
-  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,w,h);drawBackground(ctx,w,h,bg)
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,w,h);if(bg==='custom'&&customBgImage){const scaleBg=Math.max(w/customBgImage.naturalWidth,h/customBgImage.naturalHeight),bw=customBgImage.naturalWidth*scaleBg,bh=customBgImage.naturalHeight*scaleBg;ctx.drawImage(customBgImage,(w-bw)/2,(h-bh)/2,bw,bh)}else drawBackground(ctx,w,h,bg)
   const cutout=document.createElement('canvas');cutout.width=sourceW;cutout.height=sourceH
   const cutCtx=cutout.getContext('2d');cutCtx.filter=`brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;cutCtx.drawImage(img,0,0);cutCtx.filter='none'
   if(maskRef.current){cutCtx.globalCompositeOperation='destination-in';cutCtx.drawImage(maskRef.current,0,0,sourceW,sourceH);cutCtx.globalCompositeOperation='source-over'}
@@ -62,11 +64,33 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   if(shadow&&bg!=='transparent'){ctx.save();ctx.shadowColor='rgba(15,23,42,.22)';ctx.shadowBlur=Math.max(12,w*.025);ctx.shadowOffsetY=Math.max(5,h*.012);ctx.drawImage(cutout,dx,dy,dw,dh);ctx.restore()}
   else ctx.drawImage(cutout,dx,dy,dw,dh)
   if(headline.trim()){ctx.save();ctx.fillStyle=bg==='dark'?'#ffffff':'#26364e';ctx.textAlign='center';ctx.textBaseline='top';ctx.font='700 '+Math.max(22,Math.round(w*.032))+'px Arial,sans-serif';ctx.fillText(headline.trim().slice(0,70),w/2,Math.max(22,h*.035),w*.84);ctx.restore()}
- },[file,preview,mask,bg,ratio,resolution,brightness,contrast,saturation,shadow,headline])
+ },[file,preview,mask,bg,ratio,resolution,brightness,contrast,saturation,shadow,headline,aiSelected,aiVariants,customBgImage])
  const chooseFile=async(f,{preserveVariants=false}={})=>{if(!f)return;if(!f.type.startsWith('image/')){setError('Вибери файл зображення.');return}if(f.size>18*1024*1024){setError('Файл завеликий. Максимальний розмір — 18 МБ.');return}
   try{const {url,img}=await loadImage(f);if(img.naturalWidth*img.naturalHeight>16000000){URL.revokeObjectURL(url);throw Error('Зображення має надто високу роздільність. Для стабільної роботи вибери фото до 16 мегапікселів.')}if(previewUrlRef.current)URL.revokeObjectURL(previewUrlRef.current);previewUrlRef.current=url;sourceRef.current=img;setFile(f);setPreview(url);setMask(null);maskRef.current=null;if(!preserveVariants){setAiVariants([]);setAiSelected('')}setBg('white');setError('');setMessage('Фото завантажено. Можна видалити фон або оформити його.');onImageProcessed?.()}catch(e){setError(e.message)}
  }
- useEffect(()=>{if(!imageToProcess?.url)return;let cancelled=false;(async()=>{try{setBusy('import');setError('');const response=await fetch(imageToProcess.url);if(!response.ok)throw Error('Джерело не дозволило завантажити фото напряму. Відкрий оригінал і збережи його на пристрій, або вибери інше фото.');const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('За посиланням не знайдено файл зображення.');if(cancelled)return;const ext=blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':'jpg';await chooseFile(new File([blob],'amazonsan-found-photo.'+ext,{type:blob.type}));setMessage('Знайдене фото завантажено у Фотостудію. Тепер можна обробити його за допомогою ШІ.')}catch(e){if(!cancelled)setError('Не вдалося передати знайдене фото: '+(e?.message||'помилка завантаження'))}finally{if(!cancelled)setBusy('')}})();return()=>{cancelled=true}},[imageToProcess?.id]);
+ useEffect(()=>{if(!imageToProcess?.url)return;let cancelled=false;(async()=>{try{setBusy('import');setError('');let blob;try{const response=await fetch(imageToProcess.url);if(!response.ok)throw Error('HTTP '+response.status);blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('За посиланням не знайдено файл зображення.')}catch(directError){if(!session?.access_token)throw Error('Сайт-джерело обмежив завантаження фото. Потрібен вхід адміністратора, щоб безпечно передати зображення через сервер.');const proxyResponse=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'background-image-proxy',url:imageToProcess.url})});const proxyResult=await proxyResponse.json();if(!proxyResponse.ok||!proxyResult.image)throw Error(proxyResult.error||'Не вдалося отримати фото через захищений серверний канал.');const imageResponse=await fetch(proxyResult.image);blob=await imageResponse.blob();if(!blob.type.startsWith('image/'))throw directError}if(cancelled)return;const ext=blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':'jpg';await chooseFile(new File([blob],'amazonsan-found-photo.'+ext,{type:blob.type}));setMessage('Знайдене фото завантажено у Фотостудію. Тепер можна видалити фон, підібрати нову сцену та додати ефекти.')}catch(e){if(!cancelled)setError('Не вдалося передати знайдене фото: '+(e?.message||'помилка завантаження'))}finally{if(!cancelled)setBusy('')}})();return()=>{cancelled=true}},[imageToProcess?.id]);
+ const chooseCustomBackground=async(file)=>{
+  if(!file)return;
+  if(!file.type.startsWith('image/')){setError('Вибери файл зображення для фону.');return}
+  if(file.size>8*1024*1024){setError('Фон має бути не більшим за 8 МБ.');return}
+  try{const loaded=await loadImage(file);URL.revokeObjectURL(loaded.url);setCustomBgImage(loaded.img);setAiSelected('');setBg('custom');setError('');setMessage('Власний фон додано. Товар розміщено поверх нього.');}
+  catch(e){setError(e.message||'Не вдалося відкрити фон.')}
+ }
+ const searchBackgrounds=async()=>{
+  const query=backgroundQuery.trim();if(query.length<2){setError('Напиши, який фон потрібно знайти.');return}
+  if(!session?.access_token){setError('Потрібен вхід адміністратора для пошуку фону.');return}
+  setBackgroundSearchBusy(true);setError('');setBackgroundResults([]);
+  try{const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'background-search',query})});const result=await response.json();if(!response.ok)throw Error(result.error||'Не вдалося знайти фото.');setBackgroundResults(result.images||[]);if(!(result.images||[]).length)setMessage('За цим запитом фото не знайдено. Спробуй інші слова.')}
+  catch(e){setError('Не вдалося знайти фон: '+(e.message||'помилка пошуку'))}
+  finally{setBackgroundSearchBusy(false)}
+ }
+ const useFoundBackground=async(item)=>{
+  if(!item?.url||!session?.access_token)return;
+  setBusy('background');setError('');setMessage('Завантажую вибране фото фону…');
+  try{const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'background-image-proxy',url:item.url})});const result=await response.json();if(!response.ok)throw Error(result.error||'Джерело не дозволило завантажити фото.');const image=new Image();image.src=result.image;await image.decode();setCustomBgImage(image);setAiSelected('');setBg('custom');setMessage('Фон «'+(item.description||'з пошуку')+'» додано до товару.');}
+  catch(e){setError('Не вдалося застосувати знайдений фон: '+(e.message||'помилка завантаження'))}
+  finally{setBusy('')}
+ }
  const removeBackground=async()=>{
   if(!file||!preview)return
   setBusy('remove');setError('');setMessage('Завантажую безкоштовну модель BiRefNet… Перше завантаження може тривати кілька хвилин.')
@@ -74,20 +98,27 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    if(!segmenterPromise){
     segmenterPromise=(async()=>{
      const lib=await getTransformers()
-     if(navigator.gpu){try{return await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp16',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})}catch(e){console.warn('WebGPU недоступний, пробую WASM',e)}}
-     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+     if(navigator.gpu){
+      try{
+       const model=await lib.pipeline('image-segmentation',WEBGPU_MODEL,{device:'webgpu',dtype:'fp16',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+       segmenterDevice='webgpu'
+       return model
+      }catch(e){console.warn('Не вдалося запустити BiRefNet через WebGPU. Використовую CPU.',e)}
+     }
+     segmenterDevice='wasm'
+     return await lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
    let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
    let result
-   try{result=await segmenter(preview)}catch(gpuError){
-    const detail=String(gpuError?.message||gpuError)
-    if(!/storage buffer|webgpu|OrtRun|shader/i.test(detail))throw gpuError
-    console.warn('BiRefNet WebGPU не підтримує потрібні операції на цьому пристрої. Перемикаюся на WASM.',gpuError)
-    setMessage('Графічний режим цього пристрою не підтримує модель. Перемикаюся на сумісний режим CPU…')
+   try{result=await segmenter(preview)}catch(inferenceError){
+    if(segmenterDevice!=='webgpu')throw inferenceError
+    console.warn('BiRefNet WebGPU не впорався з обробкою. Автоматично перемикаюся на WASM.',inferenceError)
+    setMessage('Графічний режим не підтримав обробку цього фото. Перемикаюся на сумісний режим CPU…')
     segmenterPromise=null
+    segmenterDevice='wasm'
     const lib=await getTransformers()
-    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
+    segmenterPromise=lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
     segmenter=await segmenterPromise
     result=await segmenter(preview)
    }
@@ -95,8 +126,8 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
    const img=sourceRef.current
    const fullMask=maskCanvasFromRaw(raw,img.naturalWidth,img.naturalHeight)
    maskRef.current=fullMask;setMask({ready:true});setBg('transparent')
-   setMessage('Фон видалено. Тепер вибери фон, формат і оформлення.')
-  }catch(e){segmenterPromise=null;setError('Не вдалося обробити фото: '+(e?.message||'невідома помилка')+'. Перевір інтернет для першого завантаження моделі та спробуй ще раз.');setMessage('')}
+   setMessage('Фон видалено. Тепер згенеруй тематичні фони або залиш прозорий.')
+  }catch(e){segmenterPromise=null;segmenterDevice='wasm';console.error('BiRefNet background removal failed:',e);setError('Не вдалося видалити фон: '+(e?.message||'невідома помилка')+'. Якщо це перший запуск, перевір інтернет і спробуй ще раз.');setMessage('')}
   finally{setBusy('')}
  }
  const makeProductAssets=async()=>{
@@ -133,7 +164,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   if(!maskRef.current){setError('Спочатку натисни «Видалити фон за допомогою ШІ».');return}
   if(!session?.access_token){setError('Потрібен вхід адміністратора для генерації фото.');return}
   setBusy('generate');setError('');setAiVariants([]);setAiSelected('')
-  const styles=[{id:'premium',label:'Преміальна студія'},{id:'modern',label:'Сучасний технологічний'},{id:'lifestyle',label:'Lifestyle-сцена'}]
+  const styles=[{id:'premium',label:'Преміальна предметна зйомка'},{id:'modern',label:'Тематична рекламна сцена'},{id:'lifestyle',label:'Природне використання'}]
   try{
    const assets=await makeProductAssets()
    for(let i=0;i<styles.length;i++){
@@ -150,10 +181,11 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   }catch(e){setError('Не вдалося створити новий фон: '+(e?.message||'невідома помилка'));setMessage('Якщо один або кілька варіантів уже створені, їх можна вибрати нижче.')}
   finally{setBusy('')}
  }
- const useAiVariant=async variant=>{
-  try{setBusy('apply');setError('');const response=await fetch(variant.url),blob=await response.blob();await chooseFile(new File([blob],'amazonsan-ai-product-photo.png',{type:blob.type||'image/png'}),{preserveVariants:true});setAiSelected(variant.id);setMessage('Варіант «'+variant.label+'» застосовано. Тепер його можна завантажити або додати до картки товару.')}
-  catch(e){setError('Не вдалося застосувати варіант: '+(e?.message||'помилка'))}
-  finally{setBusy('')}
+ const useAiVariant=variant=>{
+  setAiSelected(variant.id);setBg('white');setError('');setMessage('Варіант «'+variant.label+'» вибрано. Оригінал і вирізаний товар залишаються незмінними — можна будь-коли повернутися до них.')
+ }
+ const restoreCutout=()=>{
+  setAiSelected('');setBg('transparent');setError('');setMessage('Повернулися до оригінального товару з прозорим фоном. Можна вибрати інший згенерований варіант або створити нові.')
  }
  const upscaleImage=async()=>{
   const img=sourceRef.current
@@ -200,23 +232,32 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   finally{setBusy('')}
  }
  return <div className="ais-photo-studio">
-  <div className="ais-photo-head"><div><small>ЛОКАЛЬНЕ ВИДАЛЕННЯ ФОНУ · ХМАРНА ГЕНЕРАЦІЯ</small><h3>Створи привабливе фото товару</h3><p>Завантаж фото, видали фон, створи три рекламні сцени та вибери найкращу. Генерація використовує саме твоє фото як зразок.</p></div><span><ShieldCheckIcon/> 3 варіанти фону</span></div>
+  <div className="ais-photo-head"><div><small>ЛОКАЛЬНЕ ВИДАЛЕННЯ ФОНУ · ХМАРНА ГЕНЕРАЦІЯ</small><h3>Створи привабливе фото товару</h3><p>Одне завантаження фото — автоматичне видалення фону — три тематичні рекламні сцени від ШІ. Оригінал зберігається, можна перемикатися між варіантами.</p></div><span><ShieldCheckIcon/> 3 варіанти фону</span></div>
   <div className="ais-photo-upload">
    <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{chooseFile(e.target.files?.[0]);e.target.value=''}}/>
    <button className="ais-secondary" onClick={()=>fileRef.current?.click()}><Upload size={16}/>{file?'Вибрати інше фото':'Завантажити фото товару'}</button>
    <small>PNG, JPG або WebP · до 18 МБ. Найкраще працюють чіткі фото товару на простому фоні.</small>
   </div>
+  {file&&<div className="ais-photo-control-card ais-background-tools"><b><ImagePlus size={15}/> Власний фон або фото з пошуку</b>
+   <input ref={backgroundFileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{chooseCustomBackground(e.target.files?.[0]);e.target.value=''}} style={{display:'none'}}/>
+   <button className="ais-secondary" onClick={()=>backgroundFileRef.current?.click()} disabled={!!busy}><Upload size={15}/> Завантажити фон із пристрою</button>
+   <label>Знайти фото фону<input value={backgroundQuery} onChange={e=>setBackgroundQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')searchBackgrounds()}} placeholder="Наприклад: затишна кухня, студія, природа"/></label>
+   <button className="ais-secondary" onClick={searchBackgrounds} disabled={backgroundSearchBusy||!!busy}><Search size={15}/>{backgroundSearchBusy?'Шукаю фото…':'Знайти фото фону'}</button>
+   {backgroundResults.length>0&&<div className="ais-background-results">{backgroundResults.map((item,i)=><button type="button" key={item.url+'-'+i} onClick={()=>useFoundBackground(item)} disabled={!!busy} title={item.description||'Використати цей фон'}><img src={item.url} alt={item.description||'Знайдений фон'} loading="lazy"/><span>{item.description||item.source||'Використати фон'}</span></button>)}</div>}
+   {bg==='custom'&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Власний фон застосовано. Вибір іншого фону замінить його.</small>}
+   <small>Пошук показує фото з інтернету. Перевір умови використання зображення перед публікацією.</small>
+  </div>}
   {file&&<div className="ais-photo-layout">
    <div className="ais-photo-preview"><div className="ais-photo-preview-top"><b>Попередній перегляд</b><small>{file.name} · {Math.round(file.size/1024)} КБ</small></div><div className="ais-photo-canvas-wrap"><canvas ref={canvasRef}/></div><div className="ais-photo-downloads"><button className="ais-secondary" onClick={()=>download(bg==='transparent'?'image/png':'image/webp')}><Download size={14}/> Завантажити фото</button><button className="ais-primary" onClick={addToCatalog} disabled={!!busy}><ImagePlus size={14}/>{busy==='upload'?'Завантажую…':'Додати до картки товару'}</button></div></div>
    <div className="ais-photo-controls">
-    <div className="ais-photo-control-card"><b><Scissors size={15}/> Видалення фону</b><p>Безкоштовна модель BiRefNet працює на твоєму комп’ютері. Під час першого запуску завантажується модель десятки або понад 100 МБ.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Модель завантажена в цій вкладці</small>}</div>
-    <div className="ais-photo-control-card ais-ai-generate-card"><b><Sparkles size={15}/> Новий фон за допомогою ШІ</b><p>Створи три варіанти на основі вирізаного товару: преміальна студія, сучасна технологічна сцена та lifestyle. Назва, опис і підтверджені характеристики допомагають AI зрозуміти товар.</p><button className="ais-primary" onClick={createAiBackgrounds} disabled={!mask||!!busy}>{busy==='generate'?<><LoaderCircle className="ais-spin" size={15}/> Генерую варіанти…</>:<><Sparkles size={15}/> Створити 3 фони за допомогою ШІ</>}</button>{!mask&&<small>Спочатку видали фон у блоці вище. Це потрібно, щоб ШІ працював із самим товаром, а не старим фоном.</small>}</div>
-    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label>Розмір експорту<select value={resolution} onChange={e=>setResolution(Number(e.target.value))}><option value={1200}>1200 px · стандарт</option><option value={1800}>1800 px · великий</option><option value={2400}>2400 px · максимальний</option></select></label><small>Збільшення виконується якісною інтерполяцією браузера; воно не відновлює деталі, яких немає в оригіналі.</small><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
+    <div className="ais-photo-control-card"><b><Scissors size={15}/> Крок 1 · Видалити фон</b><p>Безкоштовна модель BiRefNet працює на твоєму комп’ютері. Під час першого запуску завантажується модель десятки або понад 100 МБ.</p><button className="ais-primary" onClick={removeBackground} disabled={!!busy}>{busy==='remove'?<><LoaderCircle className="ais-spin" size={15}/> Обробляю…</>:<><Sparkles size={15}/> {mask?'Повторити видалення фону':'Видалити фон за допомогою ШІ'}</>}</button>{modelReady&&<small className="ais-photo-good"><CheckCircle2 size={13}/> Модель завантажена в цій вкладці</small>}</div>
+    <div className="ais-photo-control-card ais-ai-generate-card"><b><Sparkles size={15}/> Крок 2 · Накласти новий фон</b><p>Після видалення старого фону натисни кнопку нижче. ШІ створить три рекламні сцени, а вирізаний товар автоматично розмістить поверх нового фону.</p><button className="ais-primary" onClick={createAiBackgrounds} disabled={!mask||!!busy}>{busy==='generate'?<><LoaderCircle className="ais-spin" size={15}/> Створюю фон…</>:<><Sparkles size={15}/> Накласти новий фон за допомогою ШІ</>}</button>{!mask&&<small>Спочатку виконай крок 1 — «Видалити фон».</small>}</div>
+    <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Фон і композиція</b><label>Фон<select value={bg} onChange={e=>setBg(e.target.value)} disabled={!mask}>{backgrounds.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}{bg==='custom'&&<option value="custom">Власний / знайдений фон</option>}</select></label><label>Формат<select value={ratio} onChange={e=>setRatio(e.target.value)}>{ratios.map(x=><option key={x[0]}>{x[0]}</option>)}</select></label><label>Розмір експорту<select value={resolution} onChange={e=>setResolution(Number(e.target.value))}><option value={1200}>1200 px · стандарт</option><option value={1800}>1800 px · великий</option><option value={2400}>2400 px · максимальний</option></select></label><small>Збільшення виконується якісною інтерполяцією браузера; воно не відновлює деталі, яких немає в оригіналі.</small><label className="ais-photo-check"><input type="checkbox" checked={shadow} onChange={e=>setShadow(e.target.checked)} disabled={!mask||bg==='transparent'}/> М’яка тінь під товаром</label><label>Рекламний заголовок<input value={headline} onChange={e=>setHeadline(e.target.value)} placeholder="Наприклад: Стиль у кожній деталі"/></label></div>
     <div className="ais-photo-control-card"><b><Sparkles size={15}/> AI-покращення та збільшення ×2</b><p>Відкрита модель Swin2SR (Apache-2.0) працює на твоєму пристрої. Першого разу завантажується модель; доступно для оригіналів до 4 Мп.</p><button className="ais-secondary" onClick={upscaleImage} disabled={!!busy}>{busy==='upscale'?<><LoaderCircle className="ais-spin" size={14}/> Покращую…</>:<><Sparkles size={14}/> Покращити фото за допомогою ШІ ×2</>}</button><small>Модель може змінити дрібні написи або логотипи — перевір їх перед використанням.</small></div>
     <div className="ais-photo-control-card"><b><SlidersHorizontal size={15}/> Корекція зображення</b>{[['Яскравість',brightness,setBrightness],['Контраст',contrast,setContrast],['Насиченість',saturation,setSaturation]].map(([label,value,change])=><label className="ais-photo-slider" key={label}>{label}<span>{value}%</span><input type="range" min="60" max="150" value={value} onChange={e=>change(Number(e.target.value))}/></label>)}<button className="ais-photo-reset" onClick={()=>{setBrightness(100);setContrast(105);setSaturation(105);setHeadline('');setShadow(true);setRatio('1:1');setResolution(1200)}}><RefreshCw size={13}/> Скинути налаштування</button></div>
    </div>
   </div>}
-  {aiVariants.length>0&&<div className="ais-ai-gallery"><div className="ais-ai-gallery-head"><div><b>Варіанти нового фону</b><small>Вибери зображення, яке хочеш використати</small></div><span>{aiVariants.length} / 3</span></div><div className="ais-ai-gallery-grid">{aiVariants.map(v=><article className={'ais-ai-variant '+(aiSelected===v.id?'is-active':'')} key={v.id}><img src={v.url} alt={'Товар: '+v.label}/><div><b>{v.label}</b><button className={aiSelected===v.id?'ais-secondary':'ais-primary'} onClick={()=>useAiVariant(v)} disabled={!!busy}>{aiSelected===v.id?'Вибрано':'Використати цей варіант'}</button></div></article>)}</div><small className="ais-ai-gallery-note">Після вибору фото з’явиться у великому попередньому перегляді. Його можна завантажити на пристрій або додати до картки товару.</small></div>}
+  {aiVariants.length>0&&<div className="ais-ai-gallery"><div className="ais-ai-gallery-head"><div><b>Згенеровані фони для цього товару</b><small>Три різні сцени, створені з урахуванням категорії та призначення товару</small></div><span>{aiVariants.length} / 3</span></div>{aiSelected&&<button className="ais-photo-reset" onClick={restoreCutout}><RefreshCw size={13}/> Повернутися до оригінального товару</button>}<div className="ais-ai-gallery-grid">{aiVariants.map(v=><article className={'ais-ai-variant '+(aiSelected===v.id?'is-active':'')} key={v.id}><img src={v.url} alt={'Товар: '+v.label}/><div><b>{v.label}</b><button className={aiSelected===v.id?'ais-secondary':'ais-primary'} onClick={()=>useAiVariant(v)} disabled={!!busy}>{aiSelected===v.id?'Вибрано':'Використати цей варіант'}</button></div></article>)}</div><small className="ais-ai-gallery-note">Після вибору фото з’явиться у великому попередньому перегляді. Його можна завантажити на пристрій або додати до картки товару.</small></div>}
   {message&&<div className="ais-photo-message"><CheckCircle2 size={15}/>{message}</div>}
   {error&&<div className="ais-photo-error"><AlertTriangle size={15}/>{error}</div>}
   <div className="ais-photo-foot"><AlertTriangle size={15}/><span>Під час генерації використовується оригінальний вирізаний товар, який накладається на новий фон без перемальовування самого виробу. Перевір краї вирізання, тінь і відповідність сцени перед публікацією.</span></div>
