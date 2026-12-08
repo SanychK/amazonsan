@@ -174,6 +174,25 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  else return json({error:'Посилання відкрило не саме фото, а сторінку або непідтримуваний формат. Спробуй інше зображення чи відкрий оригінал.'},415);
  let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
+ }if(mode==='background-remove'){
+ if(!env.IMAGES)return json({error:'У Cloudflare Pages ще не підключено Images binding «IMAGES». Додай його один раз у Settings → Functions → Bindings, тип Images, variable name IMAGES, потім повторно розгорни сайт.'},503);
+ const imageUrl=clean(b.url,1800);let sourceUrl;
+ try{sourceUrl=new URL(imageUrl)}catch(e){return json({error:'Некоректне посилання на вихідне фото.'},400)}
+ const supabaseBase=env.VITE_SUPABASE_URL||env.SUPABASE_URL;
+ if(!supabaseBase)return json({error:'Не налаштовано адресу Supabase.'},503);
+ let supabaseOrigin;
+ try{supabaseOrigin=new URL(supabaseBase).origin}catch(e){return json({error:'Некоректна адреса Supabase.'},503)}
+ if(sourceUrl.protocol!=='https:'||sourceUrl.origin!==supabaseOrigin||!sourceUrl.pathname.startsWith('/storage/v1/object/public/product-images/'))return json({error:'Дозволено обробляти лише тимчасові фото зі сховища AMAZONSAN.'},400);
+ const sourceResponse=await fetch(sourceUrl.toString(),{headers:{Accept:'image/png,image/jpeg,image/webp'}});
+ if(!sourceResponse.ok)return json({error:'Не вдалося отримати тимчасове фото зі сховища (HTTP '+sourceResponse.status+').'},502);
+ const sourceType=(sourceResponse.headers.get('content-type')||'').split(';')[0].toLowerCase();
+ if(!['image/png','image/jpeg','image/webp'].includes(sourceType))return json({error:'Формат вихідного фото не підтримується.'},415);
+ const contentLength=Number(sourceResponse.headers.get('content-length')||0);
+ if(contentLength>20*1024*1024)return json({error:'Фото перевищує ліміт Cloudflare Images — 20 МБ.'},413);
+ const sourceBytes=new Uint8Array(await sourceResponse.arrayBuffer());
+ if(!sourceBytes.length||sourceBytes.byteLength>20*1024*1024)return json({error:'Фото порожнє або перевищує ліміт 20 МБ.'},413);
+ const processed=await env.IMAGES.input(sourceBytes).transform({segment:'foreground'}).output({format:'image/png'});
+ return processed.response({headers:{'Cache-Control':'no-store'}});
  }if(mode==='photo-background'){
  if(!env.AI)return json({error:'Cloudflare Workers AI не підключений у цьому середовищі.'},503);
  const rawImage=clean(b.image,1800000),match=rawImage.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
