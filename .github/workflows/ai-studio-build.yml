@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/ai-studio
+      - seo-preview
   workflow_dispatch:
 permissions:
   contents: read
