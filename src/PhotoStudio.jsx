@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {supabase,configured} from './supabase'
 import {Upload,Scissors,Download,ImagePlus,Sparkles,RefreshCw,SlidersHorizontal,CheckCircle2,AlertTriangle,LoaderCircle,Search} from 'lucide-react'
 
-const MODEL='onnx-community/BiRefNet_lite-ONNX'
+const WEBGPU_MODEL='Nablo404/birefnet-lite-webgpu',WASM_MODEL='onnx-community/BiRefNet_lite-ONNX'
 let transformersPromise=null,segmenterPromise=null,segmenterDevice='wasm',upscalerPromise=null
 async function getTransformers(){if(!transformersPromise)transformersPromise=import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');return transformersPromise}
 const backgrounds=[
@@ -100,13 +100,13 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
      const lib=await getTransformers()
      if(navigator.gpu){
       try{
-       const model=await lib.pipeline('image-segmentation',MODEL,{device:'webgpu',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+       const model=await lib.pipeline('image-segmentation',WEBGPU_MODEL,{device:'webgpu',dtype:'fp16',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
        segmenterDevice='webgpu'
        return model
       }catch(e){console.warn('Не вдалося запустити BiRefNet через WebGPU. Використовую CPU.',e)}
      }
      segmenterDevice='wasm'
-     return await lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
+     return await lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую модель видалення фону: '+Math.round(p.progress||0)+'%…')}})
     })()
    }
    let segmenter=await segmenterPromise;setModelReady(true);setMessage('Модель працює на твоєму пристрої. Обробляю фото…')
@@ -118,7 +118,7 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
     segmenterPromise=null
     segmenterDevice='wasm'
     const lib=await getTransformers()
-    segmenterPromise=lib.pipeline('image-segmentation',MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
+    segmenterPromise=lib.pipeline('image-segmentation',WASM_MODEL,{device:'wasm',dtype:'fp32',quantized:false,progress_callback:p=>{if(p?.status==='progress')setMessage('Завантажую сумісну модель для процесора: '+Math.round(p.progress||0)+'%…')}})
     segmenter=await segmenterPromise
     result=await segmenter(preview)
    }
