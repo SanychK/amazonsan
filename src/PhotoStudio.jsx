@@ -175,17 +175,21 @@ export default function PhotoStudio({session,onAddImage,productContext,imageToPr
   const styles=[{id:'premium',label:'Преміальна предметна зйомка'},{id:'modern',label:'Тематична рекламна сцена'},{id:'lifestyle',label:'Природне використання'}]
   try{
    const assets=await makeProductAssets()
+   const failed=[]
    for(let i=0;i<styles.length;i++){
     const style=styles[i]
     setMessage('Створюю варіант '+(i+1)+' із 3: '+style.label+'. Не закривай фотостудію…')
-    const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'photo-background',image:assets.reference,style:style.id,productContext})})
-    const result=await response.json()
-    if(!response.ok)throw Error(result.error||'Сервіс генерації фото тимчасово недоступний.')
-    if(!result.image)throw Error('AI не повернув готове зображення.')
-    const backgroundUrl='data:'+(result.mimeType||'image/png')+';base64,'+result.image,composedUrl=await composeProductImage(backgroundUrl,assets.cutout);const variant={id:style.id+'-'+Date.now(),label:style.label,url:composedUrl}
-    setAiVariants(old=>[...old,variant])
-    setMessage('Готово '+(i+1)+' із 3. '+(i<2?'Створюю наступний варіант…':'Усі три варіанти готові. Вибери той, що подобається.'))
+    try{
+     const response=await fetch('/api/ai-studio',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({mode:'photo-background',image:assets.reference,style:style.id,productContext})})
+     const result=await response.json()
+     if(!response.ok)throw Error(result.error||'Сервіс генерації фото тимчасово недоступний.')
+     if(!result.image)throw Error('AI не повернув готове зображення.')
+     const backgroundUrl='data:'+(result.mimeType||'image/png')+';base64,'+result.image,composedUrl=await composeProductImage(backgroundUrl,assets.cutout);const variant={id:style.id+'-'+Date.now(),label:style.label,url:composedUrl}
+     setAiVariants(old=>[...old,variant])
+     setMessage('Готово '+(i+1)+' із 3. '+(i<2?'Створюю наступний варіант…':'Усі три варіанти готові. Вибери той, що подобається.'))
+    }catch(variantError){failed.push(style.label);console.warn('AMAZONSAN background variant failed:',style.id,variantError)}
    }
+   if(failed.length){setMessage('Створено '+(styles.length-failed.length)+' із 3 варіантів. Один зі стилів не пройшов перевірку генератора; успішні фото доступні нижче. Спробуй повторити генерацію, щоб отримати відсутній варіант.');if(failed.length===styles.length)setError('Не вдалося створити жодного фону. Спробуй інше фото товару або повтори генерацію.')}else{setMessage('Усі три варіанти готові. Вибери той, що подобається.')}
   }catch(e){setError('Не вдалося створити новий фон: '+(e?.message||'невідома помилка'));setMessage('Якщо один або кілька варіантів уже створені, їх можна вибрати нижче.')}
   finally{setBusy('')}
  }
