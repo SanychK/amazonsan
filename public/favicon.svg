@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64"><image width="64" height="64" xlink:href="data:image/png;base64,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"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071327"/><stop offset=".52" stop-color="#102b50"/><stop offset="1" stop-color="#050b18"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#23d9ff"/><stop offset=".48" stop-color="#225bff"/><stop offset="1" stop-color="#ff9d18"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7b0"/><stop offset=".3" stop-color="#ffca37"/><stop offset=".68" stop-color="#ff8618"/><stop offset="1" stop-color="#b94708"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#b9d4ef"/><stop offset=".72" stop-color="#59789e"/><stop offset="1" stop-color="#f5fbff"/></linearGradient>
+ <radialGradient id="earth"><stop stop-color="#3ce9ff"/><stop offset=".65" stop-color="#1266c9"/><stop offset="1" stop-color="#061a40"/></radialGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect x="9" y="9" width="494" height="494" rx="92" fill="#020711"/>
+<rect x="13" y="13" width="486" height="486" rx="86" fill="url(#bg)" stroke="url(#edge)" stroke-width="8"/>
+<rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#6edfff" stroke-opacity=".25" stroke-width="2"/>
+<circle cx="256" cy="220" r="174" fill="url(#earth)" opacity=".92" filter="url(#glow)"/>
+<path d="M130 160l26-24 33 7 17 22-17 17-29-6-12 21-28-10zm116-91 28 8 14 23-13 20-27-8-13-21zm94 57 38 10 26 30-8 32-30 5-12-25-24-7-10-24zm-195 153 29-14 31 14 13 30-20 21-31-10-22-20zm146 61 26-19 35 10 15 27-22 20-36-6z" fill="#8eeaff" opacity=".32"/>
+<path d="M92 223C145 66 356 39 431 183" fill="none" stroke="#48dcff" stroke-width="3" opacity=".8" filter="url(#glow)"/>
+<path d="M70 263C178 358 355 353 451 230" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M169 345 251 111h32l91 234h-59l-19-53h-62l-18 53z" fill="#000" opacity=".48" transform="translate(7 9)" filter="url(#shadow)"/>
+<path d="M160 341 246 104h31l91 237h-58l-20-53h-64l-18 53z" fill="url(#silver)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M244 287h53l-28-77z" fill="#07152c"/>
+<path d="M153 344h225" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<!-- headphones -->
+<path d="M103 292v-25c0-46 31-78 72-78s72 32 72 78v25" fill="none" stroke="#dceeff" stroke-width="17" stroke-linecap="round"/>
+<rect x="91" y="270" width="37" height="86" rx="17" fill="url(#silver)" stroke="#0a1b33" stroke-width="7"/>
+<rect x="222" y="270" width="37" height="86" rx="17" fill="url(#silver)" stroke="#0a1b33" stroke-width="7"/>
+<!-- smartphone -->
+<rect x="267" y="251" width="69" height="117" rx="15" fill="#07111f" stroke="url(#silver)" stroke-width="5"/>
+<rect x="274" y="262" width="55" height="92" rx="8" fill="#1b55a3"/>
+<path d="M276 333l53-49v70h-53z" fill="#23c9ff" opacity=".6"/>
+<circle cx="301" cy="360" r="3" fill="#d9f4ff"/>
+<!-- smartwatch -->
+<path d="M374 262l-7-22h35l-7 22m-21 96-7 22h35l-7-22" fill="#29496d" stroke="#8fb8e4" stroke-width="4" stroke-linejoin="round"/>
+<rect x="359" y="272" width="51" height="76" rx="15" fill="#050d19" stroke="url(#silver)" stroke-width="5"/>
+<rect x="366" y="280" width="37" height="60" rx="9" fill="#101f37"/>
+<path d="M384 290v18l12 8" fill="none" stroke="#ffb52d" stroke-width="3" stroke-linecap="round"/>
+<circle cx="384" cy="311" r="3" fill="#f7fdff"/>
+<circle cx="84" cy="89" r="5" fill="#4be6ff" filter="url(#glow)"/><circle cx="430" cy="92" r="5" fill="#ffb62f" filter="url(#glow)"/>
+<path d="M95 409h322" stroke="url(#edge)" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+
+<!-- AMAZONSAN brand name beneath the electronics emblem -->
+<text x="256" y="472" text-anchor="middle"
+  font-family="Manrope, Arial, sans-serif" font-size="39"
+  font-weight="800" letter-spacing="2.2"
+  fill="#f4fbff" stroke="#071327" stroke-width="1.2" paint-order="stroke">
+  AMAZONSAN
+</text>
+<path d="M130 486H382" stroke="url(#edge)" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+</svg>
