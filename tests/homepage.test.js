@@ -60,7 +60,7 @@ test("homepage includes crawlable Ukrainian catalog content and safe published p
     assert.match(html, /Знаходьте цікаві товари з Amazon/);
     assert.match(html, /AMAZONSAN — незалежний український каталог товарів з Amazon/);
     assert.match(html, /<meta name="description" content="AMAZONSAN/);
-    assert.match(html, /<div id="root"><\/div><section class="as-seo-home">/);
+    assert.match(html, /<div id="root"><\/div>\s*<section class="as-seo-home">/);
     assert.match(html, /Навушники Sony &amp; Friends/);
     assert.match(html, /https:\/\/cdn\.example\.com\/sony\.jpg/);
     assert.match(html, /\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
