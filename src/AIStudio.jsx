@@ -60,6 +60,7 @@ export default function AIStudio({session,onClose,onPrepare}){
  useEffect(()=>{localStorage.setItem('amazonsan_ai_settings',JSON.stringify(settings))},[settings])
  useEffect(()=>{try{localStorage.setItem('amazonsan_ai_current_draft',JSON.stringify({product,research,copy,seo,quality,images,selected,active,updated:new Date().toISOString()}))}catch(e){console.warn('Не вдалося зберегти поточний проєкт AI Studio',e)}},[product,research,copy,seo,quality,images,selected,active])
  const flash=t=>{setToast(t);window.setTimeout(()=>setToast(''),3000)}
+ useEffect(()=>{if(editingCandidate===null||tab!=='images')return;const frame=window.requestAnimationFrame(()=>{document.getElementById('ais-candidate-editor-'+editingCandidate)?.scrollIntoView({behavior:'smooth',block:'start'})});return()=>window.cancelAnimationFrame(frame)},[editingCandidate,tab])
  const set=(k,v)=>setProduct(p=>({...p,[k]:v}))
  const rememberTitle=value=>{const title=String(value||'').trim().replace(/\\s+/g,' ');if(title.length<3)return;setTitleHistory(old=>{const next=[title,...old.filter(x=>x.toLocaleLowerCase('uk-UA')!==title.toLocaleLowerCase('uk-UA'))].slice(0,30);try{localStorage.setItem('amazonsan_ai_title_history',JSON.stringify(next))}catch(e){console.warn('Не вдалося зберегти історію назв товарів',e)}return next})}
  const clearTitleHistory=()=>{setTitleHistory([]);try{localStorage.removeItem('amazonsan_ai_title_history')}catch(e){console.warn('Не вдалося очистити історію назв товарів',e)}flash('Історію назв товарів очищено.')}
