@@ -1933,3 +1933,75 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
     letter-spacing:.25px;
   }
 }
+
+
+/* AMAZONSAN — виразний преміальний бейдж відсутності товару */
+.product-image > .tag.soldout,
+.detail-image > .detail-soldout-overlay{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:38px;
+  padding:10px 17px;
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:999px;
+  background:linear-gradient(110deg,#ff5364 0%,#e52f55 52%,#b91f49 100%);
+  color:#fff;
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.8px;
+  line-height:1;
+  text-transform:uppercase;
+  white-space:nowrap;
+  box-shadow:0 7px 22px rgba(190,32,72,.42),inset 0 1px 0 rgba(255,255,255,.28);
+  text-shadow:0 1px 2px rgba(90,0,20,.28);
+}
+.product-image > .tag.soldout::before,
+.detail-image > .detail-soldout-overlay::before{
+  content:'!';
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  flex:0 0 18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.55);
+  font-size:12px;
+  font-weight:900;
+}
+.product-image > .tag.soldout{
+  top:auto;
+  left:50%;
+  bottom:13px;
+  transform:translateX(-50%);
+  z-index:4;
+}
+.detail-image > .detail-soldout-overlay{
+  top:auto;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  z-index:4;
+  min-height:44px;
+  padding:12px 20px;
+  font-size:13px;
+}
+@media(max-width:760px){
+  .product-image > .tag.soldout{
+    bottom:9px;
+    min-height:31px;
+    padding:7px 10px;
+    gap:6px;
+    font-size:9px;
+    letter-spacing:.35px;
+  }
+  .product-image > .tag.soldout::before{
+    width:15px;
+    height:15px;
+    flex-basis:15px;
+    font-size:10px;
+  }
+}
