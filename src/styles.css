@@ -1886,3 +1886,50 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   -webkit-text-fill-color:#68748a !important;
   opacity:1 !important;
 }
+
+
+/* Clearly visible out-of-stock label on product photos */
+.product-image > .tag.soldout{
+  top:auto;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:4;
+  padding:9px 14px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:8px;
+  background:rgba(20,32,52,.94);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.55px;
+  line-height:1.2;
+  white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.28);
+}
+.detail-image > .detail-soldout-overlay{
+  top:auto;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:4;
+  padding:11px 17px;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:9px;
+  background:rgba(20,32,52,.94);
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.65px;
+  line-height:1.2;
+  white-space:nowrap;
+  box-shadow:0 5px 18px rgba(0,0,0,.3);
+}
+@media(max-width:760px){
+  .product-image > .tag.soldout{
+    bottom:9px;
+    padding:7px 9px;
+    font-size:9px;
+    letter-spacing:.25px;
+  }
+}
