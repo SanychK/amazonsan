@@ -733,6 +733,26 @@ AI використовує лише введені дані. Не вигаду�
    <main className={`main ${categoryFocus?'category-focus':''}`}>
     {view==='catalog'&&<>
 {!query.trim() && <>
+<section className="engage-toolbar">
+        <button className="engage-chip" onClick={()=>setSmartFinder(true)}><Sparkles size={17}/> Розумний підбір товару</button>
+      <button
+  className="engage-chip"
+  onClick={() => {
+    if (compare.length === 0) {
+      window.alert('Поки що немає товарів для порівняння. Спочатку додай товари до каталогу та вибери «+ Порівняти».')
+      return
+    }
+
+    document.querySelector('.compare-panel')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    })
+  }}
+>
+  Порівняння <b>{compare.length}</b>
+</button>
+        <button className="engage-chip" onClick={()=>{setOnlyFav(true);setOnlyNew(false);setCategoryFocus(false);setView('catalog')}}><Heart size={16}/> Список бажань</button>
+      </section>
 <section className="home-hero-carousel" aria-label="Рекомендовані товари AMAZONSAN">
   <div className="home-hero-heading">
     <div><span className="eyebrow">ВІДКРИВАЙ · ОБИРАЙ · ЗБЕРІГАЙ</span><h1>Знайди те, що <em>потрібно саме зараз</em></h1><p>Актуальні товари, цікаві знахідки та добірки AMAZONSAN — перегортай карусель і відкривай своє.</p></div>
@@ -869,26 +889,7 @@ AI використовує лише введені дані. Не вигаду�
       </div>
  </>}
      {!query.trim() && <>
-      <section className="engage-toolbar">
-        <button className="engage-chip" onClick={()=>setSmartFinder(true)}><Sparkles size={17}/> Розумний підбір товару</button>
-      <button
-  className="engage-chip"
-  onClick={() => {
-    if (compare.length === 0) {
-      window.alert('Поки що немає товарів для порівняння. Спочатку додай товари до каталогу та вибери «+ Порівняти».')
-      return
-    }
-
-    document.querySelector('.compare-panel')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center'
-    })
-  }}
->
-  Порівняння <b>{compare.length}</b>
-</button>
-        <button className="engage-chip" onClick={()=>{setOnlyFav(true);setOnlyNew(false);setCategoryFocus(false);setView('catalog')}}><Heart size={16}/> Список бажань</button>
-      </section>
+      
       {/* Повторну смугу новинок прибрано: повна добірка розміщена вище. */}
       {/* Блок «ДОБІРКА AMAZONSAN / Рекомендуємо» видалено на прохання власника. */}
 
