@@ -95,3 +95,9 @@ after update of price_uah on public.products
 for each row
 when (old.price_uah is distinct from new.price_uah)
 execute function public.notify_product_price_drop();
+
+-- Поштова нотифікація власника про нові звернення.
+alter table public.product_inquiries
+  add column if not exists email_notification_sent_at timestamptz;
+alter table public.product_inquiries
+  add column if not exists email_notification_error text;
