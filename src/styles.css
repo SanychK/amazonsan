@@ -2414,3 +2414,42 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
     font-size:10px !important;
   }
 }
+
+
+/* Фото товарів у блоці порівняння */
+.compare-product-image{
+  width:100%;
+  height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border-radius:10px;
+  background:#fff;
+  border:1px solid #e5ebf3;
+  margin-bottom:4px;
+}
+.compare-product-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  padding:8px;
+}
+.compare-product-image .image-placeholder{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#9aa8ba;
+  background:#f1f4f8;
+}
+.compare-product-image.is-empty::after{
+  content:"Фото недоступне";
+  color:#8491a3;
+  font-size:12px;
+}
+@media(max-width:600px){
+  .compare-product-image{height:180px}
+}
