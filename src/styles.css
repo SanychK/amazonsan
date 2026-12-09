@@ -2356,3 +2356,61 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   .compare-panel{padding:14px !important;margin-bottom:16px !important}
   .compare-panel .compare-grid{grid-template-columns:1fr !important}
 }
+
+
+/* Статус відсутності товару по центру фото в головній каруселі */
+.hero-feature-image{
+  position:relative !important;
+}
+.hero-feature-image .hero-soldout-overlay{
+  position:absolute !important;
+  top:50% !important;
+  left:50% !important;
+  bottom:auto !important;
+  transform:translate(-50%,-50%) !important;
+  z-index:5 !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  max-width:calc(100% - 24px) !important;
+  min-height:42px !important;
+  padding:11px 17px !important;
+  border:1px solid rgba(255,255,255,.72) !important;
+  border-radius:999px !important;
+  background:linear-gradient(110deg,#ff5364 0%,#e52f55 52%,#b91f49 100%) !important;
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  font-family:'DM Sans',sans-serif !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  letter-spacing:.65px !important;
+  line-height:1.2 !important;
+  text-align:center !important;
+  white-space:normal !important;
+  box-shadow:0 7px 22px rgba(190,32,72,.42),inset 0 1px 0 rgba(255,255,255,.28) !important;
+  text-shadow:0 1px 2px rgba(90,0,20,.28) !important;
+  pointer-events:none !important;
+}
+.hero-feature-image .hero-soldout-overlay::before{
+  content:'!' !important;
+  display:grid !important;
+  place-items:center !important;
+  width:18px !important;
+  height:18px !important;
+  flex:0 0 18px !important;
+  border-radius:50% !important;
+  background:rgba(255,255,255,.2) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  font-size:12px !important;
+  font-weight:900 !important;
+}
+@media(max-width:760px){
+  .hero-feature-image .hero-soldout-overlay{
+    min-height:36px !important;
+    padding:8px 11px !important;
+    font-size:10px !important;
+  }
+}
