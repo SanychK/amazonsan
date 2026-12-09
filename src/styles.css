@@ -2218,3 +2218,34 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
 .promo-section .promo-strip > a > img{
   background:#f4f6fa !important;
 }
+
+
+/* Контрастний заголовок блоку «Новинки AMAZONSAN» */
+.new-arrivals-section{
+  background:#ffffff !important;
+  color:#172033 !important;
+  border:1px solid #dce5f1 !important;
+}
+.new-arrivals-section .section-head .eyebrow{
+  color:#287a72 !important;
+  -webkit-text-fill-color:#287a72 !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  letter-spacing:1.8px !important;
+  opacity:1 !important;
+}
+.new-arrivals-section .section-head h2{
+  color:#172b49 !important;
+  -webkit-text-fill-color:#172b49 !important;
+  font-size:clamp(25px,2.7vw,32px) !important;
+  font-weight:800 !important;
+  line-height:1.2 !important;
+  opacity:1 !important;
+}
+.new-arrivals-section .section-head p{
+  color:#52627a !important;
+  -webkit-text-fill-color:#52627a !important;
+  font-size:13px !important;
+  font-weight:500 !important;
+  opacity:1 !important;
+}
