@@ -47,6 +47,8 @@ create index if not exists product_price_notifications_user_created_idx
 on public.product_price_notifications (user_id, created_at desc);
 
 alter table public.product_price_notifications enable row level security;
+grant select on public.product_price_notifications to authenticated;
+grant update (is_read) on public.product_price_notifications to authenticated;
 
 drop policy if exists "users read own price notifications" on public.product_price_notifications;
 create policy "users read own price notifications" on public.product_price_notifications
