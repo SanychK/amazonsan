@@ -756,7 +756,6 @@ AI використовує лише введені дані. Не вигаду�
 <section className="home-hero-carousel" aria-label="Рекомендовані товари AMAZONSAN">
   <div className="home-hero-heading">
     <div><span className="eyebrow">ВІДКРИВАЙ · ОБИРАЙ · ЗБЕРІГАЙ</span><h1>Знайди те, що <em>потрібно саме зараз</em></h1><p>Актуальні товари, цікаві знахідки та добірки AMAZONSAN — перегортай карусель і відкривай своє.</p></div>
-    <button className="btn secondary small" onClick={()=>{setCategory('Усі категорії');setOnlyFav(false);setOnlyNew(false);document.querySelector('.catalog-section')?.scrollIntoView({behavior:'smooth'})}}>Увесь каталог <ChevronRight size={16}/></button>
   </div>
   {heroProducts.length>0?<div className="hero-carousel-stage"
     onMouseEnter={()=>setHeroPaused(true)}
@@ -793,6 +792,14 @@ AI використовує лише введені дані. Не вигаду�
     <div className="hero-carousel-dots">{heroProducts.map((p,i)=><button key={p.id} className={i===(heroIndex%heroProducts.length)?'active':''} onClick={()=>setHeroIndex(i)} aria-label={`Показати товар ${i+1}`}/>)}</div>
   </div>:<div className="hero-empty"><Package/><b>Каталог наповнюється</b><span>Нові товари з’являться тут після додавання.</span></div>}
 </section>
+
+
+      <div className="future-stats">
+        <div><span>КАТАЛОГ</span><strong>{publishedProducts.length.toLocaleString('uk-UA')}</strong><small>товарів у базі</small></div>
+        <div><span>КАТЕГОРІЇ</span><strong>{categories.length}</strong><small>напрямів покупок</small></div>
+        <div><span>ОБРАНЕ</span><strong>{favorites.length}</strong><small>збережених товарів</small></div>
+        <div><span>НОВИНКИ</span><strong>{products.filter(p=>p.is_new && (p.status==='published'||isAdmin)).length}</strong><small>свіжих надходжень</small></div>
+      </div>
 
 <section className="home-section category-showcase">
   <div className="section-head"><div><span className="eyebrow">ЗНАЙДИ СВІЙ НАПРЯМ</span><h2>Популярні категорії</h2><p>Обирай категорію та переходь до відповідних товарів</p></div></div>
@@ -880,13 +887,6 @@ AI використовує лише введені дані. Не вигаду�
   <div className="section-head"><div><span className="eyebrow">ВІДОМИЙ ВИБІР</span><h2>Популярні бренди</h2><p>Переглядай товари конкретного бренду</p></div></div>
   <div className="brand-strip">{brandGroups.map(([brand,items])=><button key={brand} className="brand-tile" onClick={()=>runSearch(brand)}><b>{brand}</b><small>{items.length} {items.length===1?'товар':items.length>1&&items.length<5?'товари':'товарів'}</small></button>)}</div>
 </section>}
-
-      <div className="future-stats">
-        <div><span>КАТАЛОГ</span><strong>{publishedProducts.length.toLocaleString('uk-UA')}</strong><small>товарів у базі</small></div>
-        <div><span>КАТЕГОРІЇ</span><strong>{categories.length}</strong><small>напрямів покупок</small></div>
-        <div><span>ОБРАНЕ</span><strong>{favorites.length}</strong><small>збережених товарів</small></div>
-        <div><span>НОВИНКИ</span><strong>{products.filter(p=>p.is_new && (p.status==='published'||isAdmin)).length}</strong><small>свіжих надходжень</small></div>
-      </div>
  </>}
      {!query.trim() && <>
       
