@@ -2005,3 +2005,16 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
     font-size:10px;
   }
 }
+
+/* AMAZONSAN — чітке відображення фото у вікні деталей товару */
+.detail-image img{
+  display:block;
+  width:auto !important;
+  height:auto !important;
+  max-width:100% !important;
+  max-height:420px !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  transform:none !important;
+  filter:none !important;
+}
