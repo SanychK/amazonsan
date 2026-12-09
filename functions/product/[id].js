@@ -70,34 +70,38 @@ export async function onRequestGet({ request, params, env }) {
     ? product.specs
     : [];
 
+  // AMAZONSAN is an inquiry-based catalog, not a checkout/merchant page.
+  // Describe the product page without publishing a misleading commercial Offer.
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "WebPage",
+    "@id": `${canonical}#webpage`,
     name: title,
     description,
     url: canonical,
-    ...(product.brand ? {
-      brand: {
-        "@type": "Brand",
-        name: product.brand
-      }
-    } : {}),
-    ...(product.model ? { model: product.model } : {}),
-    ...(product.sku ? { sku: product.sku } : {}),
-    ...(image ? { image: [image] } : {}),
-    ...(product.price_uah != null && Number(product.price_uah) > 0 ? {
-      offers: {
-        "@type": "Offer",
-        url: canonical,
-        priceCurrency: "UAH",
-        price: Number(product.price_uah).toString(),
-        ...(product.stock_status ? {
-          availability: product.stock_status === "out_of_stock"
-            ? "https://schema.org/OutOfStock"
-            : "https://schema.org/InStock"
-        } : {})
-      }
-    } : {})
+    ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
+    mainEntity: {
+      "@type": "Thing",
+      name: title,
+      description,
+      ...(product.brand ? {
+        brand: {
+          "@type": "Brand",
+          name: product.brand
+        }
+      } : {}),
+      ...(product.model ? { model: product.model } : {}),
+      ...(product.category ? { category: product.category } : {}),
+      ...(product.sku ? { identifier: product.sku } : {}),
+      ...(image ? { image } : {}),
+      ...(specs.length ? {
+        additionalProperty: specs.map((value, index) => ({
+          "@type": "PropertyValue",
+          name: `Характеристика ${index + 1}`,
+          value
+        }))
+      } : {})
+    }
   };
 
   const fallback = `
