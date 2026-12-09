@@ -23,7 +23,7 @@ Cloudflare Pages не підтримує Images binding напряму. Тому
 Якщо тестуєш Preview-розгортання, додай Service binding і Secret також для Preview.
 
 ## 4. Перерозгорнути Pages
-Після збереження налаштувань запусти нове Production deployment гілки `feature/ai-studio`.
+Після збереження налаштувань запусти нове Production deployment гілки `main`.
 
 ## Важливо
 - Старий Images binding у Pages більше не потрібен.
