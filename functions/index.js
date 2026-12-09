@@ -75,22 +75,22 @@ const makeProductCards = products => products.map(product => {
     );
   const description = String(product.description || "").replace(/\s+/g, " ").trim().slice(0, 240);
   const image = safeHttpUrl(product.image_url);
-  const url = \`/product/\${encodeURIComponent(product.id)}\`;
+  const url = `/product/${encodeURIComponent(product.id)}`;
   const category = [product.category, product.subcategory].filter(Boolean).join(" · ");
 
-  return \`
+  return `
     <article class="as-seo-card">
-      <a class="as-seo-card-link" href="\${url}">
-        \${image ? \`<img src="\${escapeHtml(image)}" alt="\${escapeHtml(title)}" loading="lazy" />\` : ""}
+      <a class="as-seo-card-link" href="${url}">
+        ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" />` : ""}
         <span class="as-seo-card-copy">
-          <strong>\${escapeHtml(title)}</strong>
-          \${details.length ? \`<span>\${escapeHtml(details.join(" · "))}</span>\` : ""}
-          \${category ? \`<span>\${escapeHtml(category)}</span>\` : ""}
-          \${description ? \`<span>\${escapeHtml(description)}</span>\` : ""}
+          <strong>${escapeHtml(title)}</strong>
+          ${details.length ? `<span>${escapeHtml(details.join(" · "))}</span>` : ""}
+          ${category ? `<span>${escapeHtml(category)}</span>` : ""}
+          ${description ? `<span>${escapeHtml(description)}</span>` : ""}
         </span>
       </a>
     </article>
-  \`;
+  `;
 });
 
 
@@ -108,7 +108,7 @@ export async function onRequestGet({ request, env }) {
 
   const products = await fetchPublishedProducts(env);
   const cards = makeProductCards(products).join("");
-  const intro = \`
+  const intro = `
     <section class="as-seo-home" aria-label="Про каталог AMAZONSAN">
       <div class="as-seo-inner">
         <p class="as-seo-eyebrow">AMAZONSAN · УКРАЇНСЬКИЙ КАТАЛОГ</p>
@@ -116,16 +116,16 @@ export async function onRequestGet({ request, env }) {
         <p>AMAZONSAN — незалежний інформаційний каталог, який допомагає знаходити товари з Amazon, переглядати їхні описи, характеристики та фотографії в одному місці.</p>
         <p>Переглядайте категорії та картки товарів, порівнюйте доступну інформацію й надсилайте власнику каталогу запит, якщо вас зацікавила певна позиція. Надсилання звернення не є оформленням замовлення або оплатою на сайті.</p>
         <p class="as-seo-note">AMAZONSAN не є офіційним сайтом Amazon і не афілійований з Amazon. Інформація в каталозі має ознайомчий характер.</p>
-        \${products.length ? \`
+        ${products.length ? `
           <div class="as-seo-products-head">
             <h2>Товари в каталозі</h2>
-            <span>\${products.length} \${products.length === 1 ? "позиція" : "позицій"}</span>
+            <span>${products.length} ${products.length === 1 ? "позиція" : "позицій"}</span>
           </div>
-          <div class="as-seo-products">\${cards}</div>
-        \` : ""}
+          <div class="as-seo-products">${cards}</div>
+        ` : ""}
       </div>
     </section>
-  \`;
+  `;
   const description =
     "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
@@ -173,7 +173,7 @@ export async function onRequestGet({ request, env }) {
     ]
   };
 
-  const styles = \`
+  const styles = `
     <style>
       .as-seo-home{background:#f6f8fc;color:#25324a;padding:44px 22px 56px;border-top:1px solid #e7ebf2}
       .as-seo-inner{max-width:1180px;margin:0 auto}
@@ -194,7 +194,7 @@ export async function onRequestGet({ request, env }) {
       .as-seo-card-link:focus-visible{outline:3px solid #7396d5;outline-offset:-3px}
       @media(max-width:600px){.as-seo-home{padding:32px 16px 40px}.as-seo-products{grid-template-columns:1fr 1fr;gap:10px}.as-seo-card-link img{height:125px}.as-seo-card-copy{padding:10px}}
     </style>
-  \`;
+  `;
 
   let html = await appResponse.text();
   html = html.replace(
@@ -211,10 +211,10 @@ export async function onRequestGet({ request, env }) {
   );
 
 
-  html = html.replace(/<\/head>/i, \`\${styles}</head>\`);
+  html = html.replace(/<\/head>/i, `${styles}</head>`);
   html = html.replace(
     /<\/body>/i,
-    \`<script type="application/ld+json">\${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\${intro}</body>\`
+    `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>${intro}</body>`
   );
 
   return new Response(html, {
