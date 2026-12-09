@@ -80,6 +80,7 @@ export async function onRequestGet({ request, env }) {
   const description =
     "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
+  // Keep visible homepage content owned by the React app; this function adds crawlable metadata only.
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
