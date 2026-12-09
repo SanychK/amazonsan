@@ -2352,3 +2352,16 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   .price-notification-item{align-items:flex-start;flex-direction:column}
   .review-admin-card{flex-direction:column}
 }
+
+/* Приховане honeypot-поле форми звернення для відсікання простих ботів */
+.website-field{
+  position:absolute!important;
+  left:-10000px!important;
+  top:auto!important;
+  width:1px!important;
+  height:1px!important;
+  overflow:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.review-admin-published-title{margin-top:28px!important}
