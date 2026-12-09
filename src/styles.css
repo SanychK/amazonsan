@@ -2056,3 +2056,35 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   }
 }
 
+
+
+/* Keep the out-of-stock badge centered on the product detail photo */
+.detail-image {
+  position: relative !important;
+}
+.detail-image .tag.soldout {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  padding: 10px 15px !important;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 8px !important;
+  background: rgba(25, 38, 58, .88) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 3px 14px rgba(0,0,0,.22);
+  pointer-events: none;
+}
