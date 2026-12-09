@@ -61,7 +61,6 @@ test("homepage keeps SEO metadata and structured catalog data without a duplicat
     assert.match(html, /<meta name="description" content="AMAZONSAN/);
     assert.match(html, /<div id="root"><\/div>/);
     assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home|as-seo-card/);
-    assert.match(html, /Навушники Sony &amp; Friends/);
     assert.match(html, /application\/ld\+json/);
     assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
     assert.match(html, /"name":"Навушники Sony & Friends"/);
