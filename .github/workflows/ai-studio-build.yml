@@ -1,7 +1,8 @@
-name: AI Studio preview build
+name: AMAZONSAN build and tests
 on:
   push:
     branches:
+      - main
       - feature/ai-studio
       - seo-preview
       - consolidation-candidate
