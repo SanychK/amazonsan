@@ -592,10 +592,18 @@ const generateAiDescription = async () => {
    if(!inquiryForm.name.trim()||!inquiryForm.contact.trim()){notify('Вкажи ім’я та телефон або email для зв’язку.');return}
    if(!configured){notify('Форма звернень запрацює після підключення Supabase.');return}
    setInquiryBusy(true)
-   const {error}=await supabase.from('product_inquiries').insert({product_id:selected.id,product_title:selected.title,price_uah:selected.price_uah??null,customer_name:inquiryForm.name.trim(),customer_contact:inquiryForm.contact.trim(),message:inquiryForm.message.trim()||null})
+   const {data:inquiry,error}=await supabase.from('product_inquiries').insert({product_id:selected.id,product_title:selected.title,price_uah:selected.price_uah??null,customer_name:inquiryForm.name.trim(),customer_contact:inquiryForm.contact.trim(),message:inquiryForm.message.trim()||null}).select('id').single()
+   if(error){setInquiryBusy(false);notify('Не вдалося надіслати звернення. Спробуй ще раз.');return}
+   let emailSent=false
+   try{
+     const response=await fetch('/api/notify-inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inquiryId:inquiry.id})})
+     emailSent=response.ok
+   }catch{
+     emailSent=false
+   }
    setInquiryBusy(false)
-   if(error){notify('Не вдалося надіслати звернення. Спробуй ще раз.');return}
-   setInquiryOpen(false);setInquiryForm({name:'',contact:'',message:''});closeProduct();notify('Звернення надіслано власнику каталогу. Дякуємо!')
+   setInquiryOpen(false);setInquiryForm({name:'',contact:'',message:''});closeProduct()
+   notify(emailSent?'Звернення надіслано. Власник каталогу отримає лист на пошту. Дякуємо!':'Звернення збережено в каталозі, але поштове сповіщення власнику не налаштоване або тимчасово недоступне.')
  }
  const openInquiries=async()=>{
    if(!isAdmin||!configured)return
