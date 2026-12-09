@@ -2018,3 +2018,41 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   transform:none !important;
   filter:none !important;
 }
+
+/* AMAZONSAN — прямі URL товарів показуємо як окремі сторінки, не як модальне вікно над каталогом */
+.app-shell:has(.detail-modal) > .topbar,
+.app-shell:has(.detail-modal) > .layout,
+.app-shell:has(.detail-modal) > footer {
+  display: none !important;
+}
+.app-shell:has(.detail-modal) > .overlay:has(.detail-modal) {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  min-height: 100vh;
+  padding: 28px 20px !important;
+  overflow: visible !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  z-index: 1 !important;
+}
+.app-shell:has(.detail-modal) .detail-modal {
+  width: min(1100px, 100%) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 auto;
+  box-shadow: none !important;
+}
+.app-shell:has(.detail-modal) .detail-image {
+  min-height: 320px;
+}
+@media (max-width: 760px) {
+  .app-shell:has(.detail-modal) > .overlay:has(.detail-modal) {
+    padding: 14px 12px !important;
+  }
+  .app-shell:has(.detail-modal) .detail-image {
+    min-height: 240px;
+  }
+}
+
