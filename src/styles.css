@@ -2088,3 +2088,84 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   box-shadow: 0 3px 14px rgba(0,0,0,.22);
   pointer-events: none;
 }
+
+
+/* AMAZONSAN — світлі блоки головної сторінки та контрастний текст */
+.home-section{
+  background:#ffffff !important;
+  border:1px solid #e4e9f1 !important;
+  color:#172033 !important;
+  box-shadow:0 10px 30px rgba(20,35,60,.07) !important;
+}
+.home-section .section-head h2,
+.home-section h2,
+.home-section h3,
+.home-section .home-mini-product>b,
+.home-section .home-mini-product strong,
+.home-section .category-tile b,
+.home-section .brand-tile b{
+  color:#172033 !important;
+  -webkit-text-fill-color:#172033 !important;
+  opacity:1 !important;
+}
+.home-section .section-head p,
+.home-section .home-mini-product>span,
+.home-section .home-mini-product>del,
+.home-section .home-muted,
+.home-section .category-tile small,
+.home-section .brand-tile small{
+  color:#526078 !important;
+  -webkit-text-fill-color:#526078 !important;
+  opacity:1 !important;
+}
+.home-section .home-mini-product{
+  background:#ffffff !important;
+  border:1px solid #e1e6ef !important;
+  box-shadow:0 3px 12px rgba(20,35,60,.06) !important;
+}
+.home-section .home-mini-product:hover{
+  background:#ffffff !important;
+  border-color:#9aadd0 !important;
+  box-shadow:0 8px 20px rgba(20,35,60,.11) !important;
+}
+.home-section .home-mini-image{
+  background:#f4f6fa !important;
+}
+.home-section .home-mini-product>strong{
+  color:#075985 !important;
+  -webkit-text-fill-color:#075985 !important;
+}
+.home-section .sale-pill{
+  background:#fff0e6 !important;
+  color:#9a3412 !important;
+}
+.home-section .category-tile,
+.home-section .brand-tile{
+  background:#f8fafc !important;
+  border:1px solid #e1e7f0 !important;
+  color:#172033 !important;
+}
+.home-section .category-tile-icon{
+  background:#e8f1ff !important;
+  color:#174ea6 !important;
+}
+.home-section .category-tile>svg{
+  color:#526078 !important;
+}
+.home-section .home-info-strip>div{
+  background:#ffffff !important;
+  border:1px solid #e1e7f0 !important;
+}
+.home-section .home-info-strip b,
+.home-section .home-info-strip span{
+  color:#172033 !important;
+  -webkit-text-fill-color:#172033 !important;
+}
+.home-section .home-info-strip span{
+  color:#526078 !important;
+  -webkit-text-fill-color:#526078 !important;
+}
+@media(max-width:760px){
+  .home-section .section-head h2{color:#172033 !important}
+  .home-section .home-mini-product>b{color:#172033 !important}
+}
