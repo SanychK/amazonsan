@@ -108,7 +108,7 @@ export async function onRequestGet({ request, params, env }) {
     <main>
       <p><a href="/">AMAZONSAN — каталог товарів</a></p>
       <h1>${escapeHtml(title)}</h1>
-      ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" style="max-width:420px;width:100%;height:auto">` : ""}
+      ${image ? `<img class="seo-product-image" src="${escapeHtml(image)}" alt="${escapeHtml(title)}" fetchpriority="high" decoding="sync" style="display:block;width:auto;max-width:100%;max-height:420px;height:auto;object-fit:contain;object-position:center">` : ""}
       ${product.brand ? `<p>Бренд: ${escapeHtml(product.brand)}</p>` : ""}
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
       ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
