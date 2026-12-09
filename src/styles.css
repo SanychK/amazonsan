@@ -2280,3 +2280,79 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   font-weight:500 !important;
   opacity:1 !important;
 }
+
+
+/* AMAZONSAN — читабельна панель порівняння та її розміщення */
+.compare-panel{
+  display:block !important;
+  position:relative !important;
+  z-index:2 !important;
+  width:100% !important;
+  margin:0 0 22px !important;
+  padding:20px !important;
+  background:#ffffff !important;
+  background-image:none !important;
+  border:1px solid #d8e2f0 !important;
+  border-radius:16px !important;
+  color:#172033 !important;
+  -webkit-text-fill-color:#172033 !important;
+  box-shadow:0 10px 28px rgba(24,48,86,.09) !important;
+}
+.compare-panel .section-head,
+.compare-panel .section-head>div{
+  color:#172033 !important;
+}
+.compare-panel .section-head .eyebrow{
+  color:#287a72 !important;
+  -webkit-text-fill-color:#287a72 !important;
+  font-weight:800 !important;
+  opacity:1 !important;
+}
+.compare-panel .section-head h2{
+  color:#172b49 !important;
+  -webkit-text-fill-color:#172b49 !important;
+  font-size:clamp(19px,2vw,25px) !important;
+  font-weight:800 !important;
+  opacity:1 !important;
+}
+.compare-panel .compare-grid{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)) !important;
+  gap:12px !important;
+}
+.compare-panel .compare-grid>div{
+  min-width:0 !important;
+  padding:15px !important;
+  gap:9px !important;
+  background:#f5f8fc !important;
+  border:1px solid #e1e8f2 !important;
+  border-radius:12px !important;
+  color:#26364d !important;
+  font-size:13px !important;
+}
+.compare-panel .compare-grid>div>b{
+  color:#172b49 !important;
+  -webkit-text-fill-color:#172b49 !important;
+  font-size:14px !important;
+  line-height:1.45 !important;
+  overflow-wrap:anywhere;
+}
+.compare-panel .compare-grid>div>span{
+  color:#52627a !important;
+  -webkit-text-fill-color:#52627a !important;
+  font-size:13px !important;
+}
+.compare-panel .compare-grid>div>button{
+  align-self:flex-start !important;
+  padding:7px 10px !important;
+  border:1px solid #f2cbd1 !important;
+  border-radius:8px !important;
+  background:#fff5f6 !important;
+  color:#b4233b !important;
+  -webkit-text-fill-color:#b4233b !important;
+  font-weight:700 !important;
+}
+@media(max-width:600px){
+  .compare-panel{padding:14px !important;margin-bottom:16px !important}
+  .compare-panel .compare-grid{grid-template-columns:1fr !important}
+}
