@@ -21,7 +21,7 @@ const env = {
   }
 };
 
-test("homepage includes crawlable Ukrainian catalog content and safe published product cards", async () => {
+test("homepage keeps SEO metadata and structured catalog data without a duplicate visible section", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     const endpoint = new URL(url);
@@ -57,22 +57,20 @@ test("homepage includes crawlable Ukrainian catalog content and safe published p
 
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
-    assert.match(html, /Знаходьте цікаві товари з Amazon/);
     assert.match(html, /AMAZONSAN — незалежний український каталог товарів з Amazon/);
     assert.match(html, /<meta name="description" content="AMAZONSAN/);
-    assert.match(html, /<div id="root"><\/div>\s*<section class="as-seo-home">/);
+    assert.match(html, /<div id="root"><\/div>/);
+    assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home|as-seo-card/);
     assert.match(html, /Навушники Sony &amp; Friends/);
-    assert.match(html, /https:\/\/cdn\.example\.com\/sony\.jpg/);
-    assert.match(html, /\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
     assert.match(html, /application\/ld\+json/);
     assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
-    assert.equal((html.match(/class="as-seo-card"/g) || []).length, 1);
+    assert.match(html, /"name":"Навушники Sony & Friends"/);
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test("homepage remains available with SEO text when the product database is unavailable", async () => {
+test("homepage remains available with SEO metadata when the product database is unavailable", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response("database unavailable", { status: 503 });
 
@@ -83,8 +81,7 @@ test("homepage remains available with SEO text when the product database is unav
     });
     const html = await response.text();
     assert.equal(response.status, 200);
-    assert.match(html, /Знаходьте цікаві товари з Amazon/);
-    assert.doesNotMatch(html, /class="as-seo-card"/);
+    assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home/);
   } finally {
     globalThis.fetch = originalFetch;
   }
