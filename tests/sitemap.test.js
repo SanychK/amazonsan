@@ -50,6 +50,23 @@ test("sitemap returns valid XML with published product URLs and safe image metad
   }
 });
 
+test("sitemap uses the active custom domain when configured", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("[]", { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://shop.example.com/sitemap.xml"),
+      env
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(xml, /<loc>https:\/\/shop\.example\.com<\/>/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("sitemap returns a non-cacheable error when the product database is unavailable", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response("database unavailable", { status: 503 });
