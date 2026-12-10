@@ -325,6 +325,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    setCategoryFocus(false)
    setBudgetCap('')
    setStockFilter('all')
+   setMinPrice('');setMaxPrice('');setBrandFilter('')
    setView('catalog')
    setSearchFocused(false)
    if(term)setSearchHistory(old=>{
