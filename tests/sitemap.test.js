@@ -61,7 +61,7 @@ test("sitemap uses the active custom domain when configured", async () => {
     });
     const xml = await response.text();
     assert.equal(response.status, 200);
-    assert.match(xml, /<loc>https:\/\/shop\.example\.com<\/>/);
+    assert.match(xml, /<loc>https:\/\/shop\.example\.com\/<\/loc>/);
   } finally {
     globalThis.fetch = originalFetch;
   }
