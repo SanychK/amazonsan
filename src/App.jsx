@@ -354,7 +354,7 @@ const [heroPaused,setHeroPaused]=useState(false)
  }
  const copyProductLink=async()=>{
   if(!selected?.id)return
-  const link=`https://amazonsan.pages.dev/product/${selected.id}`
+  const link=`${window.location.origin}/product/${selected.id}`
   try{
     await navigator.clipboard.writeText(link)
     notify('Посилання на товар скопійовано.')
