@@ -51,6 +51,18 @@ const normalizeSearchText = value => String(value || '')
   .replace(/[’'`]/g, '')
   .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim()
+const searchableProductText = product => [
+  product?.title,
+  product?.description,
+  product?.brand,
+  product?.model,
+  product?.sku
+].filter(Boolean).join(' ')
+const matchesProductSearch = (product, words) => {
+  if (!words.length) return true
+  const tokens = normalizeSearchText(searchableProductText(product)).split(/\s+/).filter(Boolean)
+  return words.every(word => tokens.some(token => token.startsWith(word)))
+}
 const categoryIcons = {
   'Електроніка': Smartphone,
   'Дім і кухня': House,
@@ -263,11 +275,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(onlyFav)arr=arr.filter(p=>favorites.includes(p.id))
    if(query.trim()){
   const words=normalizeSearchText(query).split(/\s+/).filter(Boolean)
-  arr=arr.filter(p=>{
-    // У пошуку враховується виключно заголовок товару.
-    const tokens=normalizeSearchText(p.title||'').split(/\s+/).filter(Boolean)
-    return words.every(word=>tokens.some(token=>token.startsWith(word)))
-  })
+  arr=arr.filter(p=>matchesProductSearch(p,words))
 }
    if(sort==='priceUp')arr.sort((a,b)=>(a.price_uah||0)-(b.price_uah||0))
    if(sort==='priceDown')arr.sort((a,b)=>(b.price_uah||0)-(a.price_uah||0))
@@ -322,11 +330,8 @@ const [heroPaused,setHeroPaused]=useState(false)
    const term=query.trim().toLocaleLowerCase('uk-UA')
    if(!term)return searchHistory.slice(0,6).map(label=>({type:'Історія',label,action:()=>runSearch(label)}))
       const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
-   const productMatches=publishedProducts.filter(p=>{
-     // У списку пошукових підказок враховується виключно заголовок товару.
-     const tokens=normalizeSearchText(p.title||'').split(/\s+/).filter(Boolean)
-     return normalizedTerm.every(word=>tokens.some(token=>token.startsWith(word)))
-   }).map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
+   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm))
+     .map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
    return productMatches
  },[query,searchHistory,publishedProducts])
  const openProduct=p=>{
