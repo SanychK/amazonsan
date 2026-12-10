@@ -64,7 +64,8 @@ export async function onRequestGet({ request, params, env }) {
   ).slice(0, 300);
 
   const image = product.image_url || "";
-  const canonical = `https://amazonsan.pages.dev/product/${product.id}`;
+  const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
+  const canonical = `${siteUrl}/product/${product.id}`;
 
   const specs = Array.isArray(product.specs)
     ? product.specs
