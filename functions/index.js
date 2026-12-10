@@ -1,6 +1,5 @@
 import { categories } from "../src/data.js";
 
-const SITE_URL = "https://amazonsan.pages.dev";
 
 const escapeHtml = value =>
   String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -65,6 +64,7 @@ const fetchPublishedProducts = async env => {
 
 
 export async function onRequestGet({ request, env }) {
+  const SITE_URL = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
   let appResponse;
   try {
     appResponse = await env.ASSETS.fetch(new URL("/", request.url));
@@ -126,6 +126,15 @@ export async function onRequestGet({ request, env }) {
   };
 
   let html = await appResponse.text();
+  html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
+  html = html.replace(
+    /<link\s+rel=["']canonical["'][^>]*>/i,
+    `<link rel="canonical" href="${SITE_URL}/">`
+  );
+  html = html.replace(
+    /<meta\s+property=["']og:url["'][^>]*>/i,
+    `<meta property="og:url" content="${SITE_URL}/">`
+  );
   html = html.replace(
     /<meta\s+name=["']description["'][^>]*>/i,
     `<meta name="description" content="${escapeHtml(description)}">`

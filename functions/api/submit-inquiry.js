@@ -17,6 +17,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 
 export async function onRequestPost({ request, env }) {
   try {
+    const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
     const origin = request.headers.get("Origin");
     if (!origin || origin !== new URL(request.url).origin) {
       return json({ error: "Запит має надходити з AMAZONSAN." }, 403);
@@ -98,7 +99,7 @@ export async function onRequestPost({ request, env }) {
       <p><b>Контакт для відповіді:</b> ${escapeHtml(customerContact)}</p>
       <p><b>Повідомлення:</b><br>${safeMessage}</p>
       <p style="color:#748094;font-size:12px">Отримано: ${escapeHtml(created)}</p>
-      <p><a href="https://amazonsan.pages.dev/">Відкрити AMAZONSAN</a> та переглянути звернення в адмінпанелі.</p>
+      <p><a href="${siteUrl}/">Відкрити AMAZONSAN</a> та переглянути звернення в адмінпанелі.</p>
     </div>`;
 
     const mailResponse = await fetch("https://api.resend.com/emails", {
