@@ -91,6 +91,7 @@ const CategoryIcon = ({name, size = 20}) => {
 function App(){
  const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
+  const [brandFilter,setBrandFilter]=useState(''),[minPrice,setMinPrice]=useState(''),[maxPrice,setMaxPrice]=useState(''),[visibleCount,setVisibleCount]=useState(24)
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
  const navigationSnapshot=(overrides={})=>({amazonsan:true,amazonsanView:view,amazonsanCategory:category,amazonsanSubcategory:subcategory,amazonsanCategoryFocus:categoryFocus,amazonsanQuery:query,amazonsanOnlyFav:onlyFav,amazonsanOnlyNew:onlyNew,amazonsanBudgetCap:budgetCap,amazonsanStockFilter:stockFilter,amazonsanSort:sort,...overrides})
  const pushNavigation=(overrides={})=>{const state=navigationSnapshot(overrides);window.history.pushState(state,'',window.location.pathname+window.location.search+window.location.hash);return state}
@@ -271,6 +272,9 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(subcategory!=='Усі підкатегорії')arr=arr.filter(p=>p.subcategory===subcategory)
    if(onlyNew)arr=arr.filter(p=>p.is_new)
    if(budgetCap)arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)<=Number(budgetCap))
+   if(minPrice!=='')arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)>=Number(minPrice))
+   if(maxPrice!=='')arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)<=Number(maxPrice))
+   if(brandFilter)arr=arr.filter(p=>String(p.brand||'').trim().toLocaleLowerCase('uk-UA')===brandFilter.toLocaleLowerCase('uk-UA'))
    if(stockFilter!=='all')arr=arr.filter(p=>(p.stock_status||'in_stock')===stockFilter)
    if(onlyFav)arr=arr.filter(p=>favorites.includes(p.id))
    if(query.trim()){
@@ -283,7 +287,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(sort==='new')arr.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))
    if(sort==='best')arr.sort((a,b)=>Number(!!b.is_best_seller)-Number(!!a.is_best_seller))
    return arr
- },[products,category,subcategory,onlyFav,onlyNew,favorites,query,sort,isAdmin,budgetCap,stockFilter])
+ },[products,category,subcategory,onlyFav,onlyNew,favorites,query,sort,isAdmin,budgetCap,stockFilter,minPrice,maxPrice,brandFilter])
  const publishedProducts=useMemo(()=>products.filter(p=>p.status==='published'||isAdmin),[products,isAdmin])
  const heroProducts=useMemo(()=>{
    const featured=publishedProducts.filter(p=>p.is_recommended||p.is_best_seller||p.is_editor_pick||p.is_new)
@@ -300,7 +304,10 @@ const [heroPaused,setHeroPaused]=useState(false)
    },4000)
    return ()=>window.clearInterval(timer)
  },[view,query,categoryFocus,heroProducts.length,heroPaused])
- const brandGroups=useMemo(()=>{
+ const availableBrands=useMemo(()=>[...new Set(publishedProducts.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk')),[publishedProducts])
+  useEffect(()=>{setVisibleCount(24)},[query,category,subcategory,onlyFav,onlyNew,budgetCap,stockFilter,minPrice,maxPrice,brandFilter,sort])
+  const shownVisible=visible.slice(0,visibleCount)
+  const brandGroups=useMemo(()=>{
    const grouped=new Map()
    publishedProducts.forEach(p=>{
      const brand=String(p.brand||'').trim()
@@ -327,13 +334,17 @@ const [heroPaused,setHeroPaused]=useState(false)
    })
  }
  const searchSuggestions=useMemo(()=>{
-   const term=query.trim().toLocaleLowerCase('uk-UA')
+   const term=query.trim()
    if(!term)return searchHistory.slice(0,6).map(label=>({type:'Історія',label,action:()=>runSearch(label)}))
-      const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
-   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm))
+   const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
+   const categoryMatches=categories.filter(c=>normalizedTerm.every(word=>normalizeSearchText(c.name).split(/\s+/).some(token=>token.startsWith(word))))
+     .slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setCategory(c.name);setSubcategory('Усі підкатегорії');setQuery('');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(true);setSearchFocused(false);setView('catalog')}}))
+   const brandMatches=availableBrands.filter(brand=>normalizedTerm.every(word=>normalizeSearchText(brand).split(/\s+/).some(token=>token.startsWith(word))))
+     .slice(0,4).map(brand=>({type:'Бренд',label:brand,action:()=>{setBrandFilter(brand);setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setSearchFocused(false);setView('catalog')}}))
+   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm)).slice(0,6)
      .map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
-   return productMatches
- },[query,searchHistory,publishedProducts])
+   return [...productMatches,...brandMatches,...categoryMatches]
+ },[query,searchHistory,publishedProducts,availableBrands])
  const openProduct=p=>{
   if(!p?.id)return
 
@@ -1036,11 +1047,11 @@ AI використовує лише введені дані. Не вигаду�
       <section className="catalog-section future-catalog">
         <div className="section-head">
           <div><span className="eyebrow">ВІДКРИВАЙ · ОБИРАЙ · ПОРІВНЮЙ</span><h2>{onlyFav?'Обране':category==='Усі категорії'?'Каталог товарів':category}</h2><p>Знайди потрібне серед товарів AMAZONSAN</p></div>
-          <div className="filters"><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)} aria-label="Наявність"><option value="all">Будь-яка наявність</option><option value="in_stock">В наявності</option><option value="out_of_stock">Немає в наявності</option></select><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Сортування"><option value="new">Спочатку нові</option><option value="priceUp">Спочатку дешевші</option><option value="priceDown">Спочатку дорожчі</option><option value="name">За назвою</option><option value="best">Хіти продажів</option></select></div>
+          <div className="filters"><input className="price-filter" type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder="Ціна від" aria-label="Мінімальна ціна, грн"/><input className="price-filter" type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder="Ціна до" aria-label="Максимальна ціна, грн"/><select value={brandFilter} onChange={e=>setBrandFilter(e.target.value)} aria-label="Бренд"><option value="">Усі бренди</option>{availableBrands.map(brand=><option key={brand} value={brand}>{brand}</option>)}</select><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)} aria-label="Наявність"><option value="all">Будь-яка наявність</option><option value="in_stock">В наявності</option><option value="out_of_stock">Немає в наявності</option></select><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Сортування"><option value="new">Спочатку нові</option><option value="priceUp">Спочатку дешевші</option><option value="priceDown">Спочатку дорожчі</option><option value="name">За назвою</option><option value="best">Хіти продажів</option></select></div>
         </div>
-        {(query || category!=='Усі категорії' || onlyFav || onlyNew || budgetCap || stockFilter!=='all') && <div className="active-filter">{query?`Пошук: ${query}`:onlyNew?'Новинки':onlyFav?'Показано обране':category}<button onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>✕ Очистити</button></div>}
+        {(query || category!=='Усі категорії' || onlyFav || onlyNew || budgetCap || stockFilter!=='all' || minPrice!=='' || maxPrice!=='' || brandFilter) && <div className="active-filter">{query?`Пошук: ${query}`:onlyNew?'Новинки':onlyFav?'Показано обране':category}<button onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}>✕ Очистити</button></div>}
         <div className="future-results">ЗНАЙДЕНО <b>{visible.length}</b> ТОВАРІВ <span>·</span> {subcategory!=='Усі підкатегорії'?subcategory:'УСІ ПІДКАТЕГОРІЇ'}</div>
-        {visible.length ? <div className="product-grid">{visible.map(p=><article className="product-card future-product" key={p.id}>
+        {visible.length ? <><div className="product-grid">{shownVisible.map(p=><article className="product-card future-product" key={p.id}>
           <div className="product-image" onClick={()=>openProduct(p)} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&openProduct(p)}>
             {(p.image_urls?.[0]||p.image_url)?<img src={p.image_urls?.[0]||p.image_url} alt={p.title} loading="lazy"/>:<div className="image-placeholder"><Package/></div>}
             {p.is_new&&<span className="tag new">НОВИНКА</span>}{p.is_popular&&<span className="tag popular">ПОПУЛЯРНЕ</span>}{p.is_best_seller&&<span className="tag best">ХІТ ПРОДАЖІВ</span>}{p.is_editor_pick&&<span className="tag editorial">ВИБІР AMAZONSAN</span>}{p.is_exclusive&&<span className="tag exclusive">ЕКСКЛЮЗИВ</span>}{p.is_deal_of_day&&<span className="tag daydeal">ТОВАР ДНЯ</span>}{p.original_price_uah>p.price_uah&&<span className="tag sale">−{Math.round((1-p.price_uah/p.original_price_uah)*100)}%</span>}{p.stock_status==='out_of_stock'&&<span className="tag soldout">НЕМАЄ В НАЯВНОСТІ</span>}
@@ -1050,7 +1061,7 @@ AI використовує лише введені дані. Не вигаду�
             <div className="product-bottom"><div>{p.original_price_uah>p.price_uah&&<del className="old-price">{money(p.original_price_uah)}</del>}<b>{money(p.price_uah)}</b>{p.price_usd!=null&&<small>${p.price_usd} на Amazon</small>}</div><button className="arrow-btn" onClick={()=>openProduct(p)} aria-label="Детальніше"><ChevronRight size={18}/></button></div>
             <button className={`compare-toggle ${compare.includes(p.id)?'selected':''}`} onClick={()=>toggleCompare(p.id)}>{compare.includes(p.id)?'✓ Додано до порівняння':'+ Порівняти'}</button>{isAdmin&&<div className="admin-inline"><button onClick={()=>deleteProduct(p.id)}><Trash2 size={13}/> Видалити</button><button onClick={()=>startEdit(p)}><Pencil size={13}/> Редагувати</button></div>}
           </div>
-        </article>)}</div> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>Показати всі товари</button></div>}
+        </article>)}</div>{visible.length>shownVisible.length&&<div className="load-more-wrap"><button className="btn secondary" onClick={()=>setVisibleCount(count=>count+24)}>Показати ще товари ({visible.length-shownVisible.length} залишилося)</button></div>}</> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>Показати всі товари</button></div>}
       </section>
       
     </>}
