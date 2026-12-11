@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Search, Heart, UserRound, Menu, X, Bell, SlidersHorizontal, Plus, Pencil, Trash2, Upload, Download, LogOut, Settings, Sparkles, Package, ChevronRight, ExternalLink, ImagePlus, ShieldCheck, LayoutGrid, Clock3, Star, Mail, Lock, Eye, EyeOff, Check, Info, Smartphone, House, Shirt, HeartPulse, Dumbbell, CarFront, Baby, Puzzle, Wrench, PawPrint, BriefcaseBusiness, Coffee, Music2, Sprout, Gem, Luggage, Store, Shapes} from 'lucide-react'
-import {categories, demoProducts} from './data'
+import {categories} from './data'
 import {supabase, configured} from './supabase'
 import AIStudio from './AIStudio.jsx'
 
@@ -89,7 +89,7 @@ const CategoryIcon = ({name, size = 20}) => {
   return <Icon size={size} strokeWidth={1.8} aria-hidden="true"/>
 }
 function App(){
- const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
+ const [products,setProducts]=useState([]),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
   const [brandFilter,setBrandFilter]=useState(''),[minPrice,setMinPrice]=useState(''),[maxPrice,setMaxPrice]=useState(''),[visibleCount,setVisibleCount]=useState(24)
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
