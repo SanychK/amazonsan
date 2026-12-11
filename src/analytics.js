@@ -33,7 +33,7 @@ export function startAnalytics() {
 
   const sessionId = getSessionId()
   let lastPath = ''
-  let lastInteraction = Date.now()
+  let lastInteraction = 0
   let scrollMarks = new Set()
   let disposed = false
 
