@@ -27,7 +27,7 @@ export default function AnalyticsDashboard({supabase, onBack}) {
   return <section className="account-page">
     <span className="eyebrow">AMAZONSAN · AUDIENCE ANALYTICS</span>
     <h1>Аналітика аудиторії</h1>
-    <p>Знеособлена статистика відвідувань та взаємодії. Рекламні покази й кліки з’являться після запуску рекламних місць.</p>
+    <p>Псевдонімізована статистика відвідувань та взаємодії. Рекламні покази й кліки з’являться після запуску рекламних місць.</p>
     <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',margin:'16px 0'}}>
       <button className="btn secondary" onClick={onBack}>Повернутися</button>
       <label>Період{' '}<select value={days} onChange={e=>setDays(Number(e.target.value))}>
