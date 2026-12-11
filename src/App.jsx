@@ -58,22 +58,10 @@ const searchableProductText = product => [
   product?.model,
   product?.sku
 ].filter(Boolean).join(' ')
-const searchableProductIdentity = product => [
-  product?.title,
-  product?.brand,
-  product?.model,
-  product?.sku
-].filter(Boolean).join(' ')
-const matchesSearchWords = (value, words) => {
-  const tokens = normalizeSearchText(value).split(/\s+/).filter(Boolean)
+const matchesProductSearch = (product, words) => {
+  if (!words.length) return true
+  const tokens = normalizeSearchText(searchableProductText(product)).split(/\s+/).filter(Boolean)
   return words.every(word => tokens.some(token => token.startsWith(word)))
-}
-const matchesProductIdentity = (product, words) => matchesSearchWords(searchableProductIdentity(product), words)
-const matchesProductSearch = (product, words) => !words.length || matchesSearchWords(searchableProductText(product), words)
-const filterProductsBySearch = (items, words) => {
-  if (!words.length) return items
-  const identityMatches = items.filter(product => matchesProductIdentity(product, words))
-  return identityMatches.length ? identityMatches : items.filter(product => matchesProductSearch(product, words))
 }
 const categoryIcons = {
   'Електроніка': Smartphone,
@@ -291,7 +279,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(onlyFav)arr=arr.filter(p=>favorites.includes(p.id))
    if(query.trim()){
   const words=normalizeSearchText(query).split(/\s+/).filter(Boolean)
-  arr=filterProductsBySearch(arr,words)
+  arr=arr.filter(p=>matchesProductSearch(p,words))
 }
    if(sort==='priceUp')arr.sort((a,b)=>(a.price_uah||0)-(b.price_uah||0))
    if(sort==='priceDown')arr.sort((a,b)=>(b.price_uah||0)-(a.price_uah||0))
@@ -354,7 +342,7 @@ const [heroPaused,setHeroPaused]=useState(false)
      .slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setCategory(c.name);setSubcategory('Усі підкатегорії');setQuery('');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(true);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('');setSearchFocused(false);setView('catalog')}}))
    const brandMatches=availableBrands.filter(brand=>normalizedTerm.every(word=>normalizeSearchText(brand).split(/\s+/).some(token=>token.startsWith(word))))
      .slice(0,4).map(brand=>({type:'Бренд',label:brand,action:()=>{setBrandFilter(brand);setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setSearchFocused(false);setView('catalog')}}))
-   const productMatches=filterProductsBySearch(publishedProducts,normalizedTerm).slice(0,6)
+   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm)).slice(0,6)
      .map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
    return [...productMatches,...brandMatches,...categoryMatches]
  },[query,searchHistory,publishedProducts,availableBrands])
