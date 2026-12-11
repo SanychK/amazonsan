@@ -144,7 +144,7 @@ export default function CampaignManager({supabase, onBack, notify}) {
   return <section className="account-page">
     <span className="eyebrow">AMAZONSAN · ДОХІД</span>
     <h1>Монетизація та рекламні кампанії</h1>
-    <p>Створюй і керуй промокампаніями. Публічне розміщення рекламних блоків та статистику переходів підключимо окремим наступним кроком, після перевірки роботи кампаній у базі.</p>
+    <p>Створюй і керуй промокампаніями. Активні кампанії з коректним періодом показу з’являються на головній сторінці в блоці партнерських пропозицій. Покази та кліки поки не є оплачуваними подіями — для фінансового обліку потрібна окрема серверна перевірка.</p>
     <button className="btn secondary" onClick={onBack}>Повернутися до каталогу</button>
 
     <form onSubmit={saveCampaign} style={{marginTop: 22, padding: 18, border: '1px solid var(--line, #d9dee8)', borderRadius: 16, background: 'var(--surface, #fff)'}}>
