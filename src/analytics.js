@@ -112,6 +112,11 @@ export function startAnalytics() {
       const value = (category.getAttribute('data-category') || category.querySelector('b')?.textContent || '').trim().slice(0, 80)
       send('category_open', value ? {p_category: value} : {})
     }
+    const button = event.target?.closest?.('button')
+    const action = button?.textContent?.replace(/\s+/g, ' ').trim().toLocaleLowerCase('uk-UA') || ''
+    if (action === 'зберегти') send('favorite_add')
+    if (action === 'порівняти') send('compare_add')
+    if (action.includes('надіслати звернення')) send('lead_submit')
   }
   const onSearchFocus = event => {
     if (event.target?.matches?.('input[type="search"], input[placeholder*="Пошук"], input[placeholder*="пошук"]')) send('search_used')
