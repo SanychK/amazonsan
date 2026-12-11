@@ -12,10 +12,10 @@ export async function onRequestPost({request,env}){
     const databaseKey=serviceKey||publicKey
     if(!supabaseUrl||!databaseKey)return json({error:"Не налаштоване підключення до Supabase."},503)
     if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return json({error:"Очікується JSON-запит."},415)
-    const declaredLength=Number(request.headers.get("Content-Length")||0)
-    if(declaredLength>12000)return json({error:"Занадто великий запит."},413)
-
-    const body=await request.json()
+    const rawBody=await request.text()
+    if(rawBody.length>12000)return json({error:"Занадто великий запит."},413)
+    let body
+    try{body=JSON.parse(rawBody)}catch{return json({error:"Некоректний JSON-запит."},400)}
     if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"Некоректний формат звернення."},400)
     // Honeypot: bots that fill the hidden field receive a fake success response.
     if(clean(body.company,160))return json({ok:true,emailSent:false})
