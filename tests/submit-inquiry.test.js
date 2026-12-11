@@ -154,3 +154,62 @@ test("sends escaped owner email and records successful delivery", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("stores inquiries with the existing public Supabase key without requiring service-role access", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestOptions;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(String(url), env.SUPABASE_URL + "/rest/v1/product_inquiries");
+    requestOptions = options;
+    return new Response(null, {status:201});
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        SUPABASE_URL: env.SUPABASE_URL,
+        VITE_SUPABASE_ANON_KEY: "public-anon-test-key"
+      }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {ok:true,emailSent:false});
+    assert.equal(requestOptions.headers.apikey, "public-anon-test-key");
+    assert.equal(requestOptions.headers.Authorization, "Bearer public-anon-test-key");
+    assert.equal(requestOptions.headers.Prefer, "return=minimal");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("can send the owner notification using the public database key without a service-role secret", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push(String(url));
+    if (String(url).endsWith("/rest/v1/product_inquiries")) return new Response(null, {status:201});
+    if (String(url) === "https://api.resend.com/emails") {
+      const payload = JSON.parse(options.body);
+      assert.equal(payload.to[0], "sanychs86@gmail.com");
+      return jsonResponse({id:"email-public-key-1"});
+    }
+    throw new Error("Unexpected URL: " + url);
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        SUPABASE_URL: env.SUPABASE_URL,
+        VITE_SUPABASE_ANON_KEY: "public-anon-test-key",
+        RESEND_API_KEY: "test-resend-key",
+        RESEND_FROM_EMAIL: "AMAZONSAN <onboarding@resend.dev>",
+        ADMIN_NOTIFICATION_EMAIL: "sanychs86@gmail.com"
+      }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {ok:true,emailSent:true});
+    assert.equal(calls.length, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
