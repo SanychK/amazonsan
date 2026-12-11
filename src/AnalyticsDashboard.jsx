@@ -42,11 +42,25 @@ export default function AnalyticsDashboard({supabase, onBack}) {
         {metric('Перегляди сторінок',number(data.page_views),'Page views')}
         {metric('Унікальні сесії',number(data.unique_sessions),'Без постійного ідентифікатора відвідувача')}
         {metric('Перегляди товарів',number(data.product_views),'Product views')}
-        {metric('Переходи назовні',number(data.outbound_clicks),'Зокрема партнерські переходи')}
+        {metric('Переходи назовні',number(data.outbound_clicks),'Зовнішні та партнерські')}
+        {metric('Партнерські кліки',number(data.affiliate_clicks),'Переходи на Amazon та інші партнерські сайти')}
         {metric('Активний час',number(data.active_minutes) + ' хв','Оцінка активності, не тариф для оплати')}
         {metric('Середній активний інтервал',number(data.average_active_seconds) + ' с','За зафіксованими інтервалами')}
         {metric('Рекламні покази',number(data.ad_impressions),'Поки 0: рекламні місця ще не підключені')}
         {metric('Кліки по рекламі',number(data.ad_clicks),'Не використовувати для рахунків до серверної перевірки')}
+      </div>
+      <div style={{marginTop:24}}>
+        <h2>Динаміка за днями</h2>
+        {data.daily?.length ? <div style={{overflowX:'auto'}}>
+          <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+            <thead><tr><th style={{textAlign:'left',padding:8}}>Дата</th><th style={{textAlign:'right',padding:8}}>Перегляди</th><th style={{textAlign:'right',padding:8}}>Сесії</th></tr></thead>
+            <tbody>{data.daily.slice(-14).map(day=><tr key={day.date}>
+              <td style={{padding:8,borderTop:'1px solid var(--line, #e5e7eb)'}}>{new Date(day.date + 'T00:00:00').toLocaleDateString('uk-UA')}</td>
+              <td style={{padding:8,textAlign:'right',borderTop:'1px solid var(--line, #e5e7eb)'}}>{number(day.views)}</td>
+              <td style={{padding:8,textAlign:'right',borderTop:'1px solid var(--line, #e5e7eb)'}}>{number(day.visitors)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <p>Поки немає даних.</p>}
       </div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,280px),1fr))',gap:18,marginTop:24}}>
         <div><h2>Популярні сторінки</h2>
