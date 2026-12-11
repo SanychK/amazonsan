@@ -35,6 +35,7 @@ export function startAnalytics() {
   let lastPath = ''
   let lastInteraction = 0
   let scrollMarks = new Set()
+  let searchRecorded = false
   let disposed = false
 
   const send = (eventName, extra = {}) => {
@@ -107,7 +108,7 @@ export function startAnalytics() {
         }
       } catch {}
     }
-    const category = event.target?.closest?.('.category-menu-item, .category-chip, [data-category]')
+    const category = event.target?.closest?.('.category-menu-item, .category-chip, .category-tile, .cat-link, [data-category]')
     if (category) {
       const value = (category.getAttribute('data-category') || category.querySelector('b')?.textContent || '').trim().slice(0, 80)
       send('category_open', value ? {p_category: value} : {})
@@ -118,8 +119,13 @@ export function startAnalytics() {
     if (action === 'порівняти') send('compare_add')
     if (action.includes('надіслати звернення')) send('lead_submit')
   }
-  const onSearchFocus = event => {
-    if (event.target?.matches?.('input[type="search"], input[placeholder*="Пошук"], input[placeholder*="пошук"]')) send('search_used')
+  const isSearchInput = target => target?.matches?.('input[type="search"], input[placeholder*="Пошук"], input[placeholder*="пошук"]')
+  const onSearchFocus = event => { if (isSearchInput(event.target)) searchRecorded = false }
+  const onSearchInput = event => {
+    if (isSearchInput(event.target) && !searchRecorded && String(event.target.value || '').trim()) {
+      searchRecorded = true
+      send('search_used')
+    }
   }
   const onVisibility = () => { if (document.visibilityState === 'visible') markInteraction() }
 
@@ -131,6 +137,7 @@ export function startAnalytics() {
   window.addEventListener('touchstart', markInteraction, {passive:true})
   window.addEventListener('click', onClick, true)
   window.addEventListener('focusin', onSearchFocus)
+  window.addEventListener('input', onSearchInput)
   document.addEventListener('visibilitychange', onVisibility)
   const heartbeat = window.setInterval(() => {
     if (document.visibilityState === 'visible' && Date.now() - lastInteraction < 60000) send('engagement', {p_active_seconds:15})
@@ -146,6 +153,7 @@ export function startAnalytics() {
     window.removeEventListener('touchstart', markInteraction)
     window.removeEventListener('click', onClick, true)
     window.removeEventListener('focusin', onSearchFocus)
+    window.removeEventListener('input', onSearchInput)
     document.removeEventListener('visibilitychange', onVisibility)
     if (history.pushState !== originalPushState) history.pushState = originalPushState
     if (history.replaceState !== originalReplaceState) history.replaceState = originalReplaceState
