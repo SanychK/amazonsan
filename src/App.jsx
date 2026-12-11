@@ -858,7 +858,7 @@ AI використовує лише введені дані. Не вигаду�
       onFocus={()=>setSearchFocused(true)}
       onBlur={()=>window.setTimeout(()=>setSearchFocused(false),160)}
       onKeyDown={e=>{if(e.key==='Enter')runSearch(query);if(e.key==='Escape')setSearchFocused(false)}}
-      onChange={e=>{setQuery(e.target.value);setView('catalog');setCategoryFocus(false);setOnlyNew(false);if(e.target.value.trim()){setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setBudgetCap('');setStockFilter('all')}}}
+      onChange={e=>{setQuery(e.target.value);setView('catalog');setCategoryFocus(false);setOnlyNew(false);if(e.target.value.trim()){setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}}
       placeholder="Знайти товар, категорію або бренд..."
       aria-label="Пошук товарів"
     />
@@ -1062,7 +1062,7 @@ AI використовує лише введені дані. Не вигаду�
             <div className="product-bottom"><div>{p.original_price_uah>p.price_uah&&<del className="old-price">{money(p.original_price_uah)}</del>}<b>{money(p.price_uah)}</b>{p.price_usd!=null&&<small>${p.price_usd} на Amazon</small>}</div><button className="arrow-btn" onClick={()=>openProduct(p)} aria-label="Детальніше"><ChevronRight size={18}/></button></div>
             <button className={`compare-toggle ${compare.includes(p.id)?'selected':''}`} onClick={()=>toggleCompare(p.id)}>{compare.includes(p.id)?'✓ Додано до порівняння':'+ Порівняти'}</button>{isAdmin&&<div className="admin-inline"><button onClick={()=>deleteProduct(p.id)}><Trash2 size={13}/> Видалити</button><button onClick={()=>startEdit(p)}><Pencil size={13}/> Редагувати</button></div>}
           </div>
-        </article>)}</div>{visible.length>shownVisible.length&&<div className="load-more-wrap"><button className="btn secondary" onClick={()=>setVisibleCount(count=>count+24)}>Показати ще товари ({visible.length-shownVisible.length} залишилося)</button></div>}</> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>Показати всі товари</button></div>}
+        </article>)}</div>{visible.length>shownVisible.length&&<div className="load-more-wrap"><button className="btn secondary" onClick={()=>setVisibleCount(count=>count+24)}>Показати ще товари ({visible.length-shownVisible.length} залишилося)</button></div>}</> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}>Показати всі товари</button></div>}
       </section>
       
     </>}
