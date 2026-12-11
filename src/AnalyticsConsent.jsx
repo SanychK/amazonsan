@@ -15,7 +15,7 @@ export default function AnalyticsConsent() {
     try { localStorage.setItem(CONSENT_KEY, value) } catch {}
     setChoice(value)
   }
-  if (choice !== 'unknown') return null
+  if (choice !== 'unknown') return <button type='button' onClick={()=>setChoice('unknown')} aria-label='Змінити налаштування приватності' style={{position:'fixed',zIndex:9998,right:12,bottom:12,border:'1px solid #cbd2df',borderRadius:999,padding:'7px 11px',background:'#fff',color:'#26334a',fontSize:12,cursor:'pointer'}}>Приватність</button>
   return <aside role="dialog" aria-label="Налаштування аналітики" style={{
     position:'fixed', zIndex:10000, left:16, right:16, bottom:16, maxWidth:720,
     margin:'0 auto', padding:'16px 18px', border:'1px solid #d9dee8',
