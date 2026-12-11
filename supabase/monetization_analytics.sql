@@ -73,7 +73,7 @@ begin
   if p_referrer_host is not null and char_length(p_referrer_host) > 120 then return false; end if;
   if p_category is not null and char_length(p_category) > 80 then return false; end if;
   if p_placement_key is not null and char_length(p_placement_key) > 80 then return false; end if;
-  if p_device_type not in ('mobile','tablet','desktop') then return false; end if;
+  if p_device_type is null or p_device_type not in ('mobile','tablet','desktop') then return false; end if;
   if p_active_seconds is not null and p_active_seconds not between 1 and 60 then return false; end if;
   if p_scroll_percent is not null and p_scroll_percent not in (25,50,75,100) then return false; end if;
 
