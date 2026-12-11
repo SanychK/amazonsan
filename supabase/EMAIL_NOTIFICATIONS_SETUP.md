@@ -1,6 +1,6 @@
 # Поштові сповіщення AMAZONSAN
 
-Після надсилання форми «Зв'язатися з продавцем» серверна Cloudflare Pages Function `functions/api/submit-inquiry.js` перевіряє поля, зберігає звернення в `public.product_inquiries` через серверний ключ Supabase і надсилає власнику каталогу лист через Resend. Браузер не отримує service role key або ключ Resend.
+Після надсилання форми «Зв'язатися з продавцем» серверна Cloudflare Pages Function `functions/api/submit-inquiry.js` перевіряє поля, зберігає звернення в `public.product_inquiries` через публічний ключ Supabase із серверного середовища і надсилає власнику каталогу лист через Resend. Браузер не отримує ключ Resend або service role key. Для збереження звернення достатньо наявного публічного ключа Supabase; service role key необов’язковий.
 
 ## 1. Налаштувати Resend
 
@@ -19,9 +19,10 @@
 | `RESEND_FROM_EMAIL` | Наприклад, `AMAZONSAN <onboarding@resend.dev>` для тесту або адреса на підтвердженому домені |
 | `ADMIN_NOTIFICATION_EMAIL` | Поштова адреса власника каталогу |
 | `SUPABASE_URL` | URL проєкту Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key з Supabase (**Secret**) |
+| `VITE_SUPABASE_ANON_KEY` або `SUPABASE_ANON_KEY` | Той самий anon/public key, який уже використовується застосунком |
+| `SUPABASE_SERVICE_ROLE_KEY` | Необов’язковий Secret: потрібен лише для запису технічного статусу доставки листа; форма працює і без нього |
 
-**Увага:** `SUPABASE_SERVICE_ROLE_KEY` та `RESEND_API_KEY` — тільки серверні Secrets Cloudflare. Не додавати їх до `VITE_*`, коду браузера або GitHub.
+**Увага:** `RESEND_API_KEY` і, якщо використовується, `SUPABASE_SERVICE_ROLE_KEY` — тільки серверні Secrets Cloudflare. Не додавати їх до браузерного коду або GitHub. Публічний anon key не є секретом, але має залишатися під захистом RLS.
 
 ## 3. Оновити базу даних
 
