@@ -213,3 +213,26 @@ test("can send the owner notification using the public database key without a se
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("rejects malformed JSON and oversized request bodies", async () => {
+  const malformed = await onRequestPost({
+    request: new Request("https://amazonsan.pages.dev/api/submit-inquiry", {
+      method:"POST",
+      headers:{Origin:"https://amazonsan.pages.dev","Content-Type":"application/json"},
+      body:"{invalid"
+    }),
+    env
+  });
+  assert.equal(malformed.status, 400);
+
+  const oversized = await onRequestPost({
+    request: new Request("https://amazonsan.pages.dev/api/submit-inquiry", {
+      method:"POST",
+      headers:{Origin:"https://amazonsan.pages.dev","Content-Type":"application/json"},
+      body:JSON.stringify({...validBody,extra:"x".repeat(13000)})
+    }),
+    env
+  });
+  assert.equal(oversized.status, 413);
+});
