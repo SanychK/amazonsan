@@ -12,7 +12,13 @@ const emptyCampaign = {
   ends_at: ''
 }
 
-const toLocalDateTime = value => value ? new Date(value).toISOString().slice(0, 16) : ''
+const toLocalDateTime = value => {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+  return localDate.toISOString().slice(0, 16)
+}
 
 export default function CampaignManager({supabase, onBack, notify}) {
   const [campaigns, setCampaigns] = useState([])
