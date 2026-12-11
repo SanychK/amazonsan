@@ -101,6 +101,8 @@ export function startAnalytics() {
     markInteraction()
     const link = event.target?.closest?.('a[href]')
     if (link) {
+      const campaignId = link.getAttribute('data-campaign-id')
+      if (campaignId && /^[0-9a-f-]{36}$/i.test(campaignId)) send('ad_click', {p_campaign_id: campaignId})
       try {
         const url = new URL(link.href, window.location.href)
         if (url.origin !== window.location.origin) {
