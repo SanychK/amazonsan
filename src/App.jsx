@@ -103,7 +103,7 @@ function App(){
  const [aiBusy,setAiBusy]=useState(false)
  const [aiError,setAiError]=useState('')
  const [sidebar,setSidebar]=useState(false)
-const [categoryMenuOpen,setCategoryMenuOpen]=useState(false),[showPassword,setShowPassword]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[siteIcon,setSiteIcon]=useState('/favicon.svg')
+const [categoryMenuOpen,setCategoryMenuOpen]=useState(false),[showPassword,setShowPassword]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[siteIcon,setSiteIcon]=useState('/favicon.svg'),[faviconBusy,setFaviconBusy]=useState(false)
  const [inquiryOpen,setInquiryOpen]=useState(false),[inquiryForm,setInquiryForm]=useState({name:'',contact:'',message:''}),[inquiryBusy,setInquiryBusy]=useState(false),[inquiries,setInquiries]=useState([]),[inquiryTrap,setInquiryTrap]=useState('')
   const [unreadInquiries,setUnreadInquiries]=useState(0)
   const [productReviews,setProductReviews]=useState([])
@@ -129,6 +129,31 @@ const [heroPaused,setHeroPaused]=useState(false)
    supabase.auth.getSession().then(({data})=>setSession(data.session))
    const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s))
    return ()=>subscription.unsubscribe()
+ },[])
+ useEffect(()=>{
+  if(!configured)return
+  let active=true
+  const defaults={new:true,bestsellers:true,deals:true,recommendations:true,recent:true,smart:true,editorPick:true,dealOfDay:true}
+  const applyFavicon=url=>document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=url})
+  const loadSiteSettings=async()=>{
+    const [features,branding]=await Promise.all([
+      supabase.from('site_settings').select('setting_value').eq('setting_key','homepage_features').maybeSingle(),
+      supabase.from('site_settings').select('setting_value').eq('setting_key','site_branding').maybeSingle()
+    ])
+    if(!active)return
+    if(!features.error&&features.data?.setting_value&&typeof features.data.setting_value==='object'&&!Array.isArray(features.data.setting_value)){
+      const saved=Object.fromEntries(Object.keys(defaults).map(key=>[key,typeof features.data.setting_value[key]==='boolean'?features.data.setting_value[key]:defaults[key]]))
+      setFeatureSettings(saved)
+      try{localStorage.setItem('amazonsan_sections',JSON.stringify(saved))}catch{}
+    }
+    const iconUrl=branding.data?.setting_value?.favicon_url
+    if(!branding.error&&typeof iconUrl==='string'&&/^https:\/\//i.test(iconUrl)){
+      setSiteIcon(iconUrl)
+      applyFavicon(iconUrl)
+    }
+  }
+  loadSiteSettings()
+  return ()=>{active=false}
  },[])
  useEffect(()=>{
   if(!configured||!isAdmin||!session?.user?.id)return
@@ -380,7 +405,35 @@ const [heroPaused,setHeroPaused]=useState(false)
   }
  }
  const toggleCompare=id=>setCompare(old=>old.includes(id)?old.filter(x=>x!==id):old.length<4?[...old,id]:(notify('Можна порівняти до 4 товарів.'),old))
- const toggleFeature=k=>setFeatureSettings(old=>{const next={...old,[k]:!old[k]};localStorage.setItem('amazonsan_sections',JSON.stringify(next));return next})
+ const toggleFeature=async k=>{
+  const next={...featureSettings,[k]:!featureSettings[k]}
+  setFeatureSettings(next)
+  try{localStorage.setItem('amazonsan_sections',JSON.stringify(next))}catch{}
+  if(!configured||!isAdmin||!session?.user?.id)return
+  const {error}=await supabase.from('site_settings').upsert({setting_key:'homepage_features',setting_value:next,updated_by:session.user.id},{onConflict:'setting_key'})
+  if(error)notify('Не вдалося зберегти налаштування на сервері. Перевір доступ до site_settings у Supabase.')
+ }
+ const uploadSiteIcon=async file=>{
+  if(!file)return
+  if(!configured||!isAdmin||!session?.user?.id){notify('Для постійної зміни favicon потрібен вхід адміністратора та Supabase.');return}
+  const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/x-icon':'ico','image/vnd.microsoft.icon':'ico'}
+  if(!types[file.type]||file.size>2*1024*1024){notify('Дозволені PNG, JPG, WEBP або ICO до 2 МБ.');return}
+  setFaviconBusy(true)
+  try{
+    const path=`site-assets/favicon-${Date.now()}.${types[file.type]}`
+    const {error:uploadError}=await supabase.storage.from('product-images').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type})
+    if(uploadError)throw uploadError
+    const {data}=supabase.storage.from('product-images').getPublicUrl(path)
+    const iconUrl=data?.publicUrl
+    if(!iconUrl)throw new Error('Не вдалося отримати публічне посилання на іконку.')
+    const {error:settingsError}=await supabase.from('site_settings').upsert({setting_key:'site_branding',setting_value:{favicon_url:iconUrl},updated_by:session.user.id},{onConflict:'setting_key'})
+    if(settingsError)throw settingsError
+    setSiteIcon(iconUrl)
+    document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=iconUrl})
+    notify('Нову іконку збережено. Вона буде відображатися для всіх відвідувачів.')
+  }catch(error){notify(`Не вдалося зберегти favicon: ${error.message||'перевір права Storage та site_settings'}`)}
+  finally{setFaviconBusy(false)}
+ }
  const toggleFavorite=async id=>{
    if(!session){setAuthOpen(true);notify('Увійди, щоб зберігати товари в обраному.');return}
    const previous=favorites
@@ -851,7 +904,7 @@ AI використовує лише введені дані. Не вигаду�
   setStockFilter('all')
   setCategoryFocus(false)
   window.scrollTo({top:0,behavior:'smooth'})
-}}><img className="brand-logo-image" src="/favicon.svg" alt="Логотип AMAZONSAN"/><span>amazonsan<small>КАТАЛОГ ТОВАРІВ</small></span></button>
+}}><img className="brand-logo-image" src={siteIcon} alt="Логотип AMAZONSAN"/><span>amazonsan<small>КАТАЛОГ ТОВАРІВ</small></span></button>
    <div className="search-wrap">
     <div className="searchbox"><Search size={19}/><input
       value={query}
@@ -1071,7 +1124,7 @@ AI використовує лише введені дані. Не вигаду�
     {view==='reviews-admin'&&isAdmin&&<section className="account-page"><span className="eyebrow">МОДЕРАЦІЯ</span><h1>Відгуки покупців</h1><p>Перевіряй відгуки перед публікацією. Опубліковані відгуки з’являються на сторінках відповідних товарів.</p><button className="btn secondary" onClick={()=>setView('catalog')}>Повернутися до каталогу</button><h2>Очікують на перевірку ({adminReviews.filter(item=>!item.is_approved).length})</h2><div className="inquiry-list">{adminReviews.filter(item=>!item.is_approved).length?adminReviews.filter(item=>!item.is_approved).map(item=><article className="inquiry-card review-admin-card" key={item.id}><div><b>{item.products?.title||'Товар'}</b><small>{item.display_name||'Користувач'} · {new Date(item.created_at).toLocaleString('uk-UA')}</small><span className="review-stars-static">{'★'.repeat(item.rating)}{'☆'.repeat(5-item.rating)}</span>{item.review_text&&<p>{item.review_text}</p>}</div><div className="review-admin-actions"><button className="btn primary small" onClick={()=>moderateReview(item.id,true)}>Опублікувати</button><button className="btn secondary small" onClick={()=>moderateReview(item.id,false)}>Відхилити</button></div></article>):<p>Немає відгуків, що очікують на перевірку.</p>}</div><h2 className="review-admin-published-title">Опубліковані відгуки ({adminReviews.filter(item=>item.is_approved).length})</h2><div className="inquiry-list">{adminReviews.filter(item=>item.is_approved).length?adminReviews.filter(item=>item.is_approved).map(item=><article className="inquiry-card review-admin-card" key={item.id}><div><b>{item.products?.title||'Товар'}</b><small>{item.display_name||'Користувач'} · {new Date(item.created_at).toLocaleString('uk-UA')}</small><span className="review-stars-static">{'★'.repeat(item.rating)}{'☆'.repeat(5-item.rating)}</span>{item.review_text&&<p>{item.review_text}</p>}</div><div className="review-admin-actions"><button className="btn secondary small" onClick={()=>deletePublishedReview(item.id)}><Trash2 size={14}/> Видалити</button></div></article>):<p>Поки що немає опублікованих відгуків.</p>}</div></section>}
     {view==='account'&&<section className="account-page"><span className="eyebrow">ОСОБИСТИЙ ПРОСТІР</span><h1>Мій кабінет</h1><div className="account-card"><div className="avatar">{session?.user?.email?.[0]?.toUpperCase()||'A'}</div><div><h3>{session?.user?.email}</h3><p>{isAdmin?'Адміністратор':'Користувач amazonsan'}</p></div></div><div className="account-actions"><button className="btn secondary" onClick={()=>{setOnlyFav(true);setOnlyNew(false);setCategoryFocus(false);setView('catalog')}}><Heart/> Моє обране ({favorites.length})</button><button className="btn secondary" onClick={openPriceNotifications}><Bell/> Сповіщення про ціни ({unreadPriceNotifications})</button>{isAdmin&&<button className="btn secondary" onClick={()=>setSettingsOpen(true)}><Settings/> Налаштування сайту</button>}<button className="btn secondary" onClick={signOut}><LogOut/> Вийти</button></div>{!configured&&<p className="setup-warning">Демонстраційний режим: підключи Supabase, щоб зберігати профіль та обране між пристроями.</p>}</section>}
     {isAdmin&&<div className="admin-bar"><div><ShieldCheck size={17}/> Панель адміністратора</div><div className="admin-tools"><button className="btn secondary small ai-studio-launch" onClick={()=>setView("ai-studio")}><Sparkles size={16}/> AI Studio</button><button className="btn secondary small" onClick={openInquiries}><Mail size={16}/> Звернення</button><button className="btn secondary small" onClick={loadAdminReviews}><Star size={16}/> Відгуки</button><button className="btn primary small" onClick={()=>{setEditing(null);setForm(emptyForm);setAiModel('');setAiPurpose('');setAiError('');setAdminOpen(true)}}><Plus size={16}/> Додати товар</button><button className="btn secondary small" onClick={exportJSON}><Download size={16}/> Експорт JSON</button><label className="btn secondary small file-btn"><Upload size={16}/> Імпорт JSON<input type="file" accept=".json,application/json" onChange={e=>e.target.files?.[0]&&importJSON(e.target.files[0])}/></label></div></div>}
-    <footer><div className="footer-brand"><img className="footer-logo-image" src="/favicon.svg" alt=""/> <span>amazonsan</span></div><p>Каталог товарів для зручного пошуку та вибору.</p><div className="footer-links"><button onClick={()=>notify('Зв’язок: додай свою контактну пошту в налаштуваннях проєкту.')}>Контакти</button><button onClick={()=>notify('Політика конфіденційності: додай власний документ перед публічним запуском.')}>Конфіденційність</button><button onClick={()=>notify('amazonsan — незалежний каталог, не пов’язаний з Amazon.')}>Про проєкт</button></div><small>amazonsan не є офіційним сайтом Amazon і не афілійований з Amazon.</small></footer>
+    <footer><div className="footer-brand"><img className="footer-logo-image" src={siteIcon} alt=""/> <span>amazonsan</span></div><p>Каталог товарів для зручного пошуку та вибору.</p><div className="footer-links"><button onClick={()=>notify('Зв’язок: додай свою контактну пошту в налаштуваннях проєкту.')}>Контакти</button><button onClick={()=>notify('Політика конфіденційності: додай власний документ перед публічним запуском.')}>Конфіденційність</button><button onClick={()=>notify('amazonsan — незалежний каталог, не пов’язаний з Amazon.')}>Про проєкт</button></div><small>amazonsan не є офіційним сайтом Amazon і не афілійований з Amazon.</small></footer>
    </main>
   </div>
   {categoryMenuOpen&&
@@ -1170,7 +1223,7 @@ AI використовує лише введені дані. Не вигаду�
       {label}
     </label>
   ))}
-</div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> Завантажити нову іконку<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" onChange={e=>{const f=e.target.files?.[0];if(f){const u=URL.createObjectURL(f);setSiteIcon(u);notify('Попередній перегляд іконки оновлено. Для постійної заміни заміни public/favicon.svg у файлах сайту.')}}}/></label><p className="muted">Поточна версія підтримує попередній перегляд. Для публікації нової іконки заміни favicon.svg та icon.svg у проєкті й опублікуй оновлення.</p></div></div>}
+</div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> {faviconBusy?'Завантаження іконки…':'Завантажити нову іконку'}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" disabled={faviconBusy} onChange={e=>{const file=e.target.files?.[0];if(file)uploadSiteIcon(file);e.target.value=''}}/></label><p className="muted">PNG, JPG, WEBP або ICO до 2 МБ. Іконка завантажується в сховище AMAZONSAN і зберігається для всіх відвідувачів.</p></div></div>}
   {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/>}
   {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
   {!configured&&<div className="demo-ribbon"><Info size={14}/> ДЕМО-РЕЖИМ · ПІДКЛЮЧИ SUPABASE ДЛЯ ПОВНОЇ РОБОТИ</div>}
