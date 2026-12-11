@@ -5,6 +5,7 @@ import {supabase, configured} from './supabase'
 import AIStudio from './AIStudio.jsx'
 import CampaignManager from './CampaignManager.jsx'
 import AnalyticsDashboard from './AnalyticsDashboard.jsx'
+import PublicCampaigns from './PublicCampaigns.jsx'
 
 const money = n => n == null || n === '' ? '—' : new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',maximumFractionDigits:0}).format(Number(n))
 const emptyForm = {title:'',brand:'',model:'',category:categories[0].name,subcategory:'',price_uah:'',original_price_uah:'',price_usd:'',description:'',image_url:'',amazon_url:'',sku:'',specs:'',is_new:true,is_popular:false,is_best_seller:false,is_recommended:false,is_exclusive:false,is_editor_pick:false,is_deal_of_day:false,stock_status:'in_stock',status:'published'}
@@ -928,6 +929,8 @@ AI використовує лише введені дані. Не вигаду�
   </div>:<div className="hero-empty"><Package/><b>Каталог наповнюється</b><span>Нові товари з’являться тут після додавання.</span></div>}
 </section>
 
+
+      <PublicCampaigns supabase={configured ? supabase : null}/>
 
       <div className="future-stats">
         <div><span>КАТАЛОГ</span><strong>{publishedProducts.length.toLocaleString('uk-UA')}</strong><small>товарів у базі</small></div>
