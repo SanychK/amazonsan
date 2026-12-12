@@ -11,6 +11,8 @@ test("price alert subscriptions are limited to the signed-in user's identity", (
   assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)/i);
   assert.match(migration, /lower\(email\) = lower\(coalesce\(auth\.jwt\(\)\s*->>\s*'email'/i);
   assert.match(migration, /drop policy if exists "visitors subscribe product alerts"/i);
+  assert.match(migration, /revoke all on public\.product_alerts from anon, authenticated/i);
+  assert.match(migration, /grant select, insert, delete on public\.product_alerts to authenticated/i);
   assert.match(migration, /target_price_uah is null or target_price_uah > 0/i);
 });
 
