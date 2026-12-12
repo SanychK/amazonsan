@@ -3,7 +3,7 @@
 
 -- Відгуки: один відгук на користувача для одного товару.
 -- Не видаляємо старі записи автоматично: повідомляємо про дублікати до створення індексу.
-do $
+do $$
 begin
   if exists (
     select 1
@@ -15,7 +15,7 @@ begin
     raise exception 'Знайдено дублікати відгуків одного користувача на товар. Спочатку перевірте й вручну обробіть дублікати в product_reviews.';
   end if;
 end;
-$;
+$$;
 
 create unique index if not exists product_reviews_one_per_user_product
 on public.product_reviews (product_id, user_id)
