@@ -30,7 +30,8 @@ with check (
   and (target_price_uah is null or target_price_uah > 0)
 );
 
--- Grant only the operations used by the account UI.
+-- Remove broad default grants, then allow only account-UI operations.
+revoke all on public.product_alerts from anon, authenticated;
 grant select, insert, delete on public.product_alerts to authenticated;
 
 drop policy if exists "users read own price alerts" on public.product_alerts;
