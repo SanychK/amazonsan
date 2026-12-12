@@ -1,8 +1,8 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react'
+import React, {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react'
 import {Search, Heart, UserRound, Menu, X, Bell, SlidersHorizontal, Plus, Pencil, Trash2, Upload, Download, LogOut, Settings, Sparkles, Package, ChevronRight, ExternalLink, ImagePlus, ShieldCheck, LayoutGrid, Clock3, Star, Mail, Lock, Eye, EyeOff, Check, Info, Smartphone, House, Shirt, HeartPulse, Dumbbell, CarFront, Baby, Puzzle, Wrench, PawPrint, BriefcaseBusiness, Coffee, Music2, Sprout, Gem, Luggage, Store, Shapes} from 'lucide-react'
 import {categories} from './data'
 import {supabase, configured} from './supabase'
-import AIStudio from './AIStudio.jsx'
+const AIStudio = lazy(() => import('./AIStudio.jsx'))
 
 const money = n => n == null || n === '' ? '—' : new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',maximumFractionDigits:0}).format(Number(n))
 const emptyForm = {title:'',brand:'',model:'',category:categories[0].name,subcategory:'',price_uah:'',original_price_uah:'',price_usd:'',description:'',image_url:'',amazon_url:'',sku:'',specs:'',is_new:true,is_popular:false,is_best_seller:false,is_recommended:false,is_exclusive:false,is_editor_pick:false,is_deal_of_day:false,stock_status:'in_stock',status:'published'}
@@ -1224,7 +1224,7 @@ AI використовує лише введені дані. Не вигаду�
     </label>
   ))}
 </div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> {faviconBusy?'Завантаження іконки…':'Завантажити нову іконку'}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" disabled={faviconBusy} onChange={e=>{const file=e.target.files?.[0];if(file)uploadSiteIcon(file);e.target.value=''}}/></label><p className="muted">PNG, JPG, WEBP або ICO до 2 МБ. Іконка завантажується в сховище AMAZONSAN і зберігається для всіх відвідувачів.</p></div></div>}
-  {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/>}
+  {view==="ai-studio"&&isAdmin&&<Suspense fallback={<div className="loading-state">Завантаження AI Studio…</div>}><AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/></Suspense>}
   {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
   {!configured&&<div className="demo-ribbon"><Info size={14}/> ДЕМО-РЕЖИМ · ПІДКЛЮЧИ SUPABASE ДЛЯ ПОВНОЇ РОБОТИ</div>}
  </div>
