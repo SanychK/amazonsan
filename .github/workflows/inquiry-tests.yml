@@ -13,6 +13,7 @@ on:
     paths:
       - "functions/api/submit-inquiry.js"
       - "tests/**"
+      - "supabase/product_reviews_price_alerts.sql"
       - ".github/workflows/inquiry-tests.yml"
 
 permissions:
