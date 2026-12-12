@@ -89,7 +89,7 @@ const CategoryIcon = ({name, size = 20}) => {
   return <Icon size={size} strokeWidth={1.8} aria-hidden="true"/>
 }
 function App(){
- const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
+ const [products,setProducts]=useState(configured?[]:demoProducts),[catalogError,setCatalogError]=useState(''),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
  const navigationSnapshot=(overrides={})=>({amazonsan:true,amazonsanView:view,amazonsanCategory:category,amazonsanSubcategory:subcategory,amazonsanCategoryFocus:categoryFocus,amazonsanQuery:query,amazonsanOnlyFav:onlyFav,amazonsanOnlyNew:onlyNew,amazonsanBudgetCap:budgetCap,amazonsanStockFilter:stockFilter,amazonsanSort:sort,...overrides})
@@ -161,8 +161,8 @@ const [heroPaused,setHeroPaused]=useState(false)
         .eq('status','published')
         .order('created_at',{ascending:false})
 
-      if(error){console.error('AMAZONSAN catalog load error:',error);notify(`Не вдалося завантажити товари: ${error.message}`)}
-      else if(data)setProducts(data)
+      if(error){console.error('AMAZONSAN catalog load error:',error);setProducts([]);setCatalogError(error.message||'Невідома помилка Supabase');notify(`Помилка каталогу: ${error.message}`)}
+      else if(data){setCatalogError('');setProducts(data)}
       return
     }
 
@@ -193,8 +193,8 @@ const [heroPaused,setHeroPaused]=useState(false)
 
     const {data,error}=await productQuery
 
-    if(error){console.error('AMAZONSAN catalog load error:',error);notify(`Не вдалося завантажити товари: ${error.message}`)}
-    else if(data)setProducts(data)
+    if(error){console.error('AMAZONSAN catalog load error:',error);setProducts([]);setCatalogError(error.message||'Невідома помилка Supabase');notify(`Помилка каталогу: ${error.message}`)}
+    else if(data){setCatalogError('');setProducts(data)}
   }
 
   try{loadCatalog().catch(error=>{console.error('AMAZONSAN catalog unexpected error:',error);notify(`Помилка каталогу: ${error.message||error}`)})}catch(error){console.error('AMAZONSAN catalog unexpected error:',error);notify(`Помилка каталогу: ${error.message||error}`)}
@@ -1162,6 +1162,7 @@ AI використовує лише введені дані. Не вигаду�
   ))}
 </div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> Завантажити нову іконку<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" onChange={e=>{const f=e.target.files?.[0];if(f){const u=URL.createObjectURL(f);setSiteIcon(u);notify('Попередній перегляд іконки оновлено. Для постійної заміни заміни public/favicon.svg у файлах сайту.')}}}/></label><p className="muted">Поточна версія підтримує попередній перегляд. Для публікації нової іконки заміни favicon.svg та icon.svg у проєкті й опублікуй оновлення.</p></div></div>}
   {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/>}
+  {catalogError&&<div className="error" role="alert">Помилка підключення каталогу Supabase: {catalogError}</div>}
   {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
   {!configured&&<div className="demo-ribbon"><Info size={14}/> ДЕМО-РЕЖИМ · ПІДКЛЮЧИ SUPABASE ДЛЯ ПОВНОЇ РОБОТИ</div>}
  </div>
