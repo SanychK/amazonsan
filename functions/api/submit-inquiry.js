@@ -4,6 +4,7 @@ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;"
 
 export async function onRequestPost({request,env}){
   try{
+    const siteUrl=String(env.SITE_URL||new URL(request.url).origin).replace(/\/+$/,"")
     const origin=request.headers.get("Origin")
     if(!origin||origin!==new URL(request.url).origin)return json({error:"Запит має надходити з AMAZONSAN."},403)
     const supabaseUrl=env.SUPABASE_URL||env.VITE_SUPABASE_URL
