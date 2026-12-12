@@ -30,6 +30,11 @@ test("only a real price decrease creates an in-account notification", () => {
   assert.match(migration, /revoke all on function public\.notify_product_price_drop\(\) from public, anon, authenticated/i);
 });
 
+test("migration detects duplicate reviews instead of deleting user data", () => {
+  assert.match(migration, /group by product_id, user_id[\\s\\S]*?having count\\(\\*\\) > 1/i);
+  assert.match(migration, /raise exception 'Знайдено дублікати відгуків/i);
+});
+
 test("only administrators can delete reviews", () => {
   assert.match(migration, /create policy "admins delete reviews" on public\.product_reviews[\s\S]*?for delete to authenticated using \(public\.is_admin\(\)\)/i);
 });
