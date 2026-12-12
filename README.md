@@ -7,7 +7,7 @@
 ## Технології
 
 - React 18 + Vite.
-- Cloudflare Pages та Pages Functions.
+- Cloudflare Workers Static Assets і Workers Builds.
 - Supabase: PostgreSQL, Auth, Row Level Security (RLS), Storage.
 - GitHub Actions: автоматичні тести та production-збірка.
 
@@ -95,13 +95,16 @@ where email = 'owner@example.com';
 
 **Ніколи не додавайте `service_role` key у браузерний код, GitHub або змінні `VITE_*`.** RLS має залишатися увімкненим.
 
-## Cloudflare Pages
+## Cloudflare Workers
 
+- Workers Builds підключений до GitHub-репозиторію.
 - Build command: `npm run build`
-- Build output directory: `dist`
+- Deploy command: `npx wrangler deploy`
+- Wrangler config: `wrangler.jsonc`; статичні файли беруться з `dist`.
+- API `/api/submit-inquiry` обробляється Worker entrypoint `worker/index.js`; інші запити передаються до `ASSETS`.
 - Production-гілка: `main`
 
-Серверні секрети для Pages Functions додавайте в Cloudflare Dashboard як Secrets/Environment Variables лише на серверній стороні. Для поштових сповіщень власнику використовуються `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, а також серверні параметри Supabase, які потрібні функції. `SUPABASE_SERVICE_ROLE_KEY` — секретний ключ, його не можна передавати в браузер.
+Серверні секрети Worker додавайте в Cloudflare Dashboard як Secrets/Environment Variables лише на серверній стороні. Для поштових сповіщень власнику використовуються `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, а також серверні параметри Supabase, які потрібні функції. `SUPABASE_SERVICE_ROLE_KEY` — секретний ключ, його не можна передавати в браузер.
 
 Для AI Studio потрібні серверне підключення Workers AI (binding `AI`) та `TAVILY_API_KEY`. Враховуйте квоти безкоштовних тарифів: після вичерпання лімітів відповідні функції можуть тимчасово перестати працювати до оновлення квоти.
 
