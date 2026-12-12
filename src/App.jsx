@@ -161,7 +161,8 @@ const [heroPaused,setHeroPaused]=useState(false)
         .eq('status','published')
         .order('created_at',{ascending:false})
 
-      if(!error&&data)setProducts(data)
+      if(error){console.error('AMAZONSAN catalog load error:',error);notify(`Не вдалося завантажити товари: ${error.message}`)}
+      else if(data)setProducts(data)
       return
     }
 
@@ -192,10 +193,11 @@ const [heroPaused,setHeroPaused]=useState(false)
 
     const {data,error}=await productQuery
 
-    if(!error&&data)setProducts(data)
+    if(error){console.error('AMAZONSAN catalog load error:',error);notify(`Не вдалося завантажити товари: ${error.message}`)}
+    else if(data)setProducts(data)
   }
 
-  loadCatalog()
+  try{loadCatalog().catch(error=>{console.error('AMAZONSAN catalog unexpected error:',error);notify(`Помилка каталогу: ${error.message||error}`)})}catch(error){console.error('AMAZONSAN catalog unexpected error:',error);notify(`Помилка каталогу: ${error.message||error}`)}
 },[session])
  useEffect(()=>{
   const syncProductFromUrl=event=>{
