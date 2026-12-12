@@ -8,8 +8,8 @@ const migration = await readFile(
 );
 
 test("migration uses valid dollar quoting for its duplicate-check block", () => {
-  assert.ok(migration.includes("do $"));
-  assert.ok(migration.includes("$;"));
+  assert.ok(migration.includes("do $" + "$"));
+  assert.ok(migration.includes("$" + "$;"));
 });
 
 test("price alert subscriptions are limited to the signed-in user's identity", () => {
