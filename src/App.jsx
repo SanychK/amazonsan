@@ -1,8 +1,8 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react'
+import React, {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react'
 import {Search, Heart, UserRound, Menu, X, Bell, SlidersHorizontal, Plus, Pencil, Trash2, Upload, Download, LogOut, Settings, Sparkles, Package, ChevronRight, ExternalLink, ImagePlus, ShieldCheck, LayoutGrid, Clock3, Star, Mail, Lock, Eye, EyeOff, Check, Info, Smartphone, House, Shirt, HeartPulse, Dumbbell, CarFront, Baby, Puzzle, Wrench, PawPrint, BriefcaseBusiness, Coffee, Music2, Sprout, Gem, Luggage, Store, Shapes} from 'lucide-react'
-import {categories, demoProducts} from './data'
+import {categories} from './data'
 import {supabase, configured} from './supabase'
-import AIStudio from './AIStudio.jsx'
+const AIStudio = lazy(() => import('./AIStudio.jsx'))
 
 const money = n => n == null || n === '' ? '—' : new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',maximumFractionDigits:0}).format(Number(n))
 const emptyForm = {title:'',brand:'',model:'',category:categories[0].name,subcategory:'',price_uah:'',original_price_uah:'',price_usd:'',description:'',image_url:'',amazon_url:'',sku:'',specs:'',is_new:true,is_popular:false,is_best_seller:false,is_recommended:false,is_exclusive:false,is_editor_pick:false,is_deal_of_day:false,stock_status:'in_stock',status:'published'}
@@ -89,8 +89,9 @@ const CategoryIcon = ({name, size = 20}) => {
   return <Icon size={size} strokeWidth={1.8} aria-hidden="true"/>
 }
 function App(){
- const [products,setProducts]=useState(demoProducts),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
+ const [products,setProducts]=useState([]),[stockFilter,setStockFilter]=useState('all'),[session,setSession]=useState(null),[profile,setProfile]=useState(null)
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
+  const [brandFilter,setBrandFilter]=useState(''),[minPrice,setMinPrice]=useState(''),[maxPrice,setMaxPrice]=useState(''),[visibleCount,setVisibleCount]=useState(24)
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
  const navigationSnapshot=(overrides={})=>({amazonsan:true,amazonsanView:view,amazonsanCategory:category,amazonsanSubcategory:subcategory,amazonsanCategoryFocus:categoryFocus,amazonsanQuery:query,amazonsanOnlyFav:onlyFav,amazonsanOnlyNew:onlyNew,amazonsanBudgetCap:budgetCap,amazonsanStockFilter:stockFilter,amazonsanSort:sort,...overrides})
  const pushNavigation=(overrides={})=>{const state=navigationSnapshot(overrides);window.history.pushState(state,'',window.location.pathname+window.location.search+window.location.hash);return state}
@@ -102,7 +103,7 @@ function App(){
  const [aiBusy,setAiBusy]=useState(false)
  const [aiError,setAiError]=useState('')
  const [sidebar,setSidebar]=useState(false)
-const [categoryMenuOpen,setCategoryMenuOpen]=useState(false),[showPassword,setShowPassword]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[siteIcon,setSiteIcon]=useState('/favicon.svg')
+const [categoryMenuOpen,setCategoryMenuOpen]=useState(false),[showPassword,setShowPassword]=useState(false),[settingsOpen,setSettingsOpen]=useState(false),[siteIcon,setSiteIcon]=useState('/favicon.svg'),[faviconBusy,setFaviconBusy]=useState(false)
  const [inquiryOpen,setInquiryOpen]=useState(false),[inquiryForm,setInquiryForm]=useState({name:'',contact:'',message:''}),[inquiryBusy,setInquiryBusy]=useState(false),[inquiries,setInquiries]=useState([]),[inquiryTrap,setInquiryTrap]=useState('')
   const [unreadInquiries,setUnreadInquiries]=useState(0)
   const [productReviews,setProductReviews]=useState([])
@@ -128,6 +129,31 @@ const [heroPaused,setHeroPaused]=useState(false)
    supabase.auth.getSession().then(({data})=>setSession(data.session))
    const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s))
    return ()=>subscription.unsubscribe()
+ },[])
+ useEffect(()=>{
+  if(!configured)return
+  let active=true
+  const defaults={new:true,bestsellers:true,deals:true,recommendations:true,recent:true,smart:true,editorPick:true,dealOfDay:true}
+  const applyFavicon=url=>document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=url})
+  const loadSiteSettings=async()=>{
+    const [features,branding]=await Promise.all([
+      supabase.from('site_settings').select('setting_value').eq('setting_key','homepage_features').maybeSingle(),
+      supabase.from('site_settings').select('setting_value').eq('setting_key','site_branding').maybeSingle()
+    ])
+    if(!active)return
+    if(!features.error&&features.data?.setting_value&&typeof features.data.setting_value==='object'&&!Array.isArray(features.data.setting_value)){
+      const saved=Object.fromEntries(Object.keys(defaults).map(key=>[key,typeof features.data.setting_value[key]==='boolean'?features.data.setting_value[key]:defaults[key]]))
+      setFeatureSettings(saved)
+      try{localStorage.setItem('amazonsan_sections',JSON.stringify(saved))}catch{}
+    }
+    const iconUrl=branding.data?.setting_value?.favicon_url
+    if(!branding.error&&typeof iconUrl==='string'&&/^https:\/\//i.test(iconUrl)){
+      setSiteIcon(iconUrl)
+      applyFavicon(iconUrl)
+    }
+  }
+  loadSiteSettings()
+  return ()=>{active=false}
  },[])
  useEffect(()=>{
   if(!configured||!isAdmin||!session?.user?.id)return
@@ -271,6 +297,9 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(subcategory!=='Усі підкатегорії')arr=arr.filter(p=>p.subcategory===subcategory)
    if(onlyNew)arr=arr.filter(p=>p.is_new)
    if(budgetCap)arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)<=Number(budgetCap))
+   if(minPrice!=='')arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)>=Number(minPrice))
+   if(maxPrice!=='')arr=arr.filter(p=>p.price_uah!=null&&Number(p.price_uah)<=Number(maxPrice))
+   if(brandFilter)arr=arr.filter(p=>String(p.brand||'').trim().toLocaleLowerCase('uk-UA')===brandFilter.toLocaleLowerCase('uk-UA'))
    if(stockFilter!=='all')arr=arr.filter(p=>(p.stock_status||'in_stock')===stockFilter)
    if(onlyFav)arr=arr.filter(p=>favorites.includes(p.id))
    if(query.trim()){
@@ -283,7 +312,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    if(sort==='new')arr.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))
    if(sort==='best')arr.sort((a,b)=>Number(!!b.is_best_seller)-Number(!!a.is_best_seller))
    return arr
- },[products,category,subcategory,onlyFav,onlyNew,favorites,query,sort,isAdmin,budgetCap,stockFilter])
+ },[products,category,subcategory,onlyFav,onlyNew,favorites,query,sort,isAdmin,budgetCap,stockFilter,minPrice,maxPrice,brandFilter])
  const publishedProducts=useMemo(()=>products.filter(p=>p.status==='published'||isAdmin),[products,isAdmin])
  const heroProducts=useMemo(()=>{
    const featured=publishedProducts.filter(p=>p.is_recommended||p.is_best_seller||p.is_editor_pick||p.is_new)
@@ -300,7 +329,10 @@ const [heroPaused,setHeroPaused]=useState(false)
    },4000)
    return ()=>window.clearInterval(timer)
  },[view,query,categoryFocus,heroProducts.length,heroPaused])
- const brandGroups=useMemo(()=>{
+ const availableBrands=useMemo(()=>[...new Set(publishedProducts.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk')),[publishedProducts])
+  useEffect(()=>{setVisibleCount(24)},[query,category,subcategory,onlyFav,onlyNew,budgetCap,stockFilter,minPrice,maxPrice,brandFilter,sort])
+  const shownVisible=visible.slice(0,visibleCount)
+  const brandGroups=useMemo(()=>{
    const grouped=new Map()
    publishedProducts.forEach(p=>{
      const brand=String(p.brand||'').trim()
@@ -318,6 +350,7 @@ const [heroPaused,setHeroPaused]=useState(false)
    setCategoryFocus(false)
    setBudgetCap('')
    setStockFilter('all')
+   setMinPrice('');setMaxPrice('');setBrandFilter('')
    setView('catalog')
    setSearchFocused(false)
    if(term)setSearchHistory(old=>{
@@ -327,13 +360,17 @@ const [heroPaused,setHeroPaused]=useState(false)
    })
  }
  const searchSuggestions=useMemo(()=>{
-   const term=query.trim().toLocaleLowerCase('uk-UA')
+   const term=query.trim()
    if(!term)return searchHistory.slice(0,6).map(label=>({type:'Історія',label,action:()=>runSearch(label)}))
-      const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
-   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm))
+   const normalizedTerm=normalizeSearchText(term).split(/\s+/).filter(Boolean)
+   const categoryMatches=categories.filter(c=>normalizedTerm.every(word=>normalizeSearchText(c.name).split(/\s+/).some(token=>token.startsWith(word))))
+     .slice(0,3).map(c=>({type:'Категорія',label:c.name,action:()=>{setCategory(c.name);setSubcategory('Усі підкатегорії');setQuery('');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(true);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('');setSearchFocused(false);setView('catalog')}}))
+   const brandMatches=availableBrands.filter(brand=>normalizedTerm.every(word=>normalizeSearchText(brand).split(/\s+/).some(token=>token.startsWith(word))))
+     .slice(0,4).map(brand=>({type:'Бренд',label:brand,action:()=>{setBrandFilter(brand);setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setSearchFocused(false);setView('catalog')}}))
+   const productMatches=publishedProducts.filter(p=>matchesProductSearch(p,normalizedTerm)).slice(0,6)
      .map(p=>({type:'Товар',label:p.title,action:()=>{setSearchFocused(false);openProduct(p)}}))
-   return productMatches
- },[query,searchHistory,publishedProducts])
+   return [...productMatches,...brandMatches,...categoryMatches]
+ },[query,searchHistory,publishedProducts,availableBrands])
  const openProduct=p=>{
   if(!p?.id)return
 
@@ -368,7 +405,35 @@ const [heroPaused,setHeroPaused]=useState(false)
   }
  }
  const toggleCompare=id=>setCompare(old=>old.includes(id)?old.filter(x=>x!==id):old.length<4?[...old,id]:(notify('Можна порівняти до 4 товарів.'),old))
- const toggleFeature=k=>setFeatureSettings(old=>{const next={...old,[k]:!old[k]};localStorage.setItem('amazonsan_sections',JSON.stringify(next));return next})
+ const toggleFeature=async k=>{
+  const next={...featureSettings,[k]:!featureSettings[k]}
+  setFeatureSettings(next)
+  try{localStorage.setItem('amazonsan_sections',JSON.stringify(next))}catch{}
+  if(!configured||!isAdmin||!session?.user?.id)return
+  const {error}=await supabase.from('site_settings').upsert({setting_key:'homepage_features',setting_value:next,updated_by:session.user.id},{onConflict:'setting_key'})
+  if(error)notify('Не вдалося зберегти налаштування на сервері. Перевір доступ до site_settings у Supabase.')
+ }
+ const uploadSiteIcon=async file=>{
+  if(!file)return
+  if(!configured||!isAdmin||!session?.user?.id){notify('Для постійної зміни favicon потрібен вхід адміністратора та Supabase.');return}
+  const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/x-icon':'ico','image/vnd.microsoft.icon':'ico'}
+  if(!types[file.type]||file.size>2*1024*1024){notify('Дозволені PNG, JPG, WEBP або ICO до 2 МБ.');return}
+  setFaviconBusy(true)
+  try{
+    const path=`site-assets/favicon-${Date.now()}.${types[file.type]}`
+    const {error:uploadError}=await supabase.storage.from('product-images').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type})
+    if(uploadError)throw uploadError
+    const {data}=supabase.storage.from('product-images').getPublicUrl(path)
+    const iconUrl=data?.publicUrl
+    if(!iconUrl)throw new Error('Не вдалося отримати публічне посилання на іконку.')
+    const {error:settingsError}=await supabase.from('site_settings').upsert({setting_key:'site_branding',setting_value:{favicon_url:iconUrl},updated_by:session.user.id},{onConflict:'setting_key'})
+    if(settingsError)throw settingsError
+    setSiteIcon(iconUrl)
+    document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=iconUrl})
+    notify('Нову іконку збережено. Вона буде відображатися для всіх відвідувачів.')
+  }catch(error){notify(`Не вдалося зберегти favicon: ${error.message||'перевір права Storage та site_settings'}`)}
+  finally{setFaviconBusy(false)}
+ }
  const toggleFavorite=async id=>{
    if(!session){setAuthOpen(true);notify('Увійди, щоб зберігати товари в обраному.');return}
    const previous=favorites
@@ -681,7 +746,7 @@ const generateAiDescription = async () => {
      alert_type:'price_drop',target_price_uah:null,is_active:true
    })
    if(error){notify('Не вдалося увімкнути сповіщення. Перевір міграцію Supabase.');return}
-   setPriceTracking(true);notify('Стеження увімкнено. Повідомимо в акаунті, коли ціна знизиться.')
+   setPriceTracking(true);notify('Стеження увімкнено. Сповіщення з’явиться в акаунті, якщо в каталозі буде оновлено ціну товару в бік зниження.')
  }
 
  const openPriceNotifications=async()=>{
@@ -839,14 +904,14 @@ AI використовує лише введені дані. Не вигаду�
   setStockFilter('all')
   setCategoryFocus(false)
   window.scrollTo({top:0,behavior:'smooth'})
-}}><img className="brand-logo-image" src="/favicon.svg" alt="Логотип AMAZONSAN"/><span>amazonsan<small>КАТАЛОГ ТОВАРІВ</small></span></button>
+}}><img className="brand-logo-image" src={siteIcon} alt="Логотип AMAZONSAN"/><span>amazonsan<small>КАТАЛОГ ТОВАРІВ</small></span></button>
    <div className="search-wrap">
     <div className="searchbox"><Search size={19}/><input
       value={query}
       onFocus={()=>setSearchFocused(true)}
       onBlur={()=>window.setTimeout(()=>setSearchFocused(false),160)}
       onKeyDown={e=>{if(e.key==='Enter')runSearch(query);if(e.key==='Escape')setSearchFocused(false)}}
-      onChange={e=>{setQuery(e.target.value);setView('catalog');setCategoryFocus(false);setOnlyNew(false);if(e.target.value.trim()){setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setBudgetCap('');setStockFilter('all')}}}
+      onChange={e=>{setQuery(e.target.value);setView('catalog');setCategoryFocus(false);setOnlyNew(false);if(e.target.value.trim()){setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}}
       placeholder="Знайти товар, категорію або бренд..."
       aria-label="Пошук товарів"
     />
@@ -1036,11 +1101,11 @@ AI використовує лише введені дані. Не вигаду�
       <section className="catalog-section future-catalog">
         <div className="section-head">
           <div><span className="eyebrow">ВІДКРИВАЙ · ОБИРАЙ · ПОРІВНЮЙ</span><h2>{onlyFav?'Обране':category==='Усі категорії'?'Каталог товарів':category}</h2><p>Знайди потрібне серед товарів AMAZONSAN</p></div>
-          <div className="filters"><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)} aria-label="Наявність"><option value="all">Будь-яка наявність</option><option value="in_stock">В наявності</option><option value="out_of_stock">Немає в наявності</option></select><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Сортування"><option value="new">Спочатку нові</option><option value="priceUp">Спочатку дешевші</option><option value="priceDown">Спочатку дорожчі</option><option value="name">За назвою</option><option value="best">Хіти продажів</option></select></div>
+          <div className="filters"><input className="price-filter" type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder="Ціна від" aria-label="Мінімальна ціна, грн"/><input className="price-filter" type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder="Ціна до" aria-label="Максимальна ціна, грн"/><select value={brandFilter} onChange={e=>setBrandFilter(e.target.value)} aria-label="Бренд"><option value="">Усі бренди</option>{availableBrands.map(brand=><option key={brand} value={brand}>{brand}</option>)}</select><select value={stockFilter} onChange={e=>setStockFilter(e.target.value)} aria-label="Наявність"><option value="all">Будь-яка наявність</option><option value="in_stock">В наявності</option><option value="out_of_stock">Немає в наявності</option></select><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Сортування"><option value="new">Спочатку нові</option><option value="priceUp">Спочатку дешевші</option><option value="priceDown">Спочатку дорожчі</option><option value="name">За назвою</option><option value="best">Хіти продажів</option></select></div>
         </div>
-        {(query || category!=='Усі категорії' || onlyFav || onlyNew || budgetCap || stockFilter!=='all') && <div className="active-filter">{query?`Пошук: ${query}`:onlyNew?'Новинки':onlyFav?'Показано обране':category}<button onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>✕ Очистити</button></div>}
+        {(query || category!=='Усі категорії' || onlyFav || onlyNew || budgetCap || stockFilter!=='all' || minPrice!=='' || maxPrice!=='' || brandFilter) && <div className="active-filter">{query?`Пошук: ${query}`:onlyNew?'Новинки':onlyFav?'Показано обране':category}<button onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}>✕ Очистити</button></div>}
         <div className="future-results">ЗНАЙДЕНО <b>{visible.length}</b> ТОВАРІВ <span>·</span> {subcategory!=='Усі підкатегорії'?subcategory:'УСІ ПІДКАТЕГОРІЇ'}</div>
-        {visible.length ? <div className="product-grid">{visible.map(p=><article className="product-card future-product" key={p.id}>
+        {visible.length ? <><div className="product-grid">{shownVisible.map(p=><article className="product-card future-product" key={p.id}>
           <div className="product-image" onClick={()=>openProduct(p)} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&openProduct(p)}>
             {(p.image_urls?.[0]||p.image_url)?<img src={p.image_urls?.[0]||p.image_url} alt={p.title} loading="lazy"/>:<div className="image-placeholder"><Package/></div>}
             {p.is_new&&<span className="tag new">НОВИНКА</span>}{p.is_popular&&<span className="tag popular">ПОПУЛЯРНЕ</span>}{p.is_best_seller&&<span className="tag best">ХІТ ПРОДАЖІВ</span>}{p.is_editor_pick&&<span className="tag editorial">ВИБІР AMAZONSAN</span>}{p.is_exclusive&&<span className="tag exclusive">ЕКСКЛЮЗИВ</span>}{p.is_deal_of_day&&<span className="tag daydeal">ТОВАР ДНЯ</span>}{p.original_price_uah>p.price_uah&&<span className="tag sale">−{Math.round((1-p.price_uah/p.original_price_uah)*100)}%</span>}{p.stock_status==='out_of_stock'&&<span className="tag soldout">НЕМАЄ В НАЯВНОСТІ</span>}
@@ -1050,16 +1115,16 @@ AI використовує лише введені дані. Не вигаду�
             <div className="product-bottom"><div>{p.original_price_uah>p.price_uah&&<del className="old-price">{money(p.original_price_uah)}</del>}<b>{money(p.price_uah)}</b>{p.price_usd!=null&&<small>${p.price_usd} на Amazon</small>}</div><button className="arrow-btn" onClick={()=>openProduct(p)} aria-label="Детальніше"><ChevronRight size={18}/></button></div>
             <button className={`compare-toggle ${compare.includes(p.id)?'selected':''}`} onClick={()=>toggleCompare(p.id)}>{compare.includes(p.id)?'✓ Додано до порівняння':'+ Порівняти'}</button>{isAdmin&&<div className="admin-inline"><button onClick={()=>deleteProduct(p.id)}><Trash2 size={13}/> Видалити</button><button onClick={()=>startEdit(p)}><Pencil size={13}/> Редагувати</button></div>}
           </div>
-        </article>)}</div> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all')}}>Показати всі товари</button></div>}
+        </article>)}</div>{visible.length>shownVisible.length&&<div className="load-more-wrap"><button className="btn secondary" onClick={()=>setVisibleCount(count=>count+24)}>Показати ще товари ({visible.length-shownVisible.length} залишилося)</button></div>}</> : <div className="empty"><div className="empty-icon"><Package/></div><h3>Поки що нічого не знайдено</h3><p>Спробуй змінити пошуковий запит або вибрати іншу категорію.</p><button className="btn primary" onClick={()=>{setQuery('');setCategory('Усі категорії');setSubcategory('Усі підкатегорії');setOnlyFav(false);setOnlyNew(false);setCategoryFocus(false);setBudgetCap('');setStockFilter('all');setMinPrice('');setMaxPrice('');setBrandFilter('')}}>Показати всі товари</button></div>}
       </section>
       
     </>}
     {view==='inquiries'&&isAdmin&&<section className="account-page"><span className="eyebrow">ПРИВАТНО ДЛЯ ВЛАСНИКА</span><h1>Звернення відвідувачів</h1><p>Це приватні запити щодо товарів. На сайті немає кошика, оформлення замовлення чи приймання платежів.</p><button className="btn secondary" onClick={()=>setView('catalog')}>Повернутися до каталогу</button><div className="inquiry-list">{inquiries.length?inquiries.map(item=><article className="inquiry-card" key={item.id}><div><b>{item.product_title}</b><small>{item.customer_name} · {item.customer_contact}</small><small>{new Date(item.created_at).toLocaleString('uk-UA')} · {item.price_uah==null?'Ціну не вказано':money(item.price_uah)}</small>{item.message&&<p>{item.message}</p>}</div><select value={item.status} onChange={e=>updateInquiryStatus(item.id,e.target.value)}><option value="new">Нове</option><option value="contacted">Зв’язалися</option><option value="discussing">Узгодження</option><option value="completed">Завершено</option><option value="declined">Відхилено</option></select><button className="inquiry-delete-btn" onClick={()=>deleteInquiry(item.id)} title="Видалити звернення" aria-label="Видалити звернення"><Trash2 size={16}/></button></article>):<p>Поки що звернень немає.</p>}</div></section>}
-    {view==='price-alerts'&&<section className="account-page"><span className="eyebrow">МОЇ СПОВІЩЕННЯ</span><h1>Зниження цін</h1><p>Тут з’являтимуться повідомлення, коли ціна товару, за яким ти стежиш, стане нижчою.</p><button className="btn secondary" onClick={()=>setView('catalog')}>Повернутися до каталогу</button><div className="price-notification-list">{priceNotifications.length?priceNotifications.map(item=><article className={`price-notification-item ${item.is_read?'':'unread'}`} key={item.id}><div><b>{item.product_title}</b><small>{new Date(item.created_at).toLocaleString('uk-UA')}</small><p>Ціна знизилася з <del>{money(item.previous_price_uah)}</del> до <strong>{money(item.current_price_uah)}</strong>.</p></div>{item.product_id&&<button className="btn secondary small" onClick={()=>{const p=products.find(product=>product.id===item.product_id);if(p){setView('catalog');openProduct(p)}else notify('Цей товар більше недоступний.')}}>Переглянути товар</button>}</article>):<p>Поки що сповіщень немає. Відкрий товар і натисни «Стежити за ціною».</p>}</div></section>}
+    {view==='price-alerts'&&<section className="account-page"><span className="eyebrow">МОЇ СПОВІЩЕННЯ</span><h1>Зниження цін</h1><p>Тут з’являтимуться сповіщення, якщо в каталозі буде зафіксовано зниження ціни товару. Автоматичне відстеження цін Amazon поки не підключене.</p><button className="btn secondary" onClick={()=>setView('catalog')}>Повернутися до каталогу</button><div className="price-notification-list">{priceNotifications.length?priceNotifications.map(item=><article className={`price-notification-item ${item.is_read?'':'unread'}`} key={item.id}><div><b>{item.product_title}</b><small>{new Date(item.created_at).toLocaleString('uk-UA')}</small><p>Ціна знизилася з <del>{money(item.previous_price_uah)}</del> до <strong>{money(item.current_price_uah)}</strong>.</p></div>{item.product_id&&<button className="btn secondary small" onClick={()=>{const p=products.find(product=>product.id===item.product_id);if(p){setView('catalog');openProduct(p)}else notify('Цей товар більше недоступний.')}}>Переглянути товар</button>}</article>):<p>Поки що сповіщень немає. Відкрий товар і натисни «Стежити за ціною».</p>}</div></section>}
     {view==='reviews-admin'&&isAdmin&&<section className="account-page"><span className="eyebrow">МОДЕРАЦІЯ</span><h1>Відгуки покупців</h1><p>Перевіряй відгуки перед публікацією. Опубліковані відгуки з’являються на сторінках відповідних товарів.</p><button className="btn secondary" onClick={()=>setView('catalog')}>Повернутися до каталогу</button><h2>Очікують на перевірку ({adminReviews.filter(item=>!item.is_approved).length})</h2><div className="inquiry-list">{adminReviews.filter(item=>!item.is_approved).length?adminReviews.filter(item=>!item.is_approved).map(item=><article className="inquiry-card review-admin-card" key={item.id}><div><b>{item.products?.title||'Товар'}</b><small>{item.display_name||'Користувач'} · {new Date(item.created_at).toLocaleString('uk-UA')}</small><span className="review-stars-static">{'★'.repeat(item.rating)}{'☆'.repeat(5-item.rating)}</span>{item.review_text&&<p>{item.review_text}</p>}</div><div className="review-admin-actions"><button className="btn primary small" onClick={()=>moderateReview(item.id,true)}>Опублікувати</button><button className="btn secondary small" onClick={()=>moderateReview(item.id,false)}>Відхилити</button></div></article>):<p>Немає відгуків, що очікують на перевірку.</p>}</div><h2 className="review-admin-published-title">Опубліковані відгуки ({adminReviews.filter(item=>item.is_approved).length})</h2><div className="inquiry-list">{adminReviews.filter(item=>item.is_approved).length?adminReviews.filter(item=>item.is_approved).map(item=><article className="inquiry-card review-admin-card" key={item.id}><div><b>{item.products?.title||'Товар'}</b><small>{item.display_name||'Користувач'} · {new Date(item.created_at).toLocaleString('uk-UA')}</small><span className="review-stars-static">{'★'.repeat(item.rating)}{'☆'.repeat(5-item.rating)}</span>{item.review_text&&<p>{item.review_text}</p>}</div><div className="review-admin-actions"><button className="btn secondary small" onClick={()=>deletePublishedReview(item.id)}><Trash2 size={14}/> Видалити</button></div></article>):<p>Поки що немає опублікованих відгуків.</p>}</div></section>}
     {view==='account'&&<section className="account-page"><span className="eyebrow">ОСОБИСТИЙ ПРОСТІР</span><h1>Мій кабінет</h1><div className="account-card"><div className="avatar">{session?.user?.email?.[0]?.toUpperCase()||'A'}</div><div><h3>{session?.user?.email}</h3><p>{isAdmin?'Адміністратор':'Користувач amazonsan'}</p></div></div><div className="account-actions"><button className="btn secondary" onClick={()=>{setOnlyFav(true);setOnlyNew(false);setCategoryFocus(false);setView('catalog')}}><Heart/> Моє обране ({favorites.length})</button><button className="btn secondary" onClick={openPriceNotifications}><Bell/> Сповіщення про ціни ({unreadPriceNotifications})</button>{isAdmin&&<button className="btn secondary" onClick={()=>setSettingsOpen(true)}><Settings/> Налаштування сайту</button>}<button className="btn secondary" onClick={signOut}><LogOut/> Вийти</button></div>{!configured&&<p className="setup-warning">Демонстраційний режим: підключи Supabase, щоб зберігати профіль та обране між пристроями.</p>}</section>}
     {isAdmin&&<div className="admin-bar"><div><ShieldCheck size={17}/> Панель адміністратора</div><div className="admin-tools"><button className="btn secondary small ai-studio-launch" onClick={()=>setView("ai-studio")}><Sparkles size={16}/> AI Studio</button><button className="btn secondary small" onClick={openInquiries}><Mail size={16}/> Звернення</button><button className="btn secondary small" onClick={loadAdminReviews}><Star size={16}/> Відгуки</button><button className="btn primary small" onClick={()=>{setEditing(null);setForm(emptyForm);setAiModel('');setAiPurpose('');setAiError('');setAdminOpen(true)}}><Plus size={16}/> Додати товар</button><button className="btn secondary small" onClick={exportJSON}><Download size={16}/> Експорт JSON</button><label className="btn secondary small file-btn"><Upload size={16}/> Імпорт JSON<input type="file" accept=".json,application/json" onChange={e=>e.target.files?.[0]&&importJSON(e.target.files[0])}/></label></div></div>}
-    <footer><div className="footer-brand"><img className="footer-logo-image" src="/favicon.svg" alt=""/> <span>amazonsan</span></div><p>Каталог товарів для зручного пошуку та вибору.</p><div className="footer-links"><button onClick={()=>notify('Зв’язок: додай свою контактну пошту в налаштуваннях проєкту.')}>Контакти</button><button onClick={()=>notify('Політика конфіденційності: додай власний документ перед публічним запуском.')}>Конфіденційність</button><button onClick={()=>notify('amazonsan — незалежний каталог, не пов’язаний з Amazon.')}>Про проєкт</button></div><small>amazonsan не є офіційним сайтом Amazon і не афілійований з Amazon.</small></footer>
+    <footer><div className="footer-brand"><img className="footer-logo-image" src={siteIcon} alt=""/> <span>amazonsan</span></div><p>Каталог товарів для зручного пошуку та вибору.</p><div className="footer-links"><button onClick={()=>notify('Зв’язок: додай свою контактну пошту в налаштуваннях проєкту.')}>Контакти</button><button onClick={()=>notify('Політика конфіденційності: додай власний документ перед публічним запуском.')}>Конфіденційність</button><button onClick={()=>notify('amazonsan — незалежний каталог, не пов’язаний з Amazon.')}>Про проєкт</button></div><small>amazonsan не є офіційним сайтом Amazon і не афілійований з Amazon.</small></footer>
    </main>
   </div>
   {categoryMenuOpen&&
@@ -1158,8 +1223,8 @@ AI використовує лише введені дані. Не вигаду�
       {label}
     </label>
   ))}
-</div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> Завантажити нову іконку<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" onChange={e=>{const f=e.target.files?.[0];if(f){const u=URL.createObjectURL(f);setSiteIcon(u);notify('Попередній перегляд іконки оновлено. Для постійної заміни заміни public/favicon.svg у файлах сайту.')}}}/></label><p className="muted">Поточна версія підтримує попередній перегляд. Для публікації нової іконки заміни favicon.svg та icon.svg у проєкті й опублікуй оновлення.</p></div></div>}
-  {view==="ai-studio"&&isAdmin&&<AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/>}
+</div><p>Іконка сайту (favicon)</p><div className="icon-preview"><img src={siteIcon} alt="Поточна іконка"/> <span>Поточна іконка amazonsan</span></div><label className="upload-label"><ImagePlus size={17}/> {faviconBusy?'Завантаження іконки…':'Завантажити нову іконку'}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" disabled={faviconBusy} onChange={e=>{const file=e.target.files?.[0];if(file)uploadSiteIcon(file);e.target.value=''}}/></label><p className="muted">PNG, JPG, WEBP або ICO до 2 МБ. Іконка завантажується в сховище AMAZONSAN і зберігається для всіх відвідувачів.</p></div></div>}
+  {view==="ai-studio"&&isAdmin&&<Suspense fallback={<div className="loading-state">Завантаження AI Studio…</div>}><AIStudio session={session} onClose={()=>setView("catalog")} onPrepare={draft=>{const placement=inferCatalogPlacement([draft.categoryHint,draft.productType,draft.title,draft.brand,draft.model,draft.description].filter(Boolean).join(" "));setEditing(null);setForm({...emptyForm,...draft,category:placement.category,subcategory:placement.subcategory,price_uah:"",original_price_uah:"",price_usd:"",image_url:draft.image_urls?.[0]||"",image_urls:draft.image_urls||[],specs:(draft.specs||[]).join("\n"),amazon_url:draft.amazon_url||"",stock_status:"in_stock",status:"published"});setView("catalog");setAdminOpen(true);notify("Картку передано в каталог. Назву та автоматично визначені категорію й підкатегорію перевір перед збереженням.")}}/></Suspense>}
   {notice&&<div className="toast"><Check size={17}/>{notice}</div>}
   {!configured&&<div className="demo-ribbon"><Info size={14}/> ДЕМО-РЕЖИМ · ПІДКЛЮЧИ SUPABASE ДЛЯ ПОВНОЇ РОБОТИ</div>}
  </div>
