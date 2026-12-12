@@ -14,7 +14,7 @@ export async function onRequestPost({request,env}){
     if(!supabaseUrl||!databaseKey)return json({error:"Не налаштоване підключення до Supabase."},503)
     if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return json({error:"Очікується JSON-запит."},415)
     const rawBody=await request.text()
-    if(rawBody.length>12000)return json({error:"Занадто великий запит."},413)
+    if(new TextEncoder().encode(rawBody).length>12000)return json({error:"Занадто великий запит."},413)
     let body
     try{body=JSON.parse(rawBody)}catch{return json({error:"Некоректний JSON-запит."},400)}
     if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"Некоректний формат звернення."},400)
