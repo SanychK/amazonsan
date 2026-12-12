@@ -19,9 +19,18 @@ on public.product_alerts (user_id, product_id)
 where user_id is not null;
 
 drop policy if exists "visitors subscribe product alerts" on public.product_alerts;
+drop policy if exists "users subscribe own price alerts" on public.product_alerts;
 create policy "users subscribe own price alerts" on public.product_alerts
 for insert to authenticated
-with check (user_id = auth.uid() and is_active = true and alert_type = 'price_drop');
+with check (
+  user_id = auth.uid()
+  and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  and is_active = true
+  and alert_type = 'price_drop'
+);
+
+-- Grant only the operations used by the account UI.
+grant select, insert, delete on public.product_alerts to authenticated;
 
 drop policy if exists "users read own price alerts" on public.product_alerts;
 create policy "users read own price alerts" on public.product_alerts
@@ -47,6 +56,7 @@ create index if not exists product_price_notifications_user_created_idx
 on public.product_price_notifications (user_id, created_at desc);
 
 alter table public.product_price_notifications enable row level security;
+revoke all on public.product_price_notifications from anon, authenticated;
 grant select on public.product_price_notifications to authenticated;
 grant update (is_read) on public.product_price_notifications to authenticated;
 
@@ -95,6 +105,9 @@ after update of price_uah on public.products
 for each row
 when (old.price_uah is distinct from new.price_uah)
 execute function public.notify_product_price_drop();
+
+-- The trigger is the only entry point for this privileged function.
+revoke all on function public.notify_product_price_drop() from public, anon, authenticated;
 
 -- Поштова нотифікація власника про нові звернення.
 alter table public.product_inquiries
