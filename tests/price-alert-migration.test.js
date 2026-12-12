@@ -31,7 +31,7 @@ test("only a real price decrease creates an in-account notification", () => {
 });
 
 test("migration detects duplicate reviews instead of deleting user data", () => {
-  assert.match(migration, /group by product_id, user_id[\\s\\S]*?having count\\(\\*\\) > 1/i);
+  assert.match(migration, /group by product_id, user_id[\s\S]*?having count\(\*\) > 1/i);
   assert.match(migration, /raise exception 'Знайдено дублікати відгуків/i);
 });
 
