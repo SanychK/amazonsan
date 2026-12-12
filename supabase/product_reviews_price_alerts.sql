@@ -27,6 +27,7 @@ with check (
   and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   and is_active = true
   and alert_type = 'price_drop'
+  and (target_price_uah is null or target_price_uah > 0)
 );
 
 -- Grant only the operations used by the account UI.
