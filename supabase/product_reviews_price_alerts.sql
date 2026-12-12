@@ -2,6 +2,21 @@
 -- Запустити один раз у Supabase SQL Editor після попередньої схеми.
 
 -- Відгуки: один відгук на користувача для одного товару.
+-- Не видаляємо старі записи автоматично: повідомляємо про дублікати до створення індексу.
+do $
+begin
+  if exists (
+    select 1
+    from public.product_reviews
+    where user_id is not null
+    group by product_id, user_id
+    having count(*) > 1
+  ) then
+    raise exception 'Знайдено дублікати відгуків одного користувача на товар. Спочатку перевірте й вручну обробіть дублікати в product_reviews.';
+  end if;
+end;
+$;
+
 create unique index if not exists product_reviews_one_per_user_product
 on public.product_reviews (product_id, user_id)
 where user_id is not null;
