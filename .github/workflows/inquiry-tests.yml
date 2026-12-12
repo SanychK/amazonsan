@@ -1,0 +1,31 @@
+name: AMAZONSAN inquiry endpoint tests
+
+on:
+  pull_request:
+    paths:
+      - "functions/api/submit-inquiry.js"
+      - "tests/**"
+      - ".github/workflows/inquiry-tests.yml"
+  push:
+    branches:
+      - "feature/product-reviews-price-alerts"
+    paths:
+      - "functions/api/submit-inquiry.js"
+      - "tests/**"
+      - ".github/workflows/inquiry-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inquiry-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
