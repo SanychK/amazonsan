@@ -7,6 +7,11 @@ const migration = await readFile(
   "utf8"
 );
 
+test("migration uses valid dollar quoting for its duplicate-check block", () => {
+  assert.ok(migration.includes("do $"));
+  assert.ok(migration.includes("$;"));
+});
+
 test("price alert subscriptions are limited to the signed-in user's identity", () => {
   assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)/i);
   assert.match(migration, /lower\(email\) = lower\(coalesce\(auth\.jwt\(\)\s*->>\s*'email'/i);
