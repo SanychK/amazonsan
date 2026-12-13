@@ -2881,3 +2881,122 @@ footer .footer-brand{color:#263750 !important}
 .account-page :is(h1,h2,h3,b,strong){color:#f1f6ff !important}
 .account-page :is(p,small,.eyebrow){color:#b8c9e2 !important}
 .account-page .account-card{background:#14243d !important}
+
+
+/* AMAZONSAN — темні фони всіх категорій, товарів і каталогів */
+.sidebar,
+.catalog-section,
+.future-catalog,
+.new-arrivals-section,
+.deal-section,
+.promo-section,
+.compare-panel,
+.category-menu,
+.category-menu-item,
+.category-tile,
+.brand-tile,
+.product-card,
+.future-product,
+.home-mini-product,
+.promo-strip button,
+.quick-stats>div,
+.admin-bar,
+.empty,
+.comparison-section,
+.product-detail-section{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  border-color:rgba(151,181,225,.23) !important;
+  color:#edf4ff !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2) !important;
+}
+.sidebar{background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important}
+.category-tile,.brand-tile,.category-menu-item{
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  color:#edf4ff !important;
+}
+.product-card,.future-product,.home-mini-product{
+  background:linear-gradient(155deg,#172a47 0%,#101d32 100%) !important;
+  border:1px solid rgba(151,181,225,.22) !important;
+}
+.product-card .product-info,
+.future-product .product-info{
+  background:transparent !important;
+  color:#edf4ff !important;
+}
+.product-card .product-info h3,
+.future-product .product-info h3,
+.product-card .product-bottom b,
+.future-product .product-bottom b,
+.home-mini-product>b,
+.home-mini-product>strong,
+.category-tile b,
+.brand-tile b,
+.category-menu-item b{
+  color:#f1f6ff !important;
+}
+.product-card .product-info>p,
+.product-card .product-category,
+.product-card .product-bottom small,
+.future-product .product-info>p,
+.future-product .product-category,
+.future-product .product-bottom small,
+.category-tile small,
+.brand-tile small,
+.category-menu-item small{
+  color:#a9bad5 !important;
+}
+.product-card .product-bottom,
+.future-product .product-bottom{
+  border-color:rgba(151,181,225,.2) !important;
+}
+.product-card .product-image,
+.future-product .product-image,
+.home-mini-image{
+  background:radial-gradient(ellipse at 50% 35%,#304c70 0%,#1b304d 70%,#101d32 100%) !important;
+}
+.product-card .fav-btn{
+  background:#142640 !important;
+  color:#c2d3ed !important;
+}
+.product-card .arrow-btn,
+.future-product .arrow-btn{
+  background:#203a5e !important;
+  color:#8ceaff !important;
+}
+.cat-link{color:#c0cfea !important}
+.cat-link:hover,.cat-link.selected{
+  background:rgba(91,151,224,.18) !important;
+  color:#8ceaff !important;
+}
+.subcats button{color:#9db1d1 !important}
+.subcats button:hover,.subcats button.sub-active{
+  background:rgba(91,151,224,.15) !important;
+  color:#8ceaff !important;
+}
+.side-head,.sidebar-bottom{color:#91a6c8 !important}
+.new-arrivals-section .section-head h2,
+.deal-section .section-head h2,
+.promo-section .section-head h2,
+.catalog-section .section-head h2,
+.future-catalog .section-head h2{
+  color:#f1f6ff !important;
+}
+.new-arrivals-section .section-head p,
+.deal-section .section-head p,
+.promo-section .section-head p,
+.catalog-section .section-head p,
+.future-catalog .section-head p{
+  color:#a9bad5 !important;
+}
+.promo-strip button{
+  color:#edf4ff !important;
+}
+.promo-strip button span{color:#edf4ff !important}
+.promo-strip button b{color:#8ceaff !important}
+.promo-strip img{background:#1b304e !important}
+.category-menu-head h2,.category-menu-head p,
+.category-menu-footer{color:#edf4ff !important}
+.category-tile-icon,.category-menu-icon{
+  background:#29466d !important;
+  color:#8ceaff !important;
+}
