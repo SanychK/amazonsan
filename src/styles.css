@@ -2691,3 +2691,46 @@ footer .footer-brand{color:#263750 !important}
   .topbar{background:#080d1c !important}
   .top-inner{background:transparent !important}
 }
+
+
+/* AMAZONSAN — узгоджений темний вигляд вікон звернень і сповіщень */
+.brand{
+  color:#f4f7ff !important;
+  -webkit-text-fill-color:#f4f7ff !important;
+}
+.brand small{
+  color:#9aafd0 !important;
+  -webkit-text-fill-color:#9aafd0 !important;
+}
+.modal .inquiry-note{
+  color:#b7c8e3 !important;
+  background:#172a46 !important;
+  border:1px solid rgba(145,174,220,.18) !important;
+}
+.modal .inquiry-card{
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  border-color:rgba(145,174,220,.2) !important;
+  color:#edf4ff !important;
+}
+.modal .inquiry-card b{color:#f1f6ff !important}
+.modal .inquiry-card small{color:#a8bad8 !important}
+.modal .inquiry-card p{color:#d0dcef !important}
+.modal .inquiry-card select{
+  background:#0b172a !important;
+  border-color:rgba(145,174,220,.25) !important;
+  color:#edf4ff !important;
+}
+.modal .price-notification-item{
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  border-color:rgba(145,174,220,.2) !important;
+  color:#edf4ff !important;
+}
+.modal .price-notification-item.unread{
+  background:linear-gradient(145deg,#203b5e,#182e4c) !important;
+  border-color:rgba(131,234,255,.42) !important;
+}
+.modal .price-notification-item b{color:#f1f6ff !important}
+.modal .price-notification-item small{color:#9fb2d2 !important}
+.modal .price-notification-item p{color:#d0dcef !important}
+.modal .price-notification-item p strong{color:#83e8c5 !important}
+.modal .price-notification-item p del{color:#9aaac4 !important}
