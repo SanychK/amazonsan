@@ -102,10 +102,13 @@ export function startAnalytics() {
     const link = event.target?.closest?.('a[href]')
     if (link) {
       const campaignId = link.getAttribute('data-campaign-id')
+      const campaignExtra = campaignId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(campaignId)
+        ? {p_campaign_id: campaignId}
+        : {}
       try {
         const url = new URL(link.href, window.location.href)
         if (url.origin !== window.location.origin) {
-          send(/(^|\.)amazon\./i.test(url.hostname) || url.hostname === 'amzn.to' ? 'affiliate_click' : 'outbound_click')
+          send(/(^|\\.)amazon\\./i.test(url.hostname) || url.hostname === 'amzn.to' ? 'affiliate_click' : 'outbound_click', campaignExtra)
         }
       } catch {}
     }
