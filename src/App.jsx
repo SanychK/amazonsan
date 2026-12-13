@@ -103,7 +103,7 @@ function App(){
  const [favorites,setFavorites]=useState([]),[query,setQuery]=useState(''),[category,setCategory]=useState('Усі категорії'),[subcategory,setSubcategory]=useState('Усі підкатегорії')
  const [sort,setSort]=useState('new'),[onlyFav,setOnlyFav]=useState(false),[view,setViewState]=useState('catalog'),[selected,setSelected]=useState(null),[selectedImageIndex,setSelectedImageIndex]=useState(0)
  const navigationSnapshot=(overrides={})=>({amazonsan:true,amazonsanView:view,amazonsanCategory:category,amazonsanSubcategory:subcategory,amazonsanCategoryFocus:categoryFocus,amazonsanQuery:query,amazonsanOnlyFav:onlyFav,amazonsanOnlyNew:onlyNew,amazonsanBudgetCap:budgetCap,amazonsanStockFilter:stockFilter,amazonsanSort:sort,...overrides})
- const pushNavigation=(overrides={})=>{const state=navigationSnapshot(overrides);window.history.pushState(state,'',window.location.pathname+window.location.search+window.location.hash);return state}
+ const pushNavigation=(overrides={})=>{const state=navigationSnapshot(overrides);try{sessionStorage.setItem('amazonsan_navigation',JSON.stringify(state))}catch{}window.history.pushState(state,'',window.location.pathname+window.location.search+window.location.hash);return state}
  const setView=next=>{const target=typeof next==='function'?next(view):next;if(target===view)return;pushNavigation({amazonsanView:target});setViewState(target)}
  const [authOpen,setAuthOpen]=useState(()=>location.hash==='#owner'),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[authError,setAuthError]=useState('')
  const [adminOpen,setAdminOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(emptyForm),[notice,setNotice]=useState(''),[loading,setLoading]=useState(false)
@@ -211,20 +211,22 @@ const [heroPaused,setHeroPaused]=useState(false)
 },[session])
  useEffect(()=>{
   const syncProductFromUrl=event=>{
-    if(event){
-      const state=event.state||{}
+    let state=event?.state||window.history.state||{}
+    if(!state.amazonsan){
+      try{state=JSON.parse(sessionStorage.getItem('amazonsan_navigation')||'{}')}catch{state={}}
+    }
+    if(state.amazonsan){
       setViewState(state.amazonsanView||'catalog')
-      if(state.amazonsan){
-        setCategory(state.amazonsanCategory||'Усі категорії')
-        setSubcategory(state.amazonsanSubcategory||'Усі підкатегорії')
-        setCategoryFocus(Boolean(state.amazonsanCategoryFocus))
-        setQuery(state.amazonsanQuery||'')
-        setOnlyFav(Boolean(state.amazonsanOnlyFav))
-        setOnlyNew(Boolean(state.amazonsanOnlyNew))
-        setBudgetCap(state.amazonsanBudgetCap||'')
-        setStockFilter(state.amazonsanStockFilter||'all')
-        setSort(state.amazonsanSort||'new')
-      }
+      setCategory(state.amazonsanCategory||'Усі категорії')
+      setSubcategory(state.amazonsanSubcategory||'Усі підкатегорії')
+      setCategoryFocus(Boolean(state.amazonsanCategoryFocus))
+      setQuery(state.amazonsanQuery||'')
+      setOnlyFav(Boolean(state.amazonsanOnlyFav))
+      setOnlyNew(Boolean(state.amazonsanOnlyNew))
+      setBudgetCap(state.amazonsanBudgetCap||'')
+      setStockFilter(state.amazonsanStockFilter||'all')
+      setSort(state.amazonsanSort||'new')
+      if(!window.history.state?.amazonsan)window.history.replaceState(state,'',window.location.href)
     }
     const match=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
     if(!match){
@@ -351,7 +353,7 @@ const [heroPaused,setHeroPaused]=useState(false)
 
   const productUrl=`/product/${p.id}`
   if(window.location.pathname!==productUrl){
-    window.history.pushState({...window.history.state,amazonsanView:view,productId:p.id},'',productUrl)
+    const state={...navigationSnapshot(),amazonsanView:view,productId:p.id};try{sessionStorage.setItem('amazonsan_navigation',JSON.stringify(state))}catch{}window.history.pushState(state,'',productUrl)
   }
 
   setSelectedImageIndex(0)
@@ -364,7 +366,7 @@ const [heroPaused,setHeroPaused]=useState(false)
  }
  const closeProduct=()=>{
   if(window.location.pathname.startsWith('/product/')){
-    window.history.replaceState({...window.history.state,amazonsanView:view},'', '/')
+    const state={...navigationSnapshot(),amazonsanView:view};try{sessionStorage.setItem('amazonsan_navigation',JSON.stringify(state))}catch{}window.history.replaceState(state,'','/')
   }
   setSelected(null)
   setSelectedImageIndex(0)
