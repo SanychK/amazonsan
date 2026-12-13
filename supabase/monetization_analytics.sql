@@ -36,6 +36,9 @@ create index if not exists analytics_events_category_created_idx
   where category is not null;
 
 alter table public.analytics_events enable row level security;
+-- Explicitly remove direct table access as well as relying on RLS with no policies.
+-- The SECURITY DEFINER RPCs below are the only intended access paths.
+revoke all on table public.analytics_events from public, anon, authenticated;
 -- No direct anon/authenticated table policies: collection and reporting use
 -- narrowly scoped SECURITY DEFINER functions below.
 
