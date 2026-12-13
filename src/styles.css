@@ -3208,3 +3208,32 @@ footer .footer-brand{color:#263750 !important}
   color:#f5f8ff !important;
   -webkit-text-fill-color:#f5f8ff !important;
 }
+
+
+/* AI Studio — плитки-кнопки інструментів: темний фон та контрастні піктограми */
+.ais-app .ais-tools > button{
+  background:linear-gradient(145deg,#1b304e 0%,#12233c 100%) !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.28) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2) !important;
+}
+.ais-app .ais-tools > button > span{
+  background:#29466d !important;
+  color:#8ceaff !important;
+  border:1px solid rgba(140,234,255,.22) !important;
+}
+.ais-app .ais-tools > button > span svg,
+.ais-app .ais-tools > button > svg{
+  color:#8ceaff !important;
+  stroke:#8ceaff !important;
+}
+.ais-app .ais-tools > button > b{
+  color:#f1f6ff !important;
+}
+.ais-app .ais-tools > button > small{
+  color:#b8c9e2 !important;
+}
+.ais-app .ais-tools > button:hover{
+  background:linear-gradient(145deg,#254568 0%,#172d49 100%) !important;
+  border-color:rgba(140,234,255,.45) !important;
+}
