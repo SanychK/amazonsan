@@ -46,7 +46,7 @@ export async function onRequestGet({ request, env }) {
   const requestUrl = request?.url || "https://amazonsan.pages.dev";
   const SITE_URL = String(env.SITE_URL || new URL(requestUrl).origin).replace(/\/+$/, "");
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
-  const supabaseKey = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+  const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     return errorResponse("Sitemap configuration is incomplete.", 503);
