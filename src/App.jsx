@@ -241,7 +241,9 @@ const [heroPaused,setHeroPaused]=useState(false)
   }
 
   if(!window.history.state?.amazonsan){
-    window.history.replaceState(navigationSnapshot(),'',window.location.href)
+    let savedState=null
+    try{savedState=JSON.parse(sessionStorage.getItem('amazonsan_navigation')||'null')}catch{}
+    window.history.replaceState(savedState?.amazonsan?savedState:navigationSnapshot(),'',window.location.href)
   }
   syncProductFromUrl()
   window.addEventListener('popstate',syncProductFromUrl)
