@@ -497,3 +497,19 @@
   .ais-result-card) :is(h1,h2,h3,h4,b,strong,label,p,small,span,em){
   color:#dce8fa !important;
 }
+
+
+/* Photo Studio: темна підкладка бейджа «6 варіантів фону» */
+.ais-app .ais-photo-head > span{
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+  box-shadow:none !important;
+}
+.ais-app .ais-photo-head > span svg{
+  color:#8ceaff !important;
+  stroke:currentColor !important;
+  background:transparent !important;
+}
