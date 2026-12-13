@@ -3509,3 +3509,31 @@ p.inquiry-note.product-contact-hint{
   -webkit-text-fill-color:#ffffff !important;
   background:transparent !important;
 }
+
+
+/* Єдиний темний стиль бейджів на фото карток товарів */
+.app-shell .product-card .product-image > .tag,
+.app-shell .future-product .product-image > .tag{
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#8ceaff !important;
+  -webkit-text-fill-color:#8ceaff !important;
+  border:1px solid rgba(140,234,255,.38) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.28) !important;
+}
+.app-shell .product-card .product-image > .tag.sale,
+.app-shell .future-product .product-image > .tag.sale{
+  background:#542638 !important;
+  background-color:#542638 !important;
+  color:#ffb8c8 !important;
+  -webkit-text-fill-color:#ffb8c8 !important;
+  border-color:rgba(255,184,200,.42) !important;
+}
+.app-shell .product-card .product-image > .tag.soldout,
+.app-shell .future-product .product-image > .tag.soldout{
+  background:#26354a !important;
+  background-color:#26354a !important;
+  color:#edf4ff !important;
+  -webkit-text-fill-color:#edf4ff !important;
+}
