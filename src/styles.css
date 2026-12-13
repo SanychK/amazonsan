@@ -3237,3 +3237,20 @@ footer .footer-brand{color:#263750 !important}
   background:linear-gradient(145deg,#254568 0%,#172d49 100%) !important;
   border-color:rgba(140,234,255,.45) !important;
 }
+
+
+/* Верхнє повідомлення про торг — у спільній темно-синій темі сайту */
+.topbar .site-welcome-note{
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.topbar .site-welcome-note span{
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+}
