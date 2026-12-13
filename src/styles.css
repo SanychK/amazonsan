@@ -3092,3 +3092,72 @@ footer .footer-brand{color:#263750 !important}
   background:#183653 !important;
   color:#f1f6ff !important;
 }
+
+
+/* AI Studio — решта панелей інструментів, що лишалися світлими */
+.ais-app .ais-tools,
+.ais-app .ais-columns,
+.ais-app .ais-content-grid,
+.ais-app .ais-inline-settings,
+.ais-app .ais-seo-toolbar,
+.ais-app .ais-title-history-row,
+.ais-app .ais-form-bottom,
+.ais-app .ais-photo-layout,
+.ais-app .ais-photo-controls,
+.ais-app .ais-ai-gallery-head,
+.ais-app .ais-final-body,
+.ais-app .ais-copy-list,
+.ais-app .ais-next,
+.ais-app .ais-unknown,
+.ais-app .ais-image-warning,
+.ais-app .ais-photo-foot{
+  background:linear-gradient(145deg,#192c49 0%,#0d192d 100%) !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.24) !important;
+}
+.ais-app .ais-tools > *,
+.ais-app .ais-columns > *,
+.ais-app .ais-content-grid > *,
+.ais-app .ais-inline-settings > *,
+.ais-app .ais-photo-controls > *,
+.ais-app .ais-photo-layout > *,
+.ais-app .ais-seo-toolbar > *,
+.ais-app .ais-ai-gallery-grid > *{
+  background-color:#14243d !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.24) !important;
+}
+.ais-app :is(.ais-tools,.ais-columns,.ais-content-grid,.ais-inline-settings,
+  .ais-seo-toolbar,.ais-photo-layout,.ais-photo-controls,.ais-ai-gallery)
+  :is(h1,h2,h3,h4,b,strong,label,span,p,small){
+  color:inherit;
+}
+.ais-app :is(.ais-inline-settings,.ais-seo-toolbar,.ais-image-warning,
+  .ais-unknown,.ais-next,.ais-copy-list){
+  border:1px solid rgba(151,181,225,.22) !important;
+  border-radius:12px;
+}
+.ais-app .ais-photo-upload,
+.ais-app .ais-photo-preview,
+.ais-app .ais-photo-canvas-wrap,
+.ais-app .ais-final-preview{
+  background-color:#14243d !important;
+}
+.ais-app :is(button:not(.ais-primary),.ais-link){
+  color:#e4efff;
+}
+.ais-app :is(.ais-nav button,.ais-open-projects,.ais-clear-history,
+  .ais-secondary,.ais-photo-reset,.ais-image-actions button){
+  background:#203653 !important;
+  color:#e4efff !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+}
+.ais-app :is(.ais-stat-name,.ais-fact,.ais-source,.ais-empty,
+  .ais-projects > *,.ais-intro,.ais-safe,.ais-safety){
+  background:linear-gradient(145deg,#1b304e,#12233c) !important;
+  color:#edf4ff !important;
+}
+.ais-app :is(.ais-result-title,.ais-heading,.ais-photo-head,
+  .ais-ai-gallery-head,.ais-final-title-field){
+  color:#f1f6ff !important;
+}
