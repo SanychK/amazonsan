@@ -3414,3 +3414,26 @@ p.inquiry-note.product-contact-hint{
 .app-shell .image-placeholder {
   background-color:#101d31 !important;
 }
+
+
+/* Контраст бренду, верхньої навігації та другорядних кнопок у темній шапці */
+.app-shell .brand,
+.app-shell .brand span,
+.app-shell .icon-btn,
+.app-shell .account-btn,
+.app-shell .btn.light,
+.app-shell .footer-brand {
+  color:#edf4ff !important;
+}
+.app-shell .btn.light,
+.app-shell .icon-btn {
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  border-color:rgba(151,181,225,.32) !important;
+}
+.app-shell .icon-btn:hover,
+.app-shell .btn.light:hover {
+  background:#29466c !important;
+  color:#ffffff !important;
+}
