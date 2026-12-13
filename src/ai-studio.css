@@ -408,3 +408,24 @@
 .ais-app .ais-inline-candidate-editor .ais-primary svg{
   color:#ffffff !important;
 }
+
+
+/* AI Studio: кнопки «Зберегти» та «Закрити» в темній темі */
+.ais-app .ais-top-right>button:not(.ais-open-projects){
+  background:#1b3150 !important;
+  background-image:none !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+  color:#dceaff !important;
+  box-shadow:none !important;
+}
+.ais-app .ais-top-right>button:not(.ais-open-projects) svg{
+  background:transparent !important;
+  color:#8ceaff !important;
+  stroke:currentColor !important;
+}
+.ais-app .ais-top-right>button:not(.ais-open-projects):hover{
+  background:#29466c !important;
+  border-color:rgba(140,234,255,.55) !important;
+  color:#ffffff !important;
+}
+.ais-app .ais-top-right>button:not(.ais-open-projects):disabled{opacity:.55}
