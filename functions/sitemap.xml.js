@@ -62,6 +62,26 @@ export async function onRequestGet({ request, env }) {
     return errorResponse("Supabase URL is invalid.", 503);
   }
 
+  const cacheKey = new Request(`${SITE_URL}/sitemap.xml`);
+  const cache = globalThis.caches?.default;
+  const readCachedSitemap = async () => {
+    if (!cache) return null;
+    try {
+      return await cache.match(cacheKey);
+    } catch {
+      return null;
+    }
+  };
+  const failOrUseCached = async (message, status) => {
+    const cached = await readCachedSitemap();
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set("X-Sitemap-Source", "stale-cache");
+      return new Response(cached.body, { status: 200, headers });
+    }
+    return errorResponse(message, status);
+  };
+
   const entries = [{ loc: `${SITE_URL}/`, lastmod: null, image: "", imageTitle: "" }];
   let offset = 0;
 
@@ -78,16 +98,15 @@ export async function onRequestGet({ request, env }) {
       response = await fetch(endpoint, {
         headers: {
           apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
           Accept: "application/json"
         }
       });
     } catch {
-      return errorResponse("Sitemap could not reach the product database.", 502);
+      return failOrUseCached("Sitemap could not reach the product database.", 502);
     }
 
     if (!response.ok) {
-      return errorResponse(
+      return failOrUseCached(
         `Sitemap could not read published products (database status ${response.status}).`,
         502
       );
@@ -97,11 +116,11 @@ export async function onRequestGet({ request, env }) {
     try {
       products = await response.json();
     } catch {
-      return errorResponse("Product database returned invalid JSON.", 502);
+      return failOrUseCached("Product database returned invalid JSON.", 502);
     }
 
     if (!Array.isArray(products)) {
-      return errorResponse("Product database returned an unexpected response.", 502);
+      return failOrUseCached("Product database returned an unexpected response.", 502);
     }
 
     for (const product of products) {
@@ -138,5 +157,18 @@ ${uniqueEntries.map(entry => `  <url>
 </urlset>
 `;
 
-  return xmlResponse(xml);
+  const response = xmlResponse(xml);
+  if (cache) {
+    try {
+      const cacheHeaders = new Headers(response.headers);
+      cacheHeaders.set("Cache-Control", "public, max-age=0, s-maxage=86400");
+      await cache.put(cacheKey, new Response(xml, {
+        status: 200,
+        headers: cacheHeaders
+      }));
+    } catch {
+      // Sitemap remains valid even when the edge cache is unavailable.
+    }
+  }
+  return response;
 }
