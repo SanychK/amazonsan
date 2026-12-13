@@ -19,7 +19,7 @@ export async function onRequestGet({ request, params, env }) {
   }
 
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
-  const supabaseKey = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+  const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     return new Response("Не налаштовано доступ до бази товарів", {
@@ -58,10 +58,13 @@ export async function onRequestGet({ request, params, env }) {
   }
 
   const title = product.title || "Товар AMAZONSAN";
+  const productContext = [product.brand, product.model, product.category, product.subcategory]
+    .filter(Boolean)
+    .join(" · ");
   const description = String(
-    product.description ||
-    `${title} — інформація про товар у каталозі AMAZONSAN.`
-  ).slice(0, 300);
+    product.description || `${title} — товар у категорії ${product.category || "каталогу"} AMAZONSAN.`
+  ).trim().slice(0, 220);
+  const seoDescription = `${title}${productContext ? ` — ${productContext}` : ""}. ${description} Каталог товарів з Amazon в Україні — AMAZONSAN.`.slice(0, 300);
 
   const image = product.image_url || "";
   const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
@@ -78,13 +81,13 @@ export async function onRequestGet({ request, params, env }) {
     "@type": "WebPage",
     "@id": `${canonical}#webpage`,
     name: title,
-    description,
+    description: seoDescription,
     url: canonical,
     ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
     mainEntity: {
       "@type": "Thing",
       name: title,
-      description,
+      description: seoDescription,
       ...(product.brand ? {
         brand: {
           "@type": "Brand",
@@ -113,7 +116,7 @@ export async function onRequestGet({ request, params, env }) {
       ${product.brand ? `<p>Бренд: ${escapeHtml(product.brand)}</p>` : ""}
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
       ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
-      <p>${escapeHtml(description)}</p>
+      <p>${escapeHtml(seoDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
       <p><a href="/">Переглянути каталог AMAZONSAN</a></p>
