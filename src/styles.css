@@ -3000,3 +3000,95 @@ footer .footer-brand{color:#263750 !important}
   background:#29466d !important;
   color:#8ceaff !important;
 }
+
+
+/* AMAZONSAN AI Studio та Фотостудія — повний темно-синій інтерфейс */
+.ais-overlay{
+  background:rgba(2,7,16,.9) !important;
+}
+.ais-app,.ais-app *{
+  scrollbar-color:#405b83 #101d32;
+}
+.ais-app{
+  background:#080d1c !important;
+  color:#edf4ff !important;
+}
+.ais-sidebar,.ais-main,.ais-work,.ais-top,.ais-footer{
+  background:linear-gradient(155deg,#172a47 0%,#0c172a 100%) !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.22) !important;
+}
+.ais-card,.ais-hero,.ais-stat-name,.ais-stats>div,.ais-fact,
+.ais-source,.ais-empty,.ais-projects>*,.ais-intro,
+.ais-photo-control-card,.ais-photo-preview,.ais-photo-canvas-wrap,
+.ais-photo-upload,.ais-ai-gallery,.ais-image-pick,
+.ais-inline-candidate-editor,.ais-final-preview,.ais-final-gallery,
+.ais-summary,.ais-safe,.ais-safety,.ais-photo-good,
+.ais-background-results,.ais-photo-downloads{
+  background:linear-gradient(145deg,#1b304e,#12233c) !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.23) !important;
+  box-shadow:0 8px 25px rgba(0,0,0,.16) !important;
+}
+.ais-app :is(h1,h2,h3,h4,b,strong,label,.ais-brand,.ais-nav-label,
+  .ais-result-title,.ais-heading,.ais-stat-name,.ais-final-title-field){
+  color:#f1f6ff !important;
+}
+.ais-app :is(p,small,.ais-muted,.ais-prose,.ais-field-hint,
+  .ais-sidebar-bottom,.ais-secure,.ais-photo-foot,.ais-ai-gallery-note){
+  color:#a9bad5 !important;
+}
+.ais-app :is(input,textarea,select){
+  background:#0a1629 !important;
+  color:#f1f6ff !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+  caret-color:#8ceaff !important;
+}
+.ais-app :is(input,textarea,select)::placeholder{
+  color:#91a5c4 !important;
+  opacity:1 !important;
+}
+.ais-app :is(button.ais-secondary,.ais-open-projects,.ais-clear-history,
+  .ais-photo-reset,.ais-image-actions button,.ais-nav button){
+  background:#203653 !important;
+  color:#e4efff !important;
+  border-color:rgba(151,181,225,.25) !important;
+}
+.ais-app :is(.ais-nav button.active,.ais-nav button[aria-current="page"]){
+  background:#29466d !important;
+  color:#8ceaff !important;
+}
+.ais-app .ais-primary,.ais-app button.ais-primary{
+  background:linear-gradient(110deg,#267fbd,#4266cf) !important;
+  color:#fff !important;
+}
+.ais-app .ais-error,.ais-app .ais-photo-error{
+  background:#492535 !important;
+  color:#ffdce5 !important;
+  border-color:#8b4057 !important;
+}
+.ais-app .ais-photo-message{
+  background:#173c43 !important;
+  color:#c9fff0 !important;
+  border-color:#286e68 !important;
+}
+.ais-app .ais-photo-preview-top,
+.ais-app .ais-photo-head,
+.ais-app .ais-card-head,
+.ais-app .ais-inline-editor-head,
+.ais-app .ais-final-head{
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.2) !important;
+}
+.ais-app .ais-photo-canvas-wrap canvas,
+.ais-app .ais-photo-preview img,
+.ais-app .ais-photo-upload img{
+  background:#142640 !important;
+}
+.ais-app .ais-photo-slider input{accent-color:#55c9e8}
+.ais-app .ais-photo-check input,
+.ais-app input[type="checkbox"]{accent-color:#55c9e8}
+.ais-app .ais-toast{
+  background:#183653 !important;
+  color:#f1f6ff !important;
+}
