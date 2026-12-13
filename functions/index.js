@@ -78,7 +78,7 @@ export async function onRequestGet({ request, env }) {
 
   const products = await fetchPublishedProducts(env);
   const description =
-    "AMAZONSAN — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
+    "Амазонсан (AMAZONSAN) — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
 
   // Keep visible homepage content owned by the React app; this function adds crawlable metadata only.
   const schema = {
@@ -88,6 +88,7 @@ export async function onRequestGet({ request, env }) {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: "AMAZONSAN",
+        alternateName: "Амазонсан",
         url: `${SITE_URL}/`,
         description,
         inLanguage: "uk"
@@ -96,6 +97,7 @@ export async function onRequestGet({ request, env }) {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         name: "AMAZONSAN",
+        alternateName: "Амазонсан",
         url: `${SITE_URL}/`
       },
       {
