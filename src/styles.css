@@ -2623,3 +2623,38 @@ body{
 .mini-note p{color:#65738a !important}
 footer{color:#77849a !important}
 footer .footer-brand{color:#263750 !important}
+
+
+/* AMAZONSAN — жодного чорного тексту на темно-синіх промоблоках */
+.hero-banner,
+.hero-layout .hero-banner,
+.hero-layout .hero-side-promo,
+.home-hero-carousel,
+.hero-carousel-stage,
+.hero-feature-card,
+.hero-feature-copy{
+  color:#f5f8ff !important;
+  -webkit-text-fill-color:#f5f8ff;
+}
+.hero-banner :is(h1,h2,h3,p,span,small,strong,b,em,label),
+.hero-layout .hero-side-promo :is(h1,h2,h3,p,span,small,strong,b,em,label),
+.home-hero-carousel :is(h1,h2,h3,p,span,small,strong,b,em,label),
+.hero-carousel-stage :is(h1,h2,h3,p,span,small,strong,b,em,label),
+.hero-feature-copy :is(h1,h2,h3,p,span,small,strong,b,em,label){
+  color:#f5f8ff !important;
+  -webkit-text-fill-color:#f5f8ff !important;
+}
+.hero-banner a,
+.hero-layout .hero-side-promo a,
+.home-hero-carousel a,
+.hero-carousel-stage a{
+  color:#9be8ff !important;
+  -webkit-text-fill-color:#9be8ff !important;
+}
+.hero-banner .btn,
+.hero-layout .hero-side-promo .btn,
+.home-hero-carousel .btn,
+.hero-carousel-stage .btn{
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+}
