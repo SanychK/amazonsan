@@ -57,8 +57,8 @@ test("homepage keeps SEO metadata and structured catalog data without a duplicat
 
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
-    assert.match(html, /Амазонсан \(AMAZONSAN\) — незалежний український каталог товарів з Amazon/);
-    assert.match(html, /<meta name="description" content="Амазонсан \(AMAZONSAN\)/);
+    assert.match(html, /Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
+    assert.match(html, /<meta name="description" content="Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
     assert.match(html, /<div id="root"><\/div>/);
     assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home|as-seo-card/);
     assert.match(html, /application\/ld\+json/);
