@@ -2802,3 +2802,82 @@ footer .footer-brand{color:#263750 !important}
   color:#dceaff !important;
   border:1px solid rgba(143,179,239,.24) !important;
 }
+
+
+/* ЄДИНА ТЕМНА ТЕМА ДЛЯ ВСІХ СПЛИВАЮЧИХ ВІКОН AMAZONSAN */
+:root{
+  --fd-bg:#080d1c;
+  --fd-panel:#14243d;
+  --fd-panel-soft:#1a2d49;
+  --fd-line:rgba(151,181,225,.24);
+  --fd-text:#edf4ff;
+  --fd-muted:#a9bad5;
+}
+.overlay:not(.category-menu-overlay){
+  background:rgba(2,7,16,.84) !important;
+}
+.overlay .modal,
+.overlay .modal.wide,
+.overlay .modal.auth-modal,
+.overlay .modal.detail-modal,
+.overlay .admin-settings-modal{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  color:var(--fd-text) !important;
+  border:1px solid var(--fd-line) !important;
+  box-shadow:0 24px 80px rgba(0,0,0,.48) !important;
+}
+.overlay .modal :is(h1,h2,h3,h4,b,strong,label,legend){
+  color:#f1f6ff !important;
+}
+.overlay .modal :is(p,small,.muted,.eyebrow){
+  color:var(--fd-muted) !important;
+}
+.overlay .modal :is(input,textarea,select){
+  color:#f1f6ff !important;
+  background:#0a1629 !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+  caret-color:#8ceaff !important;
+}
+.overlay .modal :is(input,textarea,select)::placeholder{
+  color:#91a5c4 !important;
+  opacity:1 !important;
+}
+.overlay .modal :is(input,textarea,select):focus{
+  border-color:#62cbe9 !important;
+  outline:2px solid rgba(98,203,233,.14) !important;
+}
+.overlay .modal :is(.card,.account-card,.inquiry-card,.review-compose,.review-item,
+  .price-notification-item,.compare-grid>div,.feature-switches,.icon-preview,
+  .admin-form-section,.form-section,.detail-info,.product-info,.auth-switch){
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  border-color:var(--fd-line) !important;
+  color:var(--fd-text) !important;
+}
+.overlay .modal :is(.review-item p,.review-compose small,.price-notification-item p,
+  .price-notification-item small,.account-card p){
+  color:#b8c9e2 !important;
+}
+.overlay .modal :is(button.btn.secondary,.icon-btn){
+  background:#1b304e !important;
+  color:#e4efff !important;
+  border-color:var(--fd-line) !important;
+}
+.overlay .modal hr,
+.overlay .modal :is(.modal-head,.modal-actions){
+  border-color:var(--fd-line) !important;
+}
+.overlay .modal :is(.image-placeholder,.empty-state,.notice,.hint,.setup-warning){
+  background:#142640 !important;
+  color:#b8c9e2 !important;
+  border-color:var(--fd-line) !important;
+}
+/* Особистий кабінет і приватні сторінки — без білих карток */
+.account-page,
+.account-page .account-card{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  color:#edf4ff !important;
+  border-color:var(--fd-line) !important;
+}
+.account-page :is(h1,h2,h3,b,strong){color:#f1f6ff !important}
+.account-page :is(p,small,.eyebrow){color:#b8c9e2 !important}
+.account-page .account-card{background:#14243d !important}
