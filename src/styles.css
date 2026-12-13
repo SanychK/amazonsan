@@ -3161,3 +3161,26 @@ footer .footer-brand{color:#263750 !important}
   .ais-ai-gallery-head,.ais-final-title-field){
   color:#f1f6ff !important;
 }
+
+
+/* AI Studio — картки статистики на головній, зокрема «Поточний товар» */
+.ais-app .ais-stats,
+.ais-app .ais-stats > article{
+  background:transparent !important;
+}
+.ais-app .ais-stats > article{
+  background:linear-gradient(145deg,#1b304e 0%,#12233c 100%) !important;
+  border:1px solid rgba(151,181,225,.26) !important;
+  color:#edf4ff !important;
+  box-shadow:0 8px 25px rgba(0,0,0,.2) !important;
+}
+.ais-app .ais-stats > article small{
+  color:#a9bad5 !important;
+}
+.ais-app .ais-stats > article b,
+.ais-app .ais-stats > article .ais-stat-name{
+  display:block;
+  background:transparent !important;
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
