@@ -442,3 +442,58 @@
 .ais-app .ais-image-actions>span b{
   color:#dce8fa !important;
 }
+
+
+/* ЄДИНА ТЕМНА ТЕМА AI STUDIO: усі кнопки та всі внутрішні панелі */
+.ais-app button,
+.ais-app button.ais-primary,
+.ais-app button.ais-secondary,
+.ais-app .ais-tools>button,
+.ais-app .ais-top-right>button,
+.ais-app .ais-photo-studio button,
+.ais-app .ais-inline-candidate-editor button,
+.ais-app .ais-image-actions button,
+.ais-app .ais-image-card button,
+.ais-app .ais-background-results>button,
+.ais-app .ais-ai-variant button{
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.32) !important;
+  box-shadow:none !important;
+}
+.ais-app button:hover:not(:disabled){
+  background:#29466c !important;
+  background-color:#29466c !important;
+  color:#ffffff !important;
+  border-color:rgba(140,234,255,.58) !important;
+}
+.ais-app button:disabled{opacity:.58}
+.ais-app button svg{
+  background:transparent !important;
+  color:#8ceaff !important;
+  stroke:currentColor !important;
+}
+.ais-app :is(
+  .ais-stats article,.ais-card,.ais-intro>span,.ais-inline-settings,
+  .ais-empty,.ais-image-card,.ais-projects article,.ais-seo-toolbar,
+  .ais-image-actions,.ais-final-preview,.ais-photo-studio,
+  .ais-photo-preview,.ais-photo-control-card,.ais-ai-gallery,
+  .ais-ai-variant,.ais-background-tools,.ais-inline-candidate-editor,
+  .ais-image-warning,.ais-safe,.ais-projects,.ais-modal,.ais-dialog,
+  .ais-popover,.ais-dropdown,.ais-panel,.ais-result-card
+){
+  background:#14243d !important;
+  background-color:#14243d !important;
+  background-image:none !important;
+  border-color:rgba(151,181,225,.26) !important;
+  color:#edf4ff !important;
+}
+.ais-app :is(.ais-card,.ais-empty,.ais-projects article,.ais-seo-toolbar,
+  .ais-image-actions,.ais-final-preview,.ais-photo-studio,.ais-photo-preview,
+  .ais-photo-control-card,.ais-ai-gallery,.ais-ai-variant,.ais-background-tools,
+  .ais-inline-candidate-editor,.ais-image-warning,.ais-safe,.ais-panel,
+  .ais-result-card) :is(h1,h2,h3,h4,b,strong,label,p,small,span,em){
+  color:#dce8fa !important;
+}
