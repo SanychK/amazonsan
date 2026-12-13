@@ -513,3 +513,32 @@
   stroke:currentColor !important;
   background:transparent !important;
 }
+
+
+/* Завершальний аудит: жодних випадкових білих панелей у AI/Фото студії */
+.ais-app :is(
+  .ais-next,.ais-summary,.ais-prose,.ais-photo-message,.ais-photo-error,
+  .ais-error,.ais-final-status,.ais-image-pick>em,.ais-open-projects,
+  .ais-photo-search-field,.ais-photo-search-field input,.ais-background-tools>label input,
+  .ais-photo-control-card input:not([type="checkbox"]):not([type="range"]),
+  .ais-fields input,.ais-fields textarea,.ais-inline-settings select
+){
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.32) !important;
+}
+.ais-app :is(
+  .ais-next,.ais-summary,.ais-prose,.ais-photo-message,.ais-photo-error,
+  .ais-error,.ais-final-status,.ais-image-pick>em
+) :is(b,strong,p,span,small,label){
+  color:#edf4ff !important;
+}
+.ais-app :is(input,select,textarea):not([type="checkbox"]):not([type="range"]){
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.32) !important;
+}
+.ais-app :is(input,textarea)::placeholder{color:#a9bad5 !important;opacity:1 !important}
