@@ -58,10 +58,20 @@ const searchableProductText = product => [
   product?.model,
   product?.sku
 ].filter(Boolean).join(' ')
+const SEARCH_SYNONYM_GROUPS = [
+  ['лампа', 'люстра', 'світильник', 'бра', 'нічник'],
+  ['плойка', 'стайлер', 'випрямляч'],
+  ['пилосос', 'порохотяг']
+].map(group => group.map(normalizeSearchText))
+
 const matchesProductSearch = (product, words) => {
   if (!words.length) return true
   const tokens = normalizeSearchText(searchableProductText(product)).split(/\s+/).filter(Boolean)
-  return words.every(word => tokens.some(token => token.startsWith(word)))
+  return words.every(word => {
+    const synonymGroup = SEARCH_SYNONYM_GROUPS.find(group => group.some(term => term === word || term.startsWith(word) || word.startsWith(term)))
+    const candidates = synonymGroup || [word]
+    return tokens.some(token => candidates.some(candidate => token.startsWith(candidate)))
+  })
 }
 const categoryIcons = {
   'Електроніка': Smartphone,
