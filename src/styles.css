@@ -2573,19 +2573,19 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
 .review-admin-published-title{margin-top:28px!important}
 
 
-/* AMAZONSAN — попередній світлий фон сайту та комфортний контраст */
+/* AMAZONSAN — повернення темно-синього фону сайту */
 :root{
-  color-scheme:light !important;
-  --fd-bg:#f7f9fc;
+  color-scheme:dark !important;
+  --fd-bg:#080d1c;
   --fd-panel:#ffffff;
   --fd-line:#e1e8f1;
 }
 html,body{
-  background:#f1f5fa !important;
+  background:#080d1c !important;
   color:#172033 !important;
 }
 body{
-  background:linear-gradient(180deg,#f7f9fc 0%,#edf2f8 100%) !important;
+  background:radial-gradient(ellipse at 72% -15%,rgba(79,89,190,.22),transparent 38%),#080d1c !important;
 }
 .app-shell{
   background:transparent !important;
