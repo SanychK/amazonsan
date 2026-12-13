@@ -3537,3 +3537,15 @@ p.inquiry-note.product-contact-hint{
   color:#edf4ff !important;
   -webkit-text-fill-color:#edf4ff !important;
 }
+
+
+/* Яскравіший акцентний бейдж знижки на картці товару */
+.app-shell .product-card .product-image > .tag.sale,
+.app-shell .future-product .product-image > .tag.sale{
+  background:#e11d48 !important;
+  background-color:#e11d48 !important;
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  border:1px solid #ff7895 !important;
+  box-shadow:0 3px 14px rgba(225,29,72,.48) !important;
+}
