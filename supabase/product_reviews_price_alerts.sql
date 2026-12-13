@@ -26,6 +26,7 @@ create policy "admins delete reviews" on public.product_reviews
 for delete to authenticated using (public.is_admin());
 
 -- Підписка на зниження ціни доступна авторизованому користувачу.
+alter table public.product_alerts enable row level security;
 alter table public.product_alerts
   add column if not exists user_id uuid references auth.users(id) on delete cascade;
 
@@ -46,7 +47,7 @@ with check (
 );
 
 -- Remove broad default grants, then allow only account-UI operations.
-revoke all on public.product_alerts from anon, authenticated;
+revoke all on public.product_alerts from public, anon, authenticated;
 grant select, insert, delete on public.product_alerts to authenticated;
 
 drop policy if exists "users read own price alerts" on public.product_alerts;
@@ -73,7 +74,7 @@ create index if not exists product_price_notifications_user_created_idx
 on public.product_price_notifications (user_id, created_at desc);
 
 alter table public.product_price_notifications enable row level security;
-revoke all on public.product_price_notifications from anon, authenticated;
+revoke all on public.product_price_notifications from public, anon, authenticated;
 grant select on public.product_price_notifications to authenticated;
 grant update (is_read) on public.product_price_notifications to authenticated;
 
