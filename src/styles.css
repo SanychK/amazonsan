@@ -3437,3 +3437,24 @@ p.inquiry-note.product-contact-hint{
   background:#29466c !important;
   color:#ffffff !important;
 }
+
+
+/* Блок «Знаходь цікаве» внизу бічного меню — темна тема */
+.app-shell .sidebar-bottom .mini-note{
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+  border:1px solid rgba(140,234,255,.22) !important;
+  box-shadow:none !important;
+}
+.app-shell .sidebar-bottom .mini-note b,
+.app-shell .sidebar-bottom .mini-note p,
+.app-shell .sidebar-bottom .mini-note svg{
+  color:#f3f6ff !important;
+  -webkit-text-fill-color:#f3f6ff !important;
+}
+.app-shell .sidebar-bottom{
+  border-top-color:rgba(151,181,225,.22) !important;
+  color:#9fb2ce !important;
+}
