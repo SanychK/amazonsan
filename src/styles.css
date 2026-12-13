@@ -2775,3 +2775,30 @@ footer .footer-brand{color:#263750 !important}
 .admin-settings-modal .icon-btn{
   color:#dceaff !important;
 }
+
+
+/* Особистий кабінет — той самий темний фон, що й основний сайт */
+.account-page{
+  background:linear-gradient(155deg,#172844 0%,#0b172a 100%) !important;
+  border:1px solid rgba(143,179,239,.24) !important;
+  color:#edf4ff !important;
+  box-shadow:0 18px 60px rgba(0,0,0,.28) !important;
+}
+.account-page h1,
+.account-page h2,
+.account-page h3,
+.account-page p,
+.account-page .eyebrow{
+  color:#edf4ff !important;
+}
+.account-page .account-card{
+  background:#111e36 !important;
+  border-color:rgba(143,179,239,.22) !important;
+}
+.account-page .account-card h3{color:#f1f6ff !important}
+.account-page .account-card p{color:#a8bad8 !important}
+.account-page .account-actions .btn.secondary{
+  background:#1b2a47 !important;
+  color:#dceaff !important;
+  border:1px solid rgba(143,179,239,.24) !important;
+}
