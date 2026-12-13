@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestGet } from "../functions/product/[id].js";
+
+const productId = "529f561f-1558-484c-bff3-95ca665915d1";
+const env = {
+  SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
+  SITE_URL: "https://amazonsan.pages.dev",
+  ASSETS: {
+    fetch: async () => new Response(`<!doctype html>
+<html lang="uk">
+<head>
+<title>AMAZONSAN — каталог товарів з Amazon</title>
+<meta name="description" content="Каталог товарів">
+<link rel="canonical" href="https://amazonsan.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AMAZONSAN">
+<meta property="og:description" content="Каталог товарів">
+<meta property="og:url" content="https://amazonsan.pages.dev/">
+<meta property="og:image" content="https://amazonsan.pages.dev/favicon.svg">
+</head>
+<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+</html>`, { status: 200 })
+  }
+};
+
+test("product route returns crawlable product metadata and safe fallback content", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const endpoint = new URL(url);
+    assert.equal(endpoint.pathname, "/rest/v1/products");
+    assert.equal(endpoint.searchParams.get("id"), `eq.${productId}`);
+    assert.equal(endpoint.searchParams.get("status"), "eq.published");
+    assert.equal(options.headers.apikey, "test-anon-key");
+    return new Response(JSON.stringify([{
+      id: productId,
+      title: "Навушники Sony & Friends",
+      brand: "Sony",
+      model: "WH-1000XM",
+      category: "Електроніка",
+      subcategory: "Телевізори та аудіо",
+      description: "Опис товару з характеристиками.",
+      specs: ["Потужність: 5 Вт", "<script>alert(1)</script>"],
+      image_url: "https://cdn.example.com/sony.jpg",
+      sku: "SONY-123",
+      price_uah: 4999,
+      status: "published"
+    }]), { status: 200 });
+  };
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
+    assert.match(html, /<title>Навушники Sony &amp; Friends — AMAZONSAN<\/title>/);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\.pages\\.dev/product/${productId}">`));
+    assert.match(html, /<meta property="og:type" content="product">/);
+    assert.match(html, /<h1>Навушники Sony &amp; Friends<\/h1>/);
+    assert.match(html, /Потужність: 5 Вт/);
+    assert.match(html, /"@type":"WebPage"/);
+    assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("product route returns 404 for an invalid product identifier without querying Supabase", async () => {
+  const response = await onRequestGet({
+    request: new Request("https://amazonsan.pages.dev/product/not-a-product"),
+    params: { id: "not-a-product" },
+    env
+  });
+  assert.equal(response.status, 404);
+  assert.match(await response.text(), /Товар не знайдено/);
+});
+
+test("product route does not expose unpublished products", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("[]", { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    assert.equal(response.status, 404);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("product route reports missing database configuration", async () => {
+  const response = await onRequestGet({
+    request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+    params: { id: productId },
+    env: {}
+  });
+  assert.equal(response.status, 500);
+});
