@@ -391,3 +391,20 @@
 .ais-app .ais-photo-error{background:#492535 !important;color:#ffdce5 !important}
 .ais-app .ais-photo-good{color:#8ce6c8 !important}
 .ais-app .ais-photo-reset{color:#8ceaff !important}
+
+
+/* Іконки дій Фотостудії — без білих підкладок, з виразним контрастом */
+.ais-app .ais-photo-studio button svg,
+.ais-app .ais-inline-candidate-editor button svg{
+  display:inline-block !important;
+  flex:0 0 auto;
+  background:transparent !important;
+  background-color:transparent !important;
+  color:#8ceaff !important;
+  stroke:currentColor !important;
+  fill:none !important;
+}
+.ais-app .ais-photo-studio .ais-primary svg,
+.ais-app .ais-inline-candidate-editor .ais-primary svg{
+  color:#ffffff !important;
+}
