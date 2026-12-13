@@ -2734,3 +2734,44 @@ footer .footer-brand{color:#263750 !important}
 .modal .price-notification-item p{color:#d0dcef !important}
 .modal .price-notification-item p strong{color:#83e8c5 !important}
 .modal .price-notification-item p del{color:#9aaac4 !important}
+
+
+/* Адмін-налаштування: темний фон сайту та контрастний текст */
+.admin-settings-overlay{
+  background:rgba(2,7,16,.86) !important;
+  backdrop-filter:blur(9px);
+}
+.admin-settings-modal{
+  background:linear-gradient(155deg,#172844 0%,#0b172a 100%) !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(143,179,239,.28) !important;
+}
+.admin-settings-modal .modal-head h2,
+.admin-settings-modal p,
+.admin-settings-modal p b,
+.admin-settings-modal .feature-switches label,
+.admin-settings-modal .icon-preview,
+.admin-settings-modal .muted{
+  color:#edf4ff !important;
+}
+.admin-settings-modal .feature-switches{
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(143,179,239,.16);
+  border-radius:12px;
+  padding:14px;
+}
+.admin-settings-modal .feature-switches input{
+  accent-color:#36c7e8;
+}
+.admin-settings-modal .upload-label{
+  background:#1b304e !important;
+  color:#dceaff !important;
+  border:1px dashed rgba(143,179,239,.45) !important;
+}
+.admin-settings-modal .icon-preview img{
+  background:#0b1528;
+  border-color:rgba(143,179,239,.3);
+}
+.admin-settings-modal .icon-btn{
+  color:#dceaff !important;
+}
