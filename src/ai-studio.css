@@ -346,3 +346,48 @@
   .ais-image-grid>.ais-inline-candidate-editor .ais-photo-layout,
   .ais-image-grid>.ais-inline-candidate-editor .ais-photo-controls{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Photo Studio: єдина темно-синя поверхня в усіх панелях та вкладених вікнах */
+.ais-app .ais-photo-studio,
+.ais-app .ais-inline-candidate-editor,
+.ais-app .ais-photo-preview,
+.ais-app .ais-photo-control-card,
+.ais-app .ais-photo-canvas-wrap,
+.ais-app .ais-photo-upload,
+.ais-app .ais-photo-downloads,
+.ais-app .ais-photo-controls,
+.ais-app .ais-background-tools,
+.ais-app .ais-background-results > button,
+.ais-app .ais-image-card,
+.ais-app .ais-image-card > section,
+.ais-app .ais-image-card > div,
+.ais-app .ais-image-pick,
+.ais-app .ais-ai-gallery,
+.ais-app .ais-ai-gallery-grid,
+.ais-app .ais-ai-variant,
+.ais-app .ais-final-preview,
+.ais-app .ais-final-body,
+.ais-app .ais-final-gallery img{
+  background:#14243d !important;
+  background-image:none !important;
+  border-color:rgba(151,181,225,.24) !important;
+  color:#edf4ff !important;
+}
+.ais-app .ais-photo-studio :is(h1,h2,h3,h4,b,strong,label,span,p,small,em),
+.ais-app .ais-inline-candidate-editor :is(h1,h2,h3,h4,b,strong,label,span,p,small,em),
+.ais-app .ais-background-tools :is(b,label,small),
+.ais-app .ais-background-results span,
+.ais-app .ais-image-card :is(b,small,label){
+  color:#dce8fa !important;
+}
+.ais-app .ais-photo-studio :is(input:not([type=checkbox]):not([type=range]),select,textarea),
+.ais-app .ais-background-tools input{
+  background:#14243d !important;
+  color:#f1f6ff !important;
+  border-color:rgba(151,181,225,.3) !important;
+}
+.ais-app .ais-photo-message{background:#173c43 !important;color:#c9fff0 !important}
+.ais-app .ais-photo-error{background:#492535 !important;color:#ffdce5 !important}
+.ais-app .ais-photo-good{color:#8ce6c8 !important}
+.ais-app .ais-photo-reset{color:#8ceaff !important}
