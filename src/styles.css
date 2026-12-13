@@ -2581,11 +2581,11 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   --fd-line:#e1e8f1;
 }
 html,body{
-  background:#f1f5fa !important;
+  background:#eaf0f6 !important;
   color:#172033 !important;
 }
 body{
-  background:linear-gradient(180deg,#f7f9fc 0%,#edf2f8 100%) !important;
+  background:linear-gradient(180deg,#eef2f7 0%,#e8eef5 100%) !important;
 }
 .app-shell{
   background:transparent !important;
