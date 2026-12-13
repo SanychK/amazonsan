@@ -22,7 +22,7 @@ const safeHttpUrl = value => {
 
 const fetchPublishedProducts = async env => {
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
-  const supabaseKey = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+  const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return [];
 
   let endpoint;
