@@ -3276,3 +3276,141 @@ p.inquiry-note.product-contact-hint{
   color:#f3f6ff !important;
   -webkit-text-fill-color:#f3f6ff !important;
 }
+
+
+/* ЄДИНА ТЕМНО-СИНЯ ТЕМА ОСНОВНОГО САЙТУ — усі інтерфейсні поверхні */
+.app-shell,
+.app-shell .topbar,
+.app-shell .top-inner,
+.app-shell .layout,
+.app-shell .main,
+.app-shell .sidebar,
+.app-shell .catalog-section,
+.app-shell .account-page,
+.app-shell .account-card,
+.app-shell .admin-bar,
+.app-shell .modal,
+.app-shell .product-card,
+.app-shell .future-product,
+.app-shell .product-info,
+.app-shell .inquiry-guidance,
+.app-shell .setup-warning,
+.app-shell .quick-stats div,
+.app-shell .mini-note,
+.app-shell .brand-tile,
+.app-shell .filter-panel,
+.app-shell .compare-panel,
+.app-shell .wishlist-panel,
+.app-shell .detail-actions,
+.app-shell .section-card,
+.app-shell .content-card {
+  background-color:#14243d !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.25) !important;
+}
+.app-shell .topbar {
+  background:#080d1c !important;
+  border-bottom:1px solid rgba(151,181,225,.22) !important;
+}
+.app-shell .searchbox,
+.app-shell .filters select,
+.app-shell .filter-btn,
+.app-shell .account-btn,
+.app-shell .btn.secondary,
+.app-shell .google-btn,
+.app-shell .arrow-btn,
+.app-shell .fav-btn,
+.app-shell .compare-toggle,
+.app-shell .brand-tile,
+.app-shell .modal input,
+.app-shell .modal select,
+.app-shell .modal textarea,
+.app-shell input:not([type="checkbox"]):not([type="radio"]),
+.app-shell select,
+.app-shell textarea {
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.32) !important;
+}
+.app-shell :is(h1,h2,h3,h4,b,strong,label,p,small,span,em,li,dt,dd,th,td),
+.app-shell .section-head h2,
+.app-shell .product-info,
+.app-shell .product-category,
+.app-shell .product-bottom small,
+.app-shell .detail-grid p,
+.app-shell .detail-price small,
+.app-shell .spec-list,
+.app-shell .account-page h1,
+.app-shell .account-card h3,
+.app-shell .account-card p,
+.app-shell .modal label,
+.app-shell .modal-head,
+.app-shell .modal-head .eyebrow,
+.app-shell footer,
+.app-shell footer .footer-brand,
+.app-shell footer button,
+.app-shell footer small {
+  color:#dce8fa !important;
+}
+.app-shell input::placeholder,
+.app-shell textarea::placeholder,
+.app-shell .searchbox input::placeholder {
+  color:#9fb2ce !important;
+  opacity:1 !important;
+}
+.app-shell .product-contact-hint,
+.app-shell .inquiry-note,
+.app-shell .inquiry-guidance {
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+  border-color:rgba(140,234,255,.22) !important;
+}
+.app-shell .product-contact-hint *,
+.app-shell .inquiry-guidance *,
+.app-shell .inquiry-note * {
+  background:transparent !important;
+  color:#f3f6ff !important;
+  -webkit-text-fill-color:#f3f6ff !important;
+}
+.app-shell :is(.account-btn,.btn.secondary,.google-btn,.filter-btn,.compare-toggle,.arrow-btn,.fav-btn,.brand-tile):hover {
+  background:#29466c !important;
+  background-color:#29466c !important;
+  color:#ffffff !important;
+}
+.app-shell .btn.primary {
+  color:#ffffff !important;
+}
+.app-shell .modal,
+.app-shell .detail-modal {
+  background:#14243d !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+}
+.app-shell .modal-actions button,
+.app-shell .detail-actions button {
+  color:#edf4ff !important;
+}
+.app-shell .sidebar .cat-link,
+.app-shell .sidebar .subcats button,
+.app-shell .sidebar-bottom {
+  color:#b8c9e2 !important;
+}
+.app-shell .sidebar .cat-link:hover,
+.app-shell .sidebar .cat-link.selected,
+.app-shell .sidebar .subcats button:hover,
+.app-shell .sidebar .subcats button.sub-active,
+.app-shell .active-filter {
+  background:#203958 !important;
+  color:#f3f6ff !important;
+}
+/* Не затемню фотографії, зображення товарів, прозорість та робочу область полотна. */
+.app-shell .product-image,
+.app-shell .detail-image,
+.app-shell .image-placeholder {
+  background-color:#101d31 !important;
+}
