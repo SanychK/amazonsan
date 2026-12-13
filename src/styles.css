@@ -3458,3 +3458,27 @@ p.inquiry-note.product-contact-hint{
   border-top-color:rgba(151,181,225,.22) !important;
   color:#9fb2ce !important;
 }
+
+
+/* Кнопки «Сповіщення» та «Звернення» у шапці — без білого фону */
+.app-shell .top-actions .notification-btn,
+.app-shell .top-actions .notification-btn:focus,
+.app-shell .top-actions .notification-btn:focus-visible{
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+  box-shadow:none !important;
+}
+.app-shell .top-actions .notification-btn:hover,
+.app-shell .top-actions .notification-btn.has-unread{
+  background:#29466c !important;
+  background-color:#29466c !important;
+  color:#ffffff !important;
+  border-color:rgba(140,234,255,.58) !important;
+}
+.app-shell .top-actions .notification-btn svg{
+  color:#8ceaff !important;
+  stroke:currentColor !important;
+}
