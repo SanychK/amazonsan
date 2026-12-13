@@ -34,6 +34,9 @@ create index if not exists analytics_events_name_created_idx
 create index if not exists analytics_events_category_created_idx
   on public.analytics_events (category, created_at desc)
   where category is not null;
+create index if not exists analytics_events_campaign_clicks_idx
+  on public.analytics_events (campaign_id, created_at desc)
+  where campaign_id is not null and event_name in ('outbound_click','affiliate_click');
 
 alter table public.analytics_events enable row level security;
 -- Explicitly remove direct table access as well as relying on RLS with no policies.
@@ -124,6 +127,7 @@ begin
     'product_views', count(*) filter (where event_name = 'product_view'),
     'outbound_clicks', count(*) filter (where event_name in ('outbound_click','affiliate_click')),
     'affiliate_clicks', count(*) filter (where event_name = 'affiliate_click'),
+    'campaign_clicks', count(*) filter (where campaign_id is not null and event_name in ('outbound_click','affiliate_click')),
     'ad_impressions', count(*) filter (where event_name = 'ad_impression'),
     'ad_clicks', count(*) filter (where event_name = 'ad_click'),
     'active_minutes', round(coalesce(sum(active_seconds) filter (where event_name = 'engagement'), 0)::numeric / 60, 1),
@@ -141,6 +145,19 @@ begin
             from public.analytics_events
             where created_at >= now() - make_interval(days => v_days) and category is not null
             group by category order by total desc limit 8) q
+    ), '[]'::jsonb),
+    'top_campaigns', coalesce((
+      select jsonb_agg(jsonb_build_object('campaign_id', q.campaign_id, 'title', q.title, 'clicks', q.total))
+      from (
+        select e.campaign_id, c.title, count(*) as total
+        from public.analytics_events e
+        join public.promo_campaigns c on c.id = e.campaign_id
+        where e.created_at >= now() - make_interval(days => v_days)
+          and e.event_name in ('outbound_click','affiliate_click')
+          and e.campaign_id is not null
+        group by e.campaign_id, c.title
+        order by total desc limit 8
+      ) q
     ), '[]'::jsonb),
     'daily', coalesce((
       select jsonb_agg(jsonb_build_object('date', q.day, 'views', q.views, 'visitors', q.visitors) order by q.day)
