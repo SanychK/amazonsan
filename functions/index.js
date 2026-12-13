@@ -130,7 +130,7 @@ export async function onRequestGet({ request, env }) {
 
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
     /<link\s+rel=["']canonical["'][^>]*>/i,
     `<link rel="canonical" href="${SITE_URL}/">`
