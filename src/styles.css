@@ -2571,3 +2571,55 @@ footer .footer-brand{display:flex;align-items:center;justify-content:center;gap:
   pointer-events:none!important;
 }
 .review-admin-published-title{margin-top:28px!important}
+
+
+/* AMAZONSAN — світліший фон сайту та комфортний контраст */
+:root{
+  color-scheme:light !important;
+  --fd-bg:#f3f6fb;
+  --fd-panel:#ffffff;
+  --fd-line:#e1e8f1;
+}
+html,body{
+  background:#f1f5fa !important;
+  color:#172033 !important;
+}
+body{
+  background:linear-gradient(180deg,#f7f9fc 0%,#edf2f8 100%) !important;
+}
+.app-shell{
+  background:transparent !important;
+  color:#172033 !important;
+}
+.topbar{
+  background:rgba(255,255,255,.96) !important;
+  border-bottom:1px solid #e3e9f1 !important;
+  box-shadow:0 4px 18px rgba(25,45,75,.045) !important;
+}
+.brand{color:#172033 !important}
+.brand small{color:#77849a !important}
+.layout{background:transparent !important}
+.sidebar,
+.catalog-section,
+.account-page{
+  background:#ffffff !important;
+  border:1px solid #e1e8f1 !important;
+  box-shadow:0 8px 28px rgba(25,45,75,.055) !important;
+  color:#172033 !important;
+}
+.side-head{color:#748198 !important}
+.cat-link{color:#46546b !important}
+.cat-link:hover,.cat-link.selected{
+  background:#edf3ff !important;
+  color:#3659a8 !important;
+}
+.subcats button{color:#65738a !important}
+.subcats button:hover,.subcats button.sub-active{
+  color:#3659a8 !important;
+  background:#f2f6ff !important;
+}
+.sidebar-bottom{color:#8490a3 !important}
+.mini-note{background:#f2f6ff !important;color:#4059a5 !important}
+.mini-note p{color:#65738a !important}
+footer{color:#77849a !important}
+footer .footer-brand{color:#263750 !important}
