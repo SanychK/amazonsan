@@ -108,7 +108,7 @@ export function startAnalytics() {
       try {
         const url = new URL(link.href, window.location.href)
         if (url.origin !== window.location.origin) {
-          send(/(^|\\.)amazon\\./i.test(url.hostname) || url.hostname === 'amzn.to' ? 'affiliate_click' : 'outbound_click', campaignExtra)
+          send(/(^|\.)amazon\./i.test(url.hostname) || url.hostname === 'amzn.to' ? 'affiliate_click' : 'outbound_click', campaignExtra)
         }
       } catch {}
     }
