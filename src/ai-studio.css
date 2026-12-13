@@ -429,3 +429,16 @@
   color:#ffffff !important;
 }
 .ais-app .ais-top-right>button:not(.ais-open-projects):disabled{opacity:.55}
+
+
+/* Photo Studio: темна панель лічильника вибраних фото */
+.ais-app .ais-image-actions{
+  background:#14243d !important;
+  background-image:none !important;
+  border-color:rgba(151,181,225,.24) !important;
+  color:#dce8fa !important;
+}
+.ais-app .ais-image-actions>span,
+.ais-app .ais-image-actions>span b{
+  color:#dce8fa !important;
+}
