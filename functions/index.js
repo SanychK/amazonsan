@@ -77,8 +77,9 @@ export async function onRequestGet({ request, env }) {
   }
 
   const products = await fetchPublishedProducts(env);
+  const title = "Товари з Amazon в Україні — каталог AMAZONSAN (Амазонсан)";
   const description =
-    "Амазонсан (AMAZONSAN) — незалежний український каталог товарів з Amazon. Переглядайте товари, знайомтеся з описами й характеристиками та надсилайте власнику запити щодо потрібних позицій.";
+    "Товари з Amazon в Україні в каталозі AMAZONSAN (Амазонсан): електроніка, техніка, товари для дому, одяг, аксесуари, інструменти, спорт та інші категорії. Переглядайте описи й характеристики та звертайтеся щодо товарів.";
 
   // Keep visible homepage content owned by the React app; this function adds crawlable metadata only.
   const schema = {
@@ -103,13 +104,13 @@ export async function onRequestGet({ request, env }) {
       {
         "@type": "ItemList",
         "@id": `${SITE_URL}/#categories`,
-        name: "Категорії товарів каталогу AMAZONSAN",
+        name: "Каталог товарів з Amazon в Україні — категорії AMAZONSAN",
         numberOfItems: categories.length,
         itemListElement: categories.map((category, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: category.name,
-          description: category.subs.join(", ")
+          description: `${category.name}: ${category.subs.join(", ")}. Категорія товарів у каталозі AMAZONSAN з Amazon.`
         }))
       },
       ...(products.length ? [{
@@ -129,6 +130,7 @@ export async function onRequestGet({ request, env }) {
 
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
+  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
     /<link\s+rel=["']canonical["'][^>]*>/i,
     `<link rel="canonical" href="${SITE_URL}/">`
