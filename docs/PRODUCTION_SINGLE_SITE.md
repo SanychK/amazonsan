@@ -100,3 +100,12 @@ Pages Functions уже обробляють:
 ## Відкат
 
 Якщо production перевірка не пройшла, не продовжувати запуск: повернути попередній успішний Pages deployment або зробити revert проблемного commit. Не видаляти Supabase таблиці, Workers, bindings чи GitHub branches як спосіб «очищення» без окремого аналізу залежностей.
+
+
+## GitHub і відкриті зміни
+
+- Поточна `main` — production source of truth. На момент аудиту branch protection для `main` не ввімкнений; після запуску бажано вимагати Pull Request і успішні CI checks перед злиттям.
+- GitHub Actions workflow `.github/workflows/ai-studio-build.yml` запускає `npm test` і `npm run build`. Він не є окремим deploy-механізмом Cloudflare Pages.
+- PR #14 містить корисні фільтри й покращення, але також додає `wrangler.jsonc`, `worker/index.js` та переводить інструкції з Pages на Workers Static Assets. Його не можна зливати цілком для цільової схеми Pages.
+- PR #16 — окремий напрям монетизації/аналітики з новою SQL-схемою; не включати до передзапускового об'єднання.
+- Потрібні зміни з PR #14 слід переносити вибірково в окрему гілку від актуальної `main`, не замінюючи весь застосунок і не змінюючи hosting architecture.
