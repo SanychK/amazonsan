@@ -44,6 +44,7 @@ export default function AnalyticsDashboard({supabase, onBack}) {
         {metric('Перегляди товарів',number(data.product_views),'Product views')}
         {metric('Переходи назовні',number(data.outbound_clicks),'Зовнішні та партнерські')}
         {metric('Партнерські кліки',number(data.affiliate_clicks),'Переходи на Amazon та інші партнерські сайти')}
+        {metric('Кліки по кампаніях',number(data.campaign_clicks),'Переходи з конкретних партнерських пропозицій')}
         {metric('Активний час',number(data.active_minutes) + ' хв','Оцінка активності, не тариф для оплати')}
         {metric('Середній активний інтервал',number(data.average_active_seconds) + ' с','За зафіксованими інтервалами')}
         {metric('Рекламні покази',number(data.ad_impressions),'Поки 0: рекламні місця ще не підключені')}
@@ -68,6 +69,9 @@ export default function AnalyticsDashboard({supabase, onBack}) {
         </div>
         <div><h2>Інтерес до категорій</h2>
           {data.top_categories?.length ? data.top_categories.map(item=><div key={item.category} style={{display:'flex',justifyContent:'space-between',gap:12,padding:'9px 0',borderBottom:'1px solid var(--line, #e5e7eb)'}}><span>{item.category}</span><b>{number(item.events)}</b></div>) : <p>Поки немає даних.</p>}
+        </div>
+        <div><h2>Партнерські кампанії</h2>
+          {data.top_campaigns?.length ? data.top_campaigns.map(item=><div key={item.campaign_id} style={{display:'flex',justifyContent:'space-between',gap:12,padding:'9px 0',borderBottom:'1px solid var(--line, #e5e7eb)'}}><span style={{overflowWrap:'anywhere'}}>{item.title}</span><b>{number(item.clicks)}</b></div>) : <p>Поки немає переходів із кампаній.</p>}
         </div>
       </div>
       <p style={{marginTop:20,fontSize:13,color:'var(--muted, #667085)'}}>Клієнтські події — аналітика, а не підтвердження оплачуваних показів або кліків. Фінансовий облік рекламних кампаній потребуватиме серверної верифікації та захисту від недійсного трафіку.</p>
