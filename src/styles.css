@@ -3184,3 +3184,27 @@ footer .footer-brand{color:#263750 !important}
   color:#f1f6ff !important;
   -webkit-text-fill-color:#f1f6ff !important;
 }
+
+
+/* AI Studio home dashboard — темний фон усього блоку показників */
+.ais-app .ais-work .ais-stats{
+  background:linear-gradient(145deg,#172a47 0%,#0c172a 100%) !important;
+  border:1px solid rgba(151,181,225,.24) !important;
+  border-radius:16px !important;
+  padding:12px !important;
+  color:#edf4ff !important;
+}
+.ais-app .ais-work .ais-stats > article{
+  background:linear-gradient(145deg,#203958 0%,#142640 100%) !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+  border-radius:12px !important;
+  color:#edf4ff !important;
+}
+.ais-app .ais-work .ais-stats > article small{
+  color:#b8c9e2 !important;
+}
+.ais-app .ais-work .ais-stats > article b{
+  background:transparent !important;
+  color:#f5f8ff !important;
+  -webkit-text-fill-color:#f5f8ff !important;
+}
