@@ -3254,3 +3254,25 @@ footer .footer-brand{color:#263750 !important}
   background-image:none !important;
   color:#f3f6ff !important;
 }
+
+
+/* Підказка на картках товарів — єдиний темно-синій фон сайту */
+.product-contact-hint,
+p.inquiry-note.product-contact-hint{
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+  border:1px solid rgba(140,234,255,.2) !important;
+  border-radius:10px !important;
+  padding:10px 12px !important;
+  box-shadow:none !important;
+  -webkit-text-fill-color:#f3f6ff !important;
+}
+.product-contact-hint *{
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  color:#f3f6ff !important;
+  -webkit-text-fill-color:#f3f6ff !important;
+}
