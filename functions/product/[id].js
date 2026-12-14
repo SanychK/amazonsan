@@ -65,7 +65,7 @@ export async function onRequestGet({ request, params, env }) {
     product.description || (title + " — товар у категорії " + (product.category || "каталогу") + " AMAZONSAN.")
   );
   const description = rawDescription
-    .replace(/Підк\s+Каталог товар\.?\s*$/i, "")
+    .replace(/\s*Підк\s+Каталог товар(?:ів)?\b[\s\S]*$/i, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 220);
