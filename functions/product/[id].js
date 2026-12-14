@@ -79,11 +79,46 @@ export async function onRequestGet({ request, params, env }) {
     ? product.specs
     : [];
 
+  const numericPrice = Number(product.price_uah);
+  const hasPrice = product.price_uah !== null &&
+    product.price_uah !== undefined &&
+    product.price_uah !== "" &&
+    Number.isFinite(numericPrice) &&
+    numericPrice > 0;
+  const availability = product.stock_status === "out_of_stock"
+    ? "https://schema.org/OutOfStock"
+    : "https://schema.org/InStock";
+
+  const productSchema = {
+    "@type": "Product",
+    "@id": `${canonical}#product`,
+    name: title,
+    description: seoDescription,
+    url: canonical,
+    ...(image ? { image: [image] } : {}),
+    ...(String(product.brand || "").trim()
+      ? { brand: { "@type": "Brand", name: String(product.brand).trim() } }
+      : {}),
+    ...(String(product.sku || "").trim() ? { sku: String(product.sku).trim() } : {}),
+    ...(product.category ? { category: product.category } : {}),
+    ...(hasPrice ? {
+      offers: {
+        "@type": "Offer",
+        url: canonical,
+        price: numericPrice,
+        priceCurrency: "UAH",
+        availability
+      }
+    } : {})
+  };
+
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
+      productSchema,
       {
         "@type": "WebPage",
+        mainEntity: { "@id": `${canonical}#product` },
         "@id": `${canonical}#webpage`,
         name: title,
         description: seoDescription,
