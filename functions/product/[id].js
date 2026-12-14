@@ -182,20 +182,34 @@ export async function onRequestGet({ request, params, env }) {
     }
   };
 
+  const replaceNameMeta = (name, content) => {
+    const tag = `<meta name="${name}" content="${escapeHtml(content)}">`;
+    const pattern = new RegExp(
+      `<meta\\s+name=["']${name}["'][^>]*>`,
+      "i"
+    );
+
+    if (pattern.test(html)) {
+      html = html.replace(pattern, tag);
+    } else {
+      html = html.replace("</head>", `${tag}</head>`);
+    }
+  };
+
   replaceMeta("og:type", "product");
   replaceMeta("og:site_name", "AMAZONSAN");
   replaceMeta("og:locale", "uk_UA");
   replaceMeta("og:title", `${title} — AMAZONSAN`);
   replaceMeta("og:description", seoDescription);
   replaceMeta("og:url", canonical);
-  replaceMeta("twitter:card", "summary_large_image");
-  replaceMeta("twitter:title", `${title} — AMAZONSAN`);
-  replaceMeta("twitter:description", seoDescription);
-  replaceMeta("robots", "index,follow,max-image-preview:large");
+  replaceNameMeta("twitter:card", "summary_large_image");
+  replaceNameMeta("twitter:title", `${title} — AMAZONSAN`);
+  replaceNameMeta("twitter:description", seoDescription);
+  replaceNameMeta("robots", "index,follow,max-image-preview:large");
 
   if (image) {
     replaceMeta("og:image", image);
-    replaceMeta("twitter:image", image);
+    replaceNameMeta("twitter:image", image);
   }
 
   html = html.replace(
