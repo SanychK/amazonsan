@@ -145,7 +145,7 @@ ${uniqueEntries.map(entry => `  <url>
   if (cache) {
     try {
       const cacheHeaders = new Headers(response.headers);
-      cacheHeaders.set("Cache-Control", "public, max-age=0, s-maxage=86400");
+      cacheHeaders.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=60");
       await cache.put(cacheKey, new Response(xml, {
         status: 200,
         headers: cacheHeaders
