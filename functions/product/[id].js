@@ -72,7 +72,7 @@ export async function onRequestGet({ request, params, env }) {
   const seoDescriptionSource = `${title}${productContext ? ` — ${productContext}` : ""}. ${description}`;
   const seoDescription = seoDescriptionSource.length <= 300
     ? seoDescriptionSource
-    : seoDescriptionSource.slice(0, 300).replace(/\\s+\\S*$/, "").trim();
+    : seoDescriptionSource.slice(0, 300).replace(/\s+\S*$/, "").trim();
 
   const image = product.image_url || "";
   const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
