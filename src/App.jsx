@@ -619,7 +619,8 @@ const generateAiDescription = async () => {
 
   const sendInquiry=async()=>{
    if(!selected)return
-   if(!inquiryForm.name.trim()||!inquiryForm.contact.trim()){notify('Заповни ім’я та обов’язково номер телефону.');return}
+   const phoneDigits=inquiryForm.contact.replace(/\D/g,'')
+   if(!inquiryForm.name.trim()||phoneDigits.length<7||phoneDigits.length>15){notify('Заповни ім’я та введи номер телефону: від 7 до 15 цифр, у будь-якому форматі.');return}
    if(!configured){notify('Форма звернень запрацює після підключення Supabase.');return}
    setInquiryBusy(true)
    try{
