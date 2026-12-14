@@ -36,6 +36,7 @@ export async function onRequestPost({ request, env }) {
     const productTitle = clean(body.productTitle, 200);
     const customerName = clean(body.customerName, 100);
     const customerContact = clean(body.customerContact, 180);
+    const phoneDigits = customerContact.replace(/\D/g, "");
     const message = clean(body.message, 1000);
     const price = body.priceUah === null || body.priceUah === "" || body.priceUah === undefined
       ? null
@@ -45,10 +46,10 @@ export async function onRequestPost({ request, env }) {
       !/^[0-9a-f-]{36}$/i.test(productId) ||
       !productTitle ||
       !customerName ||
-      customerContact.length < 3 ||
+      phoneDigits.length < 7 || phoneDigits.length > 15 ||
       (price !== null && (!Number.isFinite(price) || price < 0))
     ) {
-      return json({ error: "Перевір назву товару, ім’я, контактні дані та ціну." }, 400);
+      return json({ error: "Перевір назву товару, ім’я, номер телефону (від 7 до 15 цифр) та ціну." }, 400);
     }
 
     // Save the inquiry first. The existing Supabase visitor INSERT policy remains in force.
