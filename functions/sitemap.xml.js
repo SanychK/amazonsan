@@ -9,16 +9,6 @@ const escapeXml = value =>
     '"': "&quot;"
   })[char]);
 
-const safeHttpUrl = value => {
-  if (!value) return "";
-  try {
-    const url = new URL(String(value));
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-  } catch {
-    return "";
-  }
-};
-
 const xmlResponse = (body, status = 200) =>
   new Response(body, {
     status,
@@ -87,7 +77,7 @@ export async function onRequestGet({ request, env }) {
 
   while (true) {
     const endpoint = new URL("/rest/v1/products", parsedSupabaseUrl);
-    endpoint.searchParams.set("select", "id,updated_at,title,image_url");
+    endpoint.searchParams.set("select", "id,updated_at");
     endpoint.searchParams.set("status", "eq.published");
     endpoint.searchParams.set("order", "id.asc");
     endpoint.searchParams.set("limit", String(PAGE_SIZE));
