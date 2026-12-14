@@ -76,36 +76,54 @@ export async function onRequestGet({ request, params, env }) {
 
   // AMAZONSAN is an inquiry-based catalog, not a checkout/merchant page.
   // Describe the product page without publishing a misleading commercial Offer.
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${canonical}#webpage`,
+  const productSchema = {
+    "@type": "Product",
+    "@id": `${canonical}#product`,
     name: title,
     description: seoDescription,
     url: canonical,
-    ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
-    mainEntity: {
-      "@type": "Thing",
-      name: title,
-      description: seoDescription,
-      ...(product.brand ? {
-        brand: {
-          "@type": "Brand",
-          name: product.brand
-        }
-      } : {}),
-      ...(product.model ? { model: product.model } : {}),
-      ...(product.category ? { category: product.category } : {}),
-      ...(product.sku ? { identifier: product.sku } : {}),
-      ...(image ? { image } : {}),
-      ...(specs.length ? {
-        additionalProperty: specs.map((value, index) => ({
-          "@type": "PropertyValue",
-          name: `Характеристика ${index + 1}`,
-          value
-        }))
-      } : {})
-    }
+    ...(image ? { image: [image] } : {}),
+    ...(product.brand ? {
+      brand: {
+        "@type": "Brand",
+        name: product.brand
+      }
+    } : {}),
+    ...(product.model ? { model: product.model } : {}),
+    ...(product.category ? { category: product.category } : {}),
+    ...(product.sku ? { sku: product.sku } : {}),
+    ...(specs.length ? {
+      additionalProperty: specs.map((value, index) => ({
+        "@type": "PropertyValue",
+        name: `Характеристика ${index + 1}`,
+        value: String(value)
+      }))
+    } : {})
+  };
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        name: title,
+        description: seoDescription,
+        url: canonical,
+        inLanguage: "uk",
+        ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
+        mainEntity: { "@id": `${canonical}#product` }
+      },
+      productSchema,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Головна", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Каталог товарів", item: `${siteUrl}/#catalog` },
+          { "@type": "ListItem", position: 3, name: title, item: canonical }
+        ]
+      }
+    ]
   };
 
   const fallback = `
@@ -142,7 +160,7 @@ export async function onRequestGet({ request, params, env }) {
 
   html = html.replace(
     /<meta\s+name="description"[\s\S]*?>/i,
-    `<meta name="description" content="${escapeHtml(description)}">`
+    `<meta name="description" content="${escapeHtml(seoDescription)}">`
   );
 
   html = html.replace(
@@ -165,12 +183,19 @@ export async function onRequestGet({ request, params, env }) {
   };
 
   replaceMeta("og:type", "product");
+  replaceMeta("og:site_name", "AMAZONSAN");
+  replaceMeta("og:locale", "uk_UA");
   replaceMeta("og:title", `${title} — AMAZONSAN`);
-  replaceMeta("og:description", description);
+  replaceMeta("og:description", seoDescription);
   replaceMeta("og:url", canonical);
+  replaceMeta("twitter:card", "summary_large_image");
+  replaceMeta("twitter:title", `${title} — AMAZONSAN`);
+  replaceMeta("twitter:description", seoDescription);
+  replaceMeta("robots", "index,follow,max-image-preview:large");
 
   if (image) {
     replaceMeta("og:image", image);
+    replaceMeta("twitter:image", image);
   }
 
   html = html.replace(
