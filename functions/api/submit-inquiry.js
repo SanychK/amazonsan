@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const body = await request.json();
-    if (clean(body.company, 160)) return json({ ok: true, emailSent: false });
+    if (clean(body.company, 160)) return json({ ok: true, emailSent: false, emailStatus: "filtered" });
 
     const productId = clean(body.productId, 36);
     const productTitle = clean(body.productTitle, 200);
@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || !env.ADMIN_NOTIFICATION_EMAIL) {
       console.error("AMAZONSAN email notification is not configured.");
-      return json({ ok: true, emailSent: false });
+      return json({ ok: true, emailSent: false, emailStatus: "not_configured" });
     }
 
     const formattedPrice = price === null
@@ -128,7 +128,7 @@ export async function onRequestPost({ request, env }) {
     if (!mailResponse.ok) {
       const mailError = await mailResponse.text().catch(() => "");
       console.error("AMAZONSAN inquiry email failed", mailError.slice(0, 700));
-      return json({ ok: true, emailSent: false });
+      return json({ ok: true, emailSent: false, emailStatus: "failed" });
     }
 
     return json({ ok: true, emailSent: true });
