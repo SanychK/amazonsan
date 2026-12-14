@@ -40,7 +40,7 @@ test("product route returns crawlable product metadata and safe fallback content
       model: "WH-1000XM",
       category: "Електроніка",
       subcategory: "Телевізори та аудіо",
-      description: "Опис товару з характеристиками.",
+      description: "Опис товару з характеристиками. Підк Каталог товарів",
       specs: ["Потужність: 5 Вт", "<script>alert(1)</script>"],
       image_url: "https://cdn.example.com/sony.jpg",
       sku: "SONY-123",
@@ -65,6 +65,8 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /<meta property="og:type" content="product">/);
     assert.match(html, /<h1>Навушники Sony &amp; Friends<\/h1>/);
     assert.match(html, /Наявність: В наявності/);
+    assert.match(html, /Опис товару з характеристиками/);
+    assert.doesNotMatch(html, /Підк Каталог товарів/);
     assert.match(html, /Потужність: 5 Вт/);
     assert.match(html, /"@type":"WebPage"/);
     assert.match(html, /"@type":"Product"/);
