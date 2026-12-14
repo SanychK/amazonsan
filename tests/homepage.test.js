@@ -21,7 +21,7 @@ const env = {
   }
 };
 
-test("homepage keeps SEO metadata and structured catalog data without a duplicate visible section", async () => {
+test("homepage exposes crawlable product links and structured catalog data", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     const endpoint = new URL(url);
@@ -60,10 +60,10 @@ test("homepage keeps SEO metadata and structured catalog data without a duplicat
     assert.match(response.headers.get("cache-control"), /no-store/);
     assert.match(html, /Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
     assert.match(html, /<meta name="description" content="Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
-    assert.match(html, /<div id="root"><\/div>/);
-    assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home|as-seo-card/);
-    assert.match(html, /application\/ld\+json/);
+    assert.match(html, /<section aria-label="Опубліковані товари AMAZONSAN">/);
+    assert.match(html, /<a href="https:\/\/preview\.example\/product\/529f561f-1558-484c-bff3-95ca665915d1">Навушники Sony &amp; Friends<\/a>/);
     assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
+    assert.match(html, /application\/ld\+json/);
     assert.match(html, /"name":"Навушники Sony & Friends"/);
   } finally {
     globalThis.fetch = originalFetch;
@@ -82,6 +82,7 @@ test("homepage remains available with SEO metadata when the product database is 
     const html = await response.text();
     assert.equal(response.status, 200);
     assert.doesNotMatch(html, /AMAZONSAN · КАТАЛОГ ТОВАРІВ|Знаходьте цікаві товари з Amazon|as-seo-home/);
+    assert.match(html, /<div id="root"><\/div>/);
   } finally {
     globalThis.fetch = originalFetch;
   }
