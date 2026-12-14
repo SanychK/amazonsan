@@ -162,7 +162,8 @@ export async function onRequestGet({ request, env }) {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=300",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "CDN-Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff"
     }
   });
