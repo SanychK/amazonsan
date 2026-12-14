@@ -57,6 +57,7 @@ test("homepage keeps SEO metadata and structured catalog data without a duplicat
 
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
+    assert.match(response.headers.get("cache-control"), /no-store/);
     assert.match(html, /Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
     assert.match(html, /<meta name="description" content="Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
     assert.match(html, /<div id="root"><\/div>/);
