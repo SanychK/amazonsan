@@ -81,7 +81,17 @@ export async function onRequestGet({ request, env }) {
   const description =
     "Товари з Amazon в Україні в каталозі AMAZONSAN (Амазонсан): електроніка, техніка, товари для дому, одяг, аксесуари, інструменти, спорт та інші категорії. Переглядайте описи й характеристики та звертайтеся щодо товарів.";
 
-  // Keep visible homepage content owned by the React app; this function adds crawlable metadata only.
+  // Provide ordinary HTML links before the client app starts so crawlers can discover product pages.
+  const crawlableCatalog = products.length
+    ? `<section aria-label="Опубліковані товари AMAZONSAN">
+        <h2>Опубліковані товари каталогу AMAZONSAN</h2>
+        <ul>${products.map(product =>
+          `<li><a href="${SITE_URL}/product/${encodeURIComponent(product.id)}">${escapeHtml(product.title)}</a></li>`
+        ).join("")}</ul>
+      </section>`
+    : "";
+
+  // Keep the React storefront as the primary UI; the root fallback also exposes direct product links in raw HTML.
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -130,6 +140,9 @@ export async function onRequestGet({ request, env }) {
 
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
+  if (crawlableCatalog) {
+    html = html.replace(/<div id=["']root["']><\/div>/i, `<div id="root">${crawlableCatalog}</div>`);
+  }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
     /<link\s+rel=["']canonical["'][^>]*>/i,
