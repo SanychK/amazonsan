@@ -58,6 +58,7 @@ test("product route returns crawlable product metadata and safe fallback content
     const html = await response.text();
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /text\/html; charset=utf-8/i);
+    assert.match(response.headers.get("cache-control"), /no-store/);
     assert.match(html, /<title>Навушники Sony &amp; Friends — AMAZONSAN<\/title>/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\.pages\\.dev/product/${productId}">`));
     assert.match(html, /<meta property="og:type" content="product">/);
