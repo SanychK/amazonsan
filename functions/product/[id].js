@@ -145,6 +145,7 @@ export async function onRequestGet({ request, params, env }) {
       ${product.brand ? `<p>Бренд: ${escapeHtml(product.brand)}</p>` : ""}
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
       ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
+      <p>Наявність: ${product.stock_status === "out_of_stock" ? "Немає в наявності" : "В наявності"}</p>
       <p>${escapeHtml(seoDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
