@@ -7,7 +7,7 @@ const env = {
   SUPABASE_ANON_KEY: "test-anon-key"
 };
 
-test("sitemap returns valid XML with published product URLs and safe image metadata", async () => {
+test("sitemap returns standard XML with published product URLs", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     const parsed = new URL(url);
@@ -38,13 +38,11 @@ test("sitemap returns valid XML with published product URLs and safe image metad
     assert.match(response.headers.get("content-type"), /^application\/xml; charset=utf-8$/i);
     assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
     assert.match(xml, /xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
-    assert.match(xml, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
     assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/<\/loc>/);
     assert.match(xml, /https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
     assert.match(xml, /<lastmod>2026-12-05T12:00:00\.000Z<\/lastmod>/);
-    assert.match(xml, /<image:loc>https:\/\/cdn\.example\.com\/sony\.jpg<\/image:loc>/);
     assert.match(xml, /Навушники Sony &amp; Friends/);
-    assert.doesNotMatch(xml, /not-a-uuid|javascript:/);
+    assert.doesNotMatch(xml, /not-a-uuid|javascript:|image:loc/);
     assert.equal(response.headers.get("cache-control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=60");
   } finally {
     globalThis.fetch = originalFetch;
