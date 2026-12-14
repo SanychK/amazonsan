@@ -64,11 +64,14 @@ export async function onRequestGet({ request, params, env }) {
   const rawDescription = String(
     product.description || (title + " — товар у категорії " + (product.category || "каталогу") + " AMAZONSAN.")
   );
-  const description = rawDescription
-    .replace(/\s+Підклю[\s\S]*$/i, "")
+  const cleanedDescription = rawDescription
+    .replace(/\s+Підк\S*\s+Каталог\s+товар\S*[\s\S]*$/i, "")
+    .replace(/\s+Каталог\s+товарів\s+з\s+Ama\S*[\s\S]*$/i, "")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 220);
+    .trim();
+  const description = cleanedDescription.length > 220
+    ? cleanedDescription.slice(0, 220).replace(/\s+\S*$/, "").trim()
+    : cleanedDescription;
   const seoDescriptionSource = `${title}${productContext ? ` — ${productContext}` : ""}. ${description}`;
   const seoDescription = seoDescriptionSource.length <= 300
     ? seoDescriptionSource
