@@ -61,9 +61,14 @@ export async function onRequestGet({ request, params, env }) {
   const productContext = [product.brand, product.model, product.category, product.subcategory]
     .filter(Boolean)
     .join(" · ");
-  const description = String(
-    product.description || `${title} — товар у категорії ${product.category || "каталогу"} AMAZONSAN.`
-  ).trim().slice(0, 220);
+  const rawDescription = String(
+    product.description || `${title} — товар у категорії `${product.category || "каталогу"}` AMAZONSAN.`
+  );
+  const description = rawDescription
+    .replace(/Підк\s+Каталог товар\.?\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
   const seoDescription = `${title}${productContext ? ` — ${productContext}` : ""}. ${description} Каталог товарів з Amazon в Україні — AMAZONSAN.`.slice(0, 300);
 
   const image = product.image_url || "";
