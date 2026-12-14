@@ -69,7 +69,10 @@ export async function onRequestGet({ request, params, env }) {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 220);
-  const seoDescription = `${title}${productContext ? ` — ${productContext}` : ""}. ${description} Каталог товарів з Amazon в Україні — AMAZONSAN.`.slice(0, 300);
+  const seoDescriptionSource = `${title}${productContext ? ` — ${productContext}` : ""}. ${description}`;
+  const seoDescription = seoDescriptionSource.length <= 300
+    ? seoDescriptionSource
+    : seoDescriptionSource.slice(0, 300).replace(/\\s+\\S*$/, "").trim();
 
   const image = product.image_url || "";
   const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
