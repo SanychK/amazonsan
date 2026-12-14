@@ -74,33 +74,6 @@ export async function onRequestGet({ request, params, env }) {
     ? product.specs
     : [];
 
-  // AMAZONSAN is an inquiry-based catalog, not a checkout/merchant page.
-  // Describe the product page without publishing a misleading commercial Offer.
-  const productSchema = {
-    "@type": "Product",
-    "@id": `${canonical}#product`,
-    name: title,
-    description: seoDescription,
-    url: canonical,
-    ...(image ? { image: [image] } : {}),
-    ...(product.brand ? {
-      brand: {
-        "@type": "Brand",
-        name: product.brand
-      }
-    } : {}),
-    ...(product.model ? { model: product.model } : {}),
-    ...(product.category ? { category: product.category } : {}),
-    ...(product.sku ? { sku: product.sku } : {}),
-    ...(specs.length ? {
-      additionalProperty: specs.map((value, index) => ({
-        "@type": "PropertyValue",
-        name: `Характеристика ${index + 1}`,
-        value: String(value)
-      }))
-    } : {})
-  };
-
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -112,9 +85,7 @@ export async function onRequestGet({ request, params, env }) {
         url: canonical,
         inLanguage: "uk",
         ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
-        mainEntity: { "@id": `${canonical}#product` }
       },
-      productSchema,
       {
         "@type": "BreadcrumbList",
         itemListElement: [
