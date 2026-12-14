@@ -41,7 +41,7 @@ test("sitemap returns standard XML with published product URLs", async () => {
     assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/<\/loc>/);
     assert.match(xml, /https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
     assert.match(xml, /<lastmod>2026-12-05T12:00:00\.000Z<\/lastmod>/);
-    assert.match(xml, /Навушники Sony &amp; Friends/);
+    assert.doesNotMatch(xml, /Навушники Sony|image:loc/);
     assert.doesNotMatch(xml, /not-a-uuid|javascript:|image:loc/);
     assert.equal(response.headers.get("cache-control"), "public, max-age=0, s-maxage=300, stale-while-revalidate=60");
   } finally {
