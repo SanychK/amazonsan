@@ -70,7 +70,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /"@type":"Offer"/);
     assert.match(html, /"price":4999/);
     assert.match(html, /"priceCurrency":"UAH"/);
-    assert.match(html, /"availability":"https:\\/\\/schema.org\\/InStock"/);
+    assert.match(html, /"availability":"https:\/\/schema.org\/InStock"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
     assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
     assert.match(html, /twitter:card" content="summary_large_image"/);
