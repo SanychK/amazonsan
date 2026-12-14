@@ -152,7 +152,7 @@ export async function onRequestGet({ request, params, env }) {
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
       ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
       <p>Наявність: ${product.stock_status === "out_of_stock" ? "Немає в наявності" : "В наявності"}</p>
-      <p>${escapeHtml(seoDescription)}</p>
+      <p>${escapeHtml(cleanedDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
       <p><a href="/">Переглянути каталог AMAZONSAN</a></p>
