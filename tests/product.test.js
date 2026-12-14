@@ -118,3 +118,31 @@ test("product route reports missing database configuration", async () => {
   });
   assert.equal(response.status, 500);
 });
+
+test("product route removes a truncated catalog promotion from SEO descriptions", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([{
+    id: productId,
+    title: "Тестовий товар",
+    category: "Електроніка",
+    description: "Опис товару. Каталог товарів з Ama",
+    specs: [],
+    price_uah: 100,
+    stock_status: "in_stock",
+    status: "published"
+  }]), { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.doesNotMatch(html, /Каталог товарів з Ama/i);
+    assert.match(html, /content="Тестовий товар — Електроніка\. Опис товару\."/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
