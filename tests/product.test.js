@@ -45,6 +45,7 @@ test("product route returns crawlable product metadata and safe fallback content
       image_url: "https://cdn.example.com/sony.jpg",
       sku: "SONY-123",
       price_uah: 4999,
+      stock_status: "in_stock",
       status: "published"
     }]), { status: 200 });
   };
@@ -65,7 +66,11 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /<h1>Навушники Sony &amp; Friends<\/h1>/);
     assert.match(html, /Потужність: 5 Вт/);
     assert.match(html, /"@type":"WebPage"/);
-    assert.doesNotMatch(html, /"@type":"Product"/);
+    assert.match(html, /"@type":"Product"/);
+    assert.match(html, /"@type":"Offer"/);
+    assert.match(html, /"price":4999/);
+    assert.match(html, /"priceCurrency":"UAH"/);
+    assert.match(html, /"availability":"https:\\/\\/schema.org\\/InStock"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
     assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
     assert.match(html, /twitter:card" content="summary_large_image"/);
