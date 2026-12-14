@@ -82,7 +82,7 @@ export async function onRequestGet({ request, env }) {
     return errorResponse(message, status);
   };
 
-  const entries = [{ loc: `${SITE_URL}/`, lastmod: null, image: "", imageTitle: "" }];
+  const entries = [{ loc: `${SITE_URL}/`, lastmod: null }];
   let offset = 0;
 
   while (true) {
@@ -133,9 +133,7 @@ export async function onRequestGet({ request, env }) {
 
       entries.push({
         loc: `${SITE_URL}/product/${encodeURIComponent(product.id)}`,
-        lastmod,
-        image: safeHttpUrl(product.image_url),
-        imageTitle: String(product.title || "").trim()
+        lastmod
       });
     }
 
@@ -145,14 +143,10 @@ export async function onRequestGet({ request, env }) {
 
   const uniqueEntries = [...new Map(entries.map(entry => [entry.loc, entry])).values()];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${uniqueEntries.map(entry => `  <url>
     <loc>${escapeXml(entry.loc)}</loc>${entry.lastmod ? `
-    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : ""}${entry.image ? `
-    <image:image>
-      <image:loc>${escapeXml(entry.image)}</image:loc>${entry.imageTitle ? `
-      <image:title>${escapeXml(entry.imageTitle)}</image:title>` : ""}
-    </image:image>` : ""}
+    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : ""}
   </url>`).join("\n")}
 </urlset>
 `;
