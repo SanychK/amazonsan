@@ -62,7 +62,7 @@ export async function onRequestGet({ request, params, env }) {
     .filter(Boolean)
     .join(" · ");
   const rawDescription = String(
-    product.description || `${title} — товар у категорії `${product.category || "каталогу"}` AMAZONSAN.`
+    product.description || (title + " — товар у категорії " + (product.category || "каталогу") + " AMAZONSAN.")
   );
   const description = rawDescription
     .replace(/Підк\s+Каталог товар\.?\s*$/i, "")
