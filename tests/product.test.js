@@ -64,6 +64,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\.pages\\.dev/product/${productId}">`));
     assert.match(html, /<meta property="og:type" content="product">/);
     assert.match(html, /<h1>Навушники Sony &amp; Friends<\/h1>/);
+    assert.match(html, /Наявність: В наявності/);
     assert.match(html, /Потужність: 5 Вт/);
     assert.match(html, /"@type":"WebPage"/);
     assert.match(html, /"@type":"Product"/);
