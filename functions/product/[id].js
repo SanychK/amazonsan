@@ -143,6 +143,49 @@ export async function onRequestGet({ request, params, env }) {
     ]
   };
 
+  let relatedProducts = [];
+  if (product.category) {
+    const relatedEndpoint = new URL("/rest/v1/products", supabaseUrl);
+    relatedEndpoint.searchParams.set("select", "id,title,subcategory,stock_status");
+    relatedEndpoint.searchParams.set("status", "eq.published");
+    relatedEndpoint.searchParams.set("category", `eq.${product.category}`);
+    relatedEndpoint.searchParams.set("id", `neq.${product.id}`);
+    relatedEndpoint.searchParams.set("order", "updated_at.desc");
+    relatedEndpoint.searchParams.set("limit", "4");
+
+    try {
+      const relatedResponse = await fetch(relatedEndpoint, {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`
+        }
+      });
+      if (relatedResponse.ok) {
+        const relatedData = await relatedResponse.json();
+        relatedProducts = Array.isArray(relatedData) ? relatedData : [];
+      }
+    } catch {
+      relatedProducts = [];
+    }
+  }
+
+  const relatedLinks = relatedProducts.length
+    ? `
+      <section aria-labelledby="related-products-heading">
+        <h2 id="related-products-heading">Інші товари в категорії «${escapeHtml(product.category)}»</h2>
+        <ul>
+          ${relatedProducts.map(item => `
+            <li>
+              <a href="/product/${encodeURIComponent(item.id)}">${escapeHtml(item.title || "Переглянути товар")}</a>
+              ${item.subcategory ? `<span> — ${escapeHtml(item.subcategory)}</span>` : ""}
+            </li>
+          `).join("")}
+        </ul>
+        <p><a href="/#catalog">Переглянути весь каталог AMAZONSAN</a></p>
+      </section>
+    `
+    : "";
+
   const fallback = `
     <main>
       <p><a href="/">AMAZONSAN — каталог товарів</a></p>
@@ -155,7 +198,8 @@ export async function onRequestGet({ request, params, env }) {
       <p>${escapeHtml(cleanedDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
-      <p><a href="/">Переглянути каталог AMAZONSAN</a></p>
+      <p><a href="/#catalog">Переглянути каталог AMAZONSAN</a></p>
+      ${relatedLinks}
     </main>
   `;
 
