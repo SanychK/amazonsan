@@ -29,11 +29,15 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Не налаштоване підключення до бази даних." }, 503);
     }
 
-    const body = await request.json();
+    if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
+      return json({ error: "Очікується JSON-запит." }, 415);
+    }
+    const rawBody = await request.text();
+    if (rawBody.length > 12000) return json({ error: "Звернення завелике." }, 413);
+    const body = JSON.parse(rawBody);
     if (clean(body.company, 160)) return json({ ok: true, emailSent: false, emailStatus: "filtered" });
 
     const productId = clean(body.productId, 36);
-    const productTitle = clean(body.productTitle, 200);
     const customerName = clean(body.customerName, 100);
     const customerContact = clean(body.customerContact, 180);
     const phoneDigits = customerContact.replace(/\D/g, "");
@@ -44,7 +48,6 @@ export async function onRequestPost({ request, env }) {
 
     if (
       !/^[0-9a-f-]{36}$/i.test(productId) ||
-      !productTitle ||
       !customerName ||
       phoneDigits.length < 7 || phoneDigits.length > 15 ||
       (price !== null && (!Number.isFinite(price) || price < 0))
@@ -52,7 +55,28 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Перевір назву товару, ім’я, номер телефону (від 7 до 15 цифр) та ціну." }, 400);
     }
 
-    // Save the inquiry first. The existing Supabase visitor INSERT policy remains in force.
+    // Resolve product details from the published catalog; never trust client-supplied title or price.
+    const productLookupUrl = new URL("/rest/v1/products", supabaseUrl);
+    productLookupUrl.searchParams.set("id", `eq.${productId}`);
+    productLookupUrl.searchParams.set("status", "eq.published");
+    productLookupUrl.searchParams.set("select", "id,title,price_uah");
+    const productLookup = await fetch(productLookupUrl, {
+      headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+    });
+    if (!productLookup.ok) {
+      console.error("AMAZONSAN inquiry product lookup failed", (await productLookup.text().catch(() => "")).slice(0, 400));
+      return json({ error: "Не вдалося перевірити товар. Спробуй ще раз." }, 502);
+    }
+    const products = await productLookup.json();
+    const product = Array.isArray(products) ? products[0] : null;
+    if (!product) return json({ error: "Цей товар більше недоступний у каталозі." }, 404);
+    const productTitle = clean(product.title, 200);
+    const price = product.price_uah === null || product.price_uah === undefined ? null : Number(product.price_uah);
+    if (!productTitle || (price !== null && (!Number.isFinite(price) || price < 0))) {
+      return json({ error: "Не вдалося перевірити дані товару." }, 502);
+    }
+
+    // Save the inquiry first. RLS allows only new visitor submissions.
     const supabaseResponse = await fetch(new URL("/rest/v1/product_inquiries", supabaseUrl), {
       method: "POST",
       headers: {
