@@ -12,8 +12,22 @@ export default {
     const declared=Number(request.headers.get('Content-Length')||0);
     if (declared>20*1024*1024) return json({error:'Фото перевищує ліміт 20 МБ.'},413);
     try {
-      const bytes=new Uint8Array(await request.arrayBuffer());
-      if (!bytes.length || bytes.byteLength>20*1024*1024) return json({error:'Фото порожнє або перевищує ліміт 20 МБ.'},413);
+      const reader=request.body?.getReader();
+      if(!reader)return json({error:'Фото не передано.'},400);
+      const chunks=[];let total=0;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        total+=value.byteLength;
+        if(total>20*1024*1024){
+          try{await reader.cancel()}catch{}
+          return json({error:'Фото перевищує ліміт 20 МБ.'},413);
+        }
+        chunks.push(value);
+      }
+      if(!total)return json({error:'Фото порожнє.'},413);
+      const bytes=new Uint8Array(total);let offset=0;
+      for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
       const result=await env.IMAGES.input(bytes).transform({segment:'foreground'}).output({format:'image/png'});
       return result.response({headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
     } catch (error) {
