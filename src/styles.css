@@ -3886,3 +3886,30 @@ p.inquiry-note.product-contact-hint{
   color:#8ceaff !important;
   border:1px solid rgba(151,181,225,.32) !important;
 }
+
+
+/* Keep private inquiry records consistent with the AMAZONSAN dark theme */
+.app-shell .inquiry-card{
+  background:linear-gradient(145deg,#1a2e4b 0%,#101d32 100%) !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+  color:#edf4ff !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16) !important;
+}
+.app-shell .inquiry-card b{
+  color:#f1f6ff !important;
+}
+.app-shell .inquiry-card small{
+  color:#b3c5df !important;
+}
+.app-shell .inquiry-card p{
+  color:#d1def0 !important;
+}
+.app-shell .inquiry-card select{
+  background:#1b3150 !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+}
+.app-shell .inquiry-card select option{
+  background:#14243d;
+  color:#edf4ff;
+}
