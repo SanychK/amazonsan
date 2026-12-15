@@ -103,28 +103,34 @@ export async function onRequestPost({ request, env }) {
       <p><a href="${siteUrl}/">Відкрити AMAZONSAN</a> та переглянути звернення в адмінпанелі.</p>
     </div>`;
 
-    const mailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: env.RESEND_FROM_EMAIL,
-        to: [env.ADMIN_NOTIFICATION_EMAIL],
-        subject: `Нове звернення щодо товару: ${productTitle.slice(0, 120)}`,
-        html,
-        text: [
-          "Нове звернення з AMAZONSAN",
-          "Товар: " + productTitle,
-          "Ціна: " + formattedPrice,
-          "Ім’я: " + customerName,
-          "Контакт: " + customerContact,
-          "Повідомлення: " + (message || "Не додано"),
-          "Дата: " + created
-        ].join("\n")
-      })
-    });
+    let mailResponse;
+    try {
+      mailResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: env.RESEND_FROM_EMAIL,
+          to: [env.ADMIN_NOTIFICATION_EMAIL],
+          subject: `Нове звернення щодо товару: ${productTitle.slice(0, 120)}`,
+          html,
+          text: [
+            "Нове звернення з AMAZONSAN",
+            "Товар: " + productTitle,
+            "Ціна: " + formattedPrice,
+            "Ім’я: " + customerName,
+            "Контакт: " + customerContact,
+            "Повідомлення: " + (message || "Не додано"),
+            "Дата: " + created
+          ].join("\n")
+        })
+      });
+    } catch (mailNetworkError) {
+      console.error("AMAZONSAN inquiry email network error", String(mailNetworkError).slice(0, 500));
+      return json({ ok: true, emailSent: false, emailStatus: "failed" });
+    }
 
     if (!mailResponse.ok) {
       const mailError = await mailResponse.text().catch(() => "");
