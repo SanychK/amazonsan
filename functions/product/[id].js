@@ -188,8 +188,8 @@ export async function onRequestGet({ request, params, env }) {
 
   const faqItems = [
     {
-      question: `Що таке ${title}?`,
-      answer: cleanedDescription || `Це товар у категорії ${product.category || "каталогу"} AMAZONSAN.`
+      question: "До якої категорії належить товар?",
+      answer: [product.category, product.subcategory].filter(Boolean).join(" · ") || "Категорію не вказано."
     },
     {
       question: "Чи є товар у наявності?",
