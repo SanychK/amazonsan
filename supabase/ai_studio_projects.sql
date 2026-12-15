@@ -20,6 +20,6 @@ create policy "admins manage own AI Studio projects"
   on public.ai_studio_projects
   for all
   to authenticated
-  using (public.is_admin() and user_id = auth.uid())
-  with check (public.is_admin() and user_id = auth.uid());
+  using (private.is_admin() and user_id = auth.uid())
+  with check (private.is_admin() and user_id = auth.uid());
 
