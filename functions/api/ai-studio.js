@@ -1,5 +1,40 @@
 const json=(d,s)=>new Response(JSON.stringify(d),{status:s||200,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})
 const clean=(v,n)=>String(v||'').trim().slice(0,n||500)
+
+async function readLimitedText(request,maxBytes){
+ const declared=Number(request.headers.get('content-length')||0);
+ if(declared>maxBytes)throw Object.assign(Error('Запит завеликий.'),{status:413});
+ const reader=request.body?.getReader();if(!reader)return '';
+ const chunks=[];let total=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   total+=value.byteLength;
+   if(total>maxBytes){try{await reader.cancel()}catch{};throw Object.assign(Error('Запит завеликий.'),{status:413})}
+   chunks.push(value);
+  }
+ }catch(error){try{await reader.cancel()}catch{};throw error}
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+ return new TextDecoder().decode(bytes);
+}
+async function readLimitedBytes(response,maxBytes){
+ const declared=Number(response.headers.get('content-length')||0);
+ if(declared>maxBytes){try{await response.body?.cancel()}catch{};throw Object.assign(Error('Фото перевищує дозволений розмір.'),{status:413})}
+ const reader=response.body?.getReader();if(!reader)throw Error('Джерело не повернуло дані фото.');
+ const chunks=[];let total=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   total+=value.byteLength;
+   if(total>maxBytes){try{await reader.cancel()}catch{};throw Object.assign(Error('Фото перевищує дозволений розмір.'),{status:413})}
+   chunks.push(value);
+  }
+ }catch(error){try{await reader.cancel()}catch{};throw error}
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+ return bytes;
+}
 function isPublicImageUrl(value){
  let u;try{u=new URL(value)}catch{return false}
  if(u.protocol!=='https:'||u.username||u.password||(u.port&&u.port!=='443'))return false;
@@ -13,6 +48,22 @@ function isPublicImageUrl(value){
  }
  return true;
 }
+
+async function fetchSameOriginImage(startUrl,expectedOrigin){
+ let current=new URL(startUrl);
+ for(let hop=0;hop<=3;hop++){
+  if(current.protocol!=='https:'||current.origin!==expectedOrigin||!current.pathname.startsWith('/storage/v1/object/public/product-images/'))throw Error('Перенаправлення веде за межі сховища AMAZONSAN.');
+  const response=await fetch(current.href,{redirect:'manual',headers:{Accept:'image/png,image/jpeg,image/webp'}});
+  if([301,302,303,307,308].includes(response.status)){
+   const location=response.headers.get('location');try{await response.body?.cancel()}catch{}
+   if(!location||hop===3)throw Error('Забагато перенаправлень у сховищі.');
+   current=new URL(location,current);continue;
+  }
+  return response;
+ }
+ throw Error('Не вдалося безпечно отримати фото зі сховища.');
+}
+
 async function fetchPublicImage(startUrl){
  let current=new URL(startUrl);
  for(let hop=0;hop<=4;hop++){
@@ -177,7 +228,7 @@ function polishCopy(copy,facts){
   }
   return out;
 }
-export async function onRequestPost({request,env}){try{await auth(request,env);const b=await request.json(),mode=clean(b.mode,30),p=b.product||{},title=clean(p.title,250),brand=clean(p.brand,120),model=clean(p.model,120),url=clean(p.url,1000),notes=clean(p.notes,1500);if(mode==='diagnostic')return json({tavilyConfigured:!!(env.TAVILY_API_KEY&&String(env.TAVILY_API_KEY).trim()),workersAIConfigured:!!env.AI});if(mode==='background-search'){
+export async function onRequestPost({request,env}){try{await auth(request,env);if(!request.headers.get('Content-Type')?.toLowerCase().includes('application/json'))return json({error:'Очікується JSON-запит.'},415);const b=JSON.parse(await readLimitedText(request,2200000)),mode=clean(b.mode,30),p=b.product||{},title=clean(p.title,250),brand=clean(p.brand,120),model=clean(p.model,120),url=clean(p.url,1000),notes=clean(p.notes,1500);if(mode==='diagnostic')return json({tavilyConfigured:!!(env.TAVILY_API_KEY&&String(env.TAVILY_API_KEY).trim()),workersAIConfigured:!!env.AI});if(mode==='background-search'){
  const query=clean(b.query,180);if(query.length<2)return json({error:'Введи, який фон потрібно знайти.'},400);
  const d=await search(query+' background photography high quality',env,{searchDepth:'basic',maxResults:8},true,true),out=[],seen={};
  for(const x of d.images||[]){const imageUrl=typeof x==='string'?x:x.url;if(imageUrl&&/^https:\/\//i.test(imageUrl)&&!seen[imageUrl]){seen[imageUrl]=1;out.push({url:imageUrl,description:clean(x.description||x.title||'Фото фону',220),source:clean(x.source||new URL(imageUrl).hostname,120)})}}
@@ -213,14 +264,12 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  let supabaseOrigin;
  try{supabaseOrigin=new URL(supabaseBase).origin}catch(e){return json({error:'Некоректна адреса Supabase.'},503)}
  if(sourceUrl.protocol!=='https:'||sourceUrl.origin!==supabaseOrigin||!sourceUrl.pathname.startsWith('/storage/v1/object/public/product-images/'))return json({error:'Дозволено обробляти лише тимчасові фото зі сховища AMAZONSAN.'},400);
- const sourceResponse=await fetch(sourceUrl.toString(),{headers:{Accept:'image/png,image/jpeg,image/webp'}});
+ let sourceResponse;try{sourceResponse=await fetchSameOriginImage(sourceUrl.toString(),supabaseOrigin)}catch(error){return json({error:error.message||'Не вдалося безпечно отримати фото зі сховища.'},400)}
  if(!sourceResponse.ok)return json({error:'Не вдалося отримати тимчасове фото зі сховища (HTTP '+sourceResponse.status+').'},502);
  const sourceType=(sourceResponse.headers.get('content-type')||'').split(';')[0].toLowerCase();
  if(!['image/png','image/jpeg','image/webp'].includes(sourceType))return json({error:'Формат вихідного фото не підтримується.'},415);
- const contentLength=Number(sourceResponse.headers.get('content-length')||0);
- if(contentLength>20*1024*1024)return json({error:'Фото перевищує ліміт Cloudflare Images — 20 МБ.'},413);
- const sourceBytes=new Uint8Array(await sourceResponse.arrayBuffer());
- if(!sourceBytes.length||sourceBytes.byteLength>20*1024*1024)return json({error:'Фото порожнє або перевищує ліміт 20 МБ.'},413);
+ let sourceBytes;try{sourceBytes=await readLimitedBytes(sourceResponse,20*1024*1024)}catch(error){return json({error:error.message||'Фото перевищує ліміт 20 МБ.'},error.status||413)}
+ if(!sourceBytes.length)return json({error:'Фото порожнє.'},413);
  const workerResponse=await env.BACKGROUND_REMOVER.fetch(new Request('https://background-remover.internal/remove',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-AMAZONSAN-SECRET':env.BACKGROUND_REMOVER_SECRET,'X-IMAGE-CONTENT-TYPE':sourceType},body:sourceBytes}));
  if(!workerResponse.ok){let detail='Сервіс видалення фону не зміг обробити фото.';try{const payload=await workerResponse.json();if(payload.error)detail=payload.error}catch{}return json({error:detail},workerResponse.status>=400&&workerResponse.status<600?workerResponse.status:502)}
  return new Response(workerResponse.body,{status:200,headers:{'Content-Type':'image/png','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -341,4 +390,4 @@ const summary=issues.length
  ?'Знайдено '+issues.length+' конкретн'+(issues.length===1?'у невідповідність':'і невідповідності')+' для перевірки. Інші побажання не блокують картку.'
  :'Критичних невідповідностей не виявлено. Підтверджені параметри не потребують повторного редагування; картка готова до ручного перегляду.';
 return json({score,summary,issues,recommendations})
-}return json({error:'Невідомий режим.'},400)}catch(e){return json({error:e.message||'Внутрішня помилка AI Studio.'},500)}}
+}return json({error:'Невідомий режим.'},400)}catch(e){return json({error:e.message||'Внутрішня помилка AI Studio.'},e.status||500)}}
