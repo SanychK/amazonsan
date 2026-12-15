@@ -36,28 +36,40 @@ create table if not exists public.favorites (
   primary key (user_id, product_id)
 );
 
-create or replace function public.is_admin()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists(select 1 from public.profiles where id = auth.uid() and is_admin = true); $$;
+-- Keep the authorization helper outside the exposed Data API schema.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $ select exists(select 1 from public.profiles where id = auth.uid() and is_admin = true); $;
+
+revoke all on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
 alter table public.favorites enable row level security;
 
 drop policy if exists "profiles select own" on public.profiles;
-create policy "profiles select own" on public.profiles for select using (id = auth.uid() or public.is_admin());
+create policy "profiles select own" on public.profiles for select using (id = auth.uid() or private.is_admin());
 -- Profile writes are intentionally restricted: users must not be able to
 -- change their own is_admin flag through the public API. Admin promotion is
 -- performed manually by the project owner in the SQL editor.
 drop policy if exists "profiles update own" on public.profiles;
 drop policy if exists "products public read published" on public.products;
-create policy "products public read published" on public.products for select using (status = 'published' or public.is_admin());
+create policy "products public read published" on public.products for select using (status = 'published' or private.is_admin());
 drop policy if exists "products admin insert" on public.products;
-create policy "products admin insert" on public.products for insert with check (public.is_admin());
+create policy "products admin insert" on public.products for insert with check (private.is_admin());
 drop policy if exists "products admin update" on public.products;
-create policy "products admin update" on public.products for update using (public.is_admin()) with check (public.is_admin());
+create policy "products admin update" on public.products for update using (private.is_admin()) with check (private.is_admin());
 drop policy if exists "products admin delete" on public.products;
-create policy "products admin delete" on public.products for delete using (public.is_admin());
+create policy "products admin delete" on public.products for delete using (private.is_admin());
 drop policy if exists "favorites own all" on public.favorites;
 create policy "favorites own all" on public.favorites for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -81,10 +93,10 @@ create policy "visitors submit product inquiries" on public.product_inquiries fo
   with check (status = 'new');
 drop policy if exists "admins read product inquiries" on public.product_inquiries;
 create policy "admins read product inquiries" on public.product_inquiries for select to authenticated
-  using (public.is_admin());
+  using (private.is_admin());
 drop policy if exists "admins update product inquiries" on public.product_inquiries;
 create policy "admins update product inquiries" on public.product_inquiries for update to authenticated
-  using (public.is_admin()) with check (public.is_admin());
+  using (private.is_admin()) with check (private.is_admin());
 
 -- Create profile automatically for each new account.
 create or replace function public.handle_new_user()
@@ -106,11 +118,11 @@ on conflict (id) do nothing;
 drop policy if exists "product images public read" on storage.objects;
 create policy "product images public read" on storage.objects for select using (bucket_id = 'product-images');
 drop policy if exists "product images admin upload" on storage.objects;
-create policy "product images admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'product-images' and public.is_admin());
+create policy "product images admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'product-images' and private.is_admin());
 drop policy if exists "product images admin update" on storage.objects;
-create policy "product images admin update" on storage.objects for update to authenticated using (bucket_id = 'product-images' and public.is_admin()) with check (bucket_id = 'product-images' and public.is_admin());
+create policy "product images admin update" on storage.objects for update to authenticated using (bucket_id = 'product-images' and private.is_admin()) with check (bucket_id = 'product-images' and private.is_admin());
 drop policy if exists "product images admin delete" on storage.objects;
-create policy "product images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'product-images' and public.is_admin());
+create policy "product images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'product-images' and private.is_admin());
 
 -- IMPORTANT: after signing up, promote YOUR user to administrator.
 -- Replace YOUR-LOGIN-EMAIL with the email used to register:
@@ -148,11 +160,11 @@ create table if not exists public.product_reviews (
 );
 alter table public.product_reviews enable row level security;
 drop policy if exists "approved reviews public read" on public.product_reviews;
-create policy "approved reviews public read" on public.product_reviews for select using (is_approved = true or public.is_admin());
+create policy "approved reviews public read" on public.product_reviews for select using (is_approved = true or private.is_admin());
 drop policy if exists "signed in users submit reviews" on public.product_reviews;
 create policy "signed in users submit reviews" on public.product_reviews for insert to authenticated with check (user_id = auth.uid() and is_approved = false and verified_purchase = false);
 drop policy if exists "admins moderate reviews" on public.product_reviews;
-create policy "admins moderate reviews" on public.product_reviews for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins moderate reviews" on public.product_reviews for update to authenticated using (private.is_admin()) with check (private.is_admin());
 
 -- Price-drop / restock alerts. Delivery requires a separately configured email provider or Edge Function.
 create table if not exists public.product_alerts (
@@ -169,7 +181,7 @@ alter table public.product_alerts enable row level security;
 drop policy if exists "visitors subscribe product alerts" on public.product_alerts;
 create policy "visitors subscribe product alerts" on public.product_alerts for insert to anon, authenticated with check (is_active = true);
 drop policy if exists "admins manage product alerts" on public.product_alerts;
-create policy "admins manage product alerts" on public.product_alerts for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins manage product alerts" on public.product_alerts for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
 -- Owner-controlled homepage feature flags and promotional campaigns.
 create table if not exists public.site_settings (
@@ -182,7 +194,7 @@ alter table public.site_settings enable row level security;
 drop policy if exists "public read site settings" on public.site_settings;
 create policy "public read site settings" on public.site_settings for select using (true);
 drop policy if exists "admins manage site settings" on public.site_settings;
-create policy "admins manage site settings" on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins manage site settings" on public.site_settings for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
 create table if not exists public.promo_campaigns (
   id uuid primary key default gen_random_uuid(),
@@ -200,6 +212,6 @@ create table if not exists public.promo_campaigns (
 );
 alter table public.promo_campaigns enable row level security;
 drop policy if exists "public read active campaigns" on public.promo_campaigns;
-create policy "public read active campaigns" on public.promo_campaigns for select using (is_active = true or public.is_admin());
+create policy "public read active campaigns" on public.promo_campaigns for select using (is_active = true or private.is_admin());
 drop policy if exists "admins manage campaigns" on public.promo_campaigns;
-create policy "admins manage campaigns" on public.promo_campaigns for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admins manage campaigns" on public.promo_campaigns for all to authenticated using (private.is_admin()) with check (private.is_admin());
