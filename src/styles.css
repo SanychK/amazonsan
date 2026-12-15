@@ -3764,3 +3764,56 @@ p.inquiry-note.product-contact-hint{
 .app-shell .recent-viewed-section .promo-strip > a > img{
   background:#101d32 !important;
 }
+
+
+/* AMAZONSAN — примусово прибрати білі поверхні зі статистики та популярних категорій */
+.app-shell .main > .future-stats > div {
+  background: linear-gradient(145deg, #192c49 0%, #0d192d 100%) !important;
+  background-color: #14243d !important;
+  background-image: linear-gradient(145deg, #192c49 0%, #0d192d 100%) !important;
+  border: 1px solid rgba(151,181,225,.28) !important;
+  color: #edf4ff !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.2) !important;
+}
+.app-shell .main > .future-stats > div > span {
+  color: #8ceaff !important;
+  -webkit-text-fill-color: #8ceaff !important;
+}
+.app-shell .main > .future-stats > div > strong {
+  color: #f1f6ff !important;
+  -webkit-text-fill-color: #f1f6ff !important;
+}
+.app-shell .main > .future-stats > div > small {
+  color: #b8c9e2 !important;
+  -webkit-text-fill-color: #b8c9e2 !important;
+}
+.app-shell .main > .home-section.category-showcase {
+  background: linear-gradient(155deg, #192c49 0%, #0d192d 100%) !important;
+  background-color: #14243d !important;
+  background-image: linear-gradient(155deg, #192c49 0%, #0d192d 100%) !important;
+  border: 1px solid rgba(151,181,225,.28) !important;
+  color: #edf4ff !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.2) !important;
+}
+.app-shell .main > .home-section.category-showcase .category-tiles > .category-tile {
+  background: linear-gradient(145deg, #1b304e 0%, #142640 100%) !important;
+  background-color: #1b304e !important;
+  background-image: linear-gradient(145deg, #1b304e 0%, #142640 100%) !important;
+  border: 1px solid rgba(151,181,225,.28) !important;
+  color: #f1f6ff !important;
+  -webkit-text-fill-color: #f1f6ff !important;
+  box-shadow: none !important;
+}
+.app-shell .main > .home-section.category-showcase .category-tiles > .category-tile b {
+  color: #f1f6ff !important;
+  -webkit-text-fill-color: #f1f6ff !important;
+}
+.app-shell .main > .home-section.category-showcase .category-tiles > .category-tile small {
+  color: #b8c9e2 !important;
+  -webkit-text-fill-color: #b8c9e2 !important;
+}
+.app-shell .main > .home-section.category-showcase .category-tiles > .category-tile:hover {
+  background: linear-gradient(145deg, #29466c 0%, #1b3150 100%) !important;
+  background-color: #29466c !important;
+  border-color: rgba(140,234,255,.55) !important;
+}
