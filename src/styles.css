@@ -3840,3 +3840,49 @@ p.inquiry-note.product-contact-hint{
 .app-shell .account-page .inquiry-list > .review-admin-card .review-stars-static {
   color: #ffd36a !important;
 }
+
+
+/* AMAZONSAN — форма «Повідомлення Олександру» у фірмовій темно-синій темі */
+.app-shell .inquiry-modal{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  background-color:#14243d !important;
+  border:1px solid rgba(151,181,225,.28) !important;
+  color:#edf4ff !important;
+  box-shadow:0 25px 80px rgba(0,0,0,.48) !important;
+}
+.app-shell .inquiry-modal :is(h1,h2,h3,b,strong,.eyebrow){
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.app-shell .inquiry-modal p,
+.app-shell .inquiry-modal label,
+.app-shell .inquiry-modal .inquiry-note{
+  color:#b8c9e2 !important;
+  -webkit-text-fill-color:#b8c9e2 !important;
+}
+.app-shell .inquiry-modal .muted{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+}
+.app-shell .inquiry-modal input:not([type="checkbox"]),
+.app-shell .inquiry-modal textarea{
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  color:#f1f6ff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+}
+.app-shell .inquiry-modal input::placeholder,
+.app-shell .inquiry-modal textarea::placeholder{
+  color:#a9bad5 !important;
+  opacity:1 !important;
+}
+.app-shell .inquiry-modal input:focus,
+.app-shell .inquiry-modal textarea:focus{
+  border-color:rgba(140,234,255,.7) !important;
+  box-shadow:0 0 0 3px rgba(140,234,255,.12) !important;
+}
+.app-shell .inquiry-modal .icon-btn{
+  background:#1b3150 !important;
+  color:#8ceaff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+}
