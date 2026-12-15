@@ -91,6 +91,8 @@ alter table public.product_inquiries enable row level security;
 drop policy if exists "visitors submit product inquiries" on public.product_inquiries;
 create policy "visitors submit product inquiries" on public.product_inquiries for insert to anon, authenticated
   with check (status = 'new');
+-- The public contact endpoint uses the Supabase anon key; RLS still limits inserts to new inquiries.
+grant insert on table public.product_inquiries to anon, authenticated;
 drop policy if exists "admins read product inquiries" on public.product_inquiries;
 create policy "admins read product inquiries" on public.product_inquiries for select to authenticated
   using (private.is_admin());
