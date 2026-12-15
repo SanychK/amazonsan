@@ -23,7 +23,7 @@ where user_id is not null;
 
 drop policy if exists "admins delete reviews" on public.product_reviews;
 create policy "admins delete reviews" on public.product_reviews
-for delete to authenticated using (public.is_admin());
+for delete to authenticated using (private.is_admin());
 
 -- Підписка на зниження ціни доступна авторизованому користувачу.
 alter table public.product_alerts enable row level security;
@@ -52,11 +52,11 @@ grant select, insert, delete on public.product_alerts to authenticated;
 
 drop policy if exists "users read own price alerts" on public.product_alerts;
 create policy "users read own price alerts" on public.product_alerts
-for select to authenticated using (user_id = auth.uid() or public.is_admin());
+for select to authenticated using (user_id = auth.uid() or private.is_admin());
 
 drop policy if exists "users delete own price alerts" on public.product_alerts;
 create policy "users delete own price alerts" on public.product_alerts
-for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+for delete to authenticated using (user_id = auth.uid() or private.is_admin());
 
 -- Сповіщення зберігаються в акаунті користувача.
 create table if not exists public.product_price_notifications (
