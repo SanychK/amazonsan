@@ -3549,3 +3549,32 @@ p.inquiry-note.product-contact-hint{
   border:1px solid #ff7895 !important;
   box-shadow:0 3px 14px rgba(225,29,72,.48) !important;
 }
+
+/* FAQ товарної сторінки — у спільній темно-синій темі */
+.app-shell .product-faq{
+  margin:22px 0;
+  padding:16px 18px;
+  border:1px solid rgba(140,234,255,.22);
+  border-radius:14px;
+  background:#080d1c;
+  color:#edf4ff;
+}
+.app-shell .product-faq h3{
+  margin:0 0 10px;
+  color:#f3f6ff;
+}
+.app-shell .product-faq details{
+  padding:11px 0;
+  border-top:1px solid rgba(151,181,225,.18);
+}
+.app-shell .product-faq summary{
+  color:#8ceaff;
+  font-weight:650;
+  cursor:pointer;
+}
+.app-shell .product-faq details p,
+.app-shell .product-faq details li{
+  color:#dce8fa;
+  line-height:1.6;
+}
+.app-shell .product-faq details p{margin:9px 0 0}
