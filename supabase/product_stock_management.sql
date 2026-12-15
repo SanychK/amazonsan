@@ -28,6 +28,9 @@ create table if not exists public.product_stock_movements (
 create index if not exists product_stock_movements_product_changed_at_idx
   on public.product_stock_movements(product_id, changed_at desc);
 
+create index if not exists product_stock_movements_changed_by_idx
+  on public.product_stock_movements(changed_by);
+
 alter table public.product_stock_movements enable row level security;
 
 drop policy if exists "product stock movements admin read" on public.product_stock_movements;
