@@ -3,10 +3,10 @@ const clean=(v,n)=>String(v||'').trim().slice(0,n||500)
 function isPublicImageUrl(value){
  let u;try{u=new URL(value)}catch{return false}
  if(u.protocol!=='https:'||u.username||u.password||(u.port&&u.port!=='443'))return false;
- const h=u.hostname.toLowerCase().replace(/^\\[|\\]$/g,'').replace(/\\.$/,'');
+ const h=u.hostname.toLowerCase().replace(/\.$/,'');
  if(!h||h==='localhost'||h.endsWith('.localhost')||h.endsWith('.local')||h.endsWith('.internal')||h.endsWith('.test')||h.endsWith('.invalid')||h.endsWith('.example')||h==='metadata.google.internal')return false;
  if(h.includes(':'))return false;
- if(/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(h)){
+ if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)){
   const a=h.split('.').map(Number);if(a.some(x=>x>255))return false;
   const [x,y]=a;
   if(x===0||x===10||x===127||x>=224||x===169&&y===254||x===172&&y>=16&&y<=31||x===192&&(y===0||y===168)||x===100&&y>=64&&y<=127||x===198&&(y===18||y===19||y===51)||x===203&&y===0)return false;
