@@ -3583,3 +3583,38 @@ p.inquiry-note.product-contact-hint{
 .stock-history-list{display:grid;gap:8px;margin-top:10px}
 .stock-history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border:1px solid rgba(140,234,255,.16);border-radius:10px;background:#080d1c;color:#f3f6ff}
 .stock-history-item small{color:#9ba9c4;text-align:right}
+
+
+/* AMAZONSAN — блок «Популярні бренди» у фірмовій темно-синій темі */
+.home-section.brand-section{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  border:1px solid rgba(151,181,225,.23) !important;
+  color:#edf4ff !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2) !important;
+}
+.brand-section .section-head h2{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.brand-section .section-head p,
+.brand-section .section-head .eyebrow{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+}
+.brand-section .brand-tile{
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  border:1px solid rgba(151,181,225,.28) !important;
+  color:#edf4ff !important;
+}
+.brand-section .brand-tile b{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.brand-section .brand-tile small{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+}
+.brand-section .brand-tile:hover{
+  background:linear-gradient(145deg,#29466c,#1b3150) !important;
+  border-color:rgba(140,234,255,.55) !important;
+}
