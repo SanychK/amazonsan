@@ -42,17 +42,12 @@ export async function onRequestPost({ request, env }) {
     const customerContact = clean(body.customerContact, 180);
     const phoneDigits = customerContact.replace(/\D/g, "");
     const message = clean(body.message, 1000);
-    const price = body.priceUah === null || body.priceUah === "" || body.priceUah === undefined
-      ? null
-      : Number(body.priceUah);
-
     if (
       !/^[0-9a-f-]{36}$/i.test(productId) ||
       !customerName ||
-      phoneDigits.length < 7 || phoneDigits.length > 15 ||
-      (price !== null && (!Number.isFinite(price) || price < 0))
+      phoneDigits.length < 7 || phoneDigits.length > 15
     ) {
-      return json({ error: "Перевір назву товару, ім’я, номер телефону (від 7 до 15 цифр) та ціну." }, 400);
+      return json({ error: "Перевір товар, ім’я та номер телефону (від 7 до 15 цифр)." }, 400);
     }
 
     // Resolve product details from the published catalog; never trust client-supplied title or price.
