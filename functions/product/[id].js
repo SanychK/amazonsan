@@ -186,6 +186,54 @@ export async function onRequestGet({ request, params, env }) {
     `
     : "";
 
+  const faqItems = [
+    {
+      question: `Що таке ${title}?`,
+      answer: cleanedDescription || `Це товар у категорії ${product.category || "каталогу"} AMAZONSAN.`
+    },
+    {
+      question: "Чи є товар у наявності?",
+      answer: product.stock_status === "out_of_stock"
+        ? "Наразі товар позначений як такий, що немає в наявності. Уточніть можливість замовлення через кнопку зв’язку з власником."
+        : "За даними каталогу AMAZONSAN товар є в наявності. Актуальну наявність можна додатково уточнити у власника."
+    },
+    ...(specs.length ? [{
+      question: "Які характеристики має товар?",
+      answer: specs.join("; ")
+    }] : []),
+    {
+      question: "Чи можна обговорити ціну?",
+      answer: "Так. Ціна на сайті не є остаточною — її можна обговорити з власником і уточнити можливу індивідуальну знижку."
+    }
+  ];
+
+  const faqHtml = `
+    <section aria-labelledby="product-faq-heading">
+      <h2 id="product-faq-heading">Поширені запитання про товар</h2>
+      <dl>
+        ${faqItems.map(item => `
+          <dt>${escapeHtml(item.question)}</dt>
+          <dd>${escapeHtml(item.answer)}</dd>
+        `).join("")}
+      </dl>
+    </section>
+  `;
+
+  schema["@graph"].push({
+    "@type": "FAQPage",
+    "@id": `${canonical}#faq`,
+    url: canonical,
+    inLanguage: "uk",
+    mainEntity: faqItems.map(item => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer
+      }
+    }))
+  });
+
   const fallback = `
     <main>
       <p><a href="/">AMAZONSAN — каталог товарів</a></p>
@@ -199,6 +247,7 @@ export async function onRequestGet({ request, params, env }) {
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
       <p><a href="/#catalog">Переглянути каталог AMAZONSAN</a></p>
+      ${faqHtml}
       ${relatedLinks}
     </main>
   `;
