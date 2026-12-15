@@ -188,10 +188,6 @@ export async function onRequestGet({ request, params, env }) {
 
   const faqItems = [
     {
-      question: "До якої категорії належить товар?",
-      answer: [product.category, product.subcategory].filter(Boolean).join(" · ") || "Категорію не вказано."
-    },
-    {
       question: "Чи є товар у наявності?",
       answer: product.stock_status === "out_of_stock"
         ? "Наразі товар позначений як такий, що немає в наявності. Уточніть можливість замовлення через кнопку зв’язку з власником."
