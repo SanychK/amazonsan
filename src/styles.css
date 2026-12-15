@@ -3732,3 +3732,35 @@ p.inquiry-note.product-contact-hint{
   border-color:rgba(140,234,255,.48) !important;
   transform:translateY(-2px);
 }
+
+
+/* AMAZONSAN — контраст заголовка та карток «Нещодавно переглянуті» */
+.app-shell .recent-viewed-section{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+  color:#edf4ff !important;
+}
+.app-shell .recent-viewed-section .section-head .eyebrow{
+  color:#8ceaff !important;
+  -webkit-text-fill-color:#8ceaff !important;
+}
+.app-shell .recent-viewed-section .section-head h2{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.app-shell .recent-viewed-section .promo-strip > a{
+  background:linear-gradient(145deg,#1b304e 0%,#12233c 100%) !important;
+  border:1px solid rgba(151,181,225,.28) !important;
+  color:#f1f6ff !important;
+}
+.app-shell .recent-viewed-section .promo-strip > a > span{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.app-shell .recent-viewed-section .promo-strip > a > b{
+  color:#8ceaff !important;
+  -webkit-text-fill-color:#8ceaff !important;
+}
+.app-shell .recent-viewed-section .promo-strip > a > img{
+  background:#101d32 !important;
+}
