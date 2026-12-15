@@ -33,6 +33,9 @@ test("inquiry remains successfully saved when Resend has a network failure", asy
   const calls = [];
   globalThis.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
+    if (String(url).includes("/rest/v1/products")) {
+      return new Response(JSON.stringify([{ id: validBody.productId, title: "Тестовий товар", price_uah: 500 }]), { status: 200 });
+    }
     if (String(url).includes("/rest/v1/product_inquiries")) {
       return new Response(null, { status: 201 });
     }
@@ -46,9 +49,10 @@ test("inquiry remains successfully saved when Resend has a network failure", asy
     assert.equal(result.ok, true);
     assert.equal(result.emailSent, false);
     assert.equal(result.emailStatus, "failed");
-    assert.equal(calls.length, 2);
-    assert.match(calls[0].url, /\/rest\/v1\/product_inquiries$/);
-    assert.equal(calls[1].url, "https://api.resend.com/emails");
+    assert.equal(calls.length, 3);
+    assert.match(calls[0].url, /\/rest\/v1\/products\?/);
+    assert.match(calls[1].url, /\/rest\/v1\/product_inquiries$/);
+    assert.equal(calls[2].url, "https://api.resend.com/emails");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -79,8 +83,11 @@ test("invalid phone is rejected before saving or sending", async () => {
 test("database save failure prevents email sending", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async url => {
     calls += 1;
+    if (String(url).includes("/rest/v1/products")) {
+      return new Response(JSON.stringify([{ id: validBody.productId, title: "Тестовий товар", price_uah: 500 }]), { status: 200 });
+    }
     return new Response("database unavailable", { status: 503 });
   };
 
@@ -89,7 +96,7 @@ test("database save failure prevents email sending", async () => {
     const result = await response.json();
     assert.equal(response.status, 502);
     assert.equal(result.ok, undefined);
-    assert.equal(calls, 1);
+    assert.equal(calls, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }
