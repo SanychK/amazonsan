@@ -29,7 +29,7 @@ test("static homepage contains self-canonical metadata and Google site verificat
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /<html lang="uk">/);
   assert.match(html, /<link rel="canonical" href="https:\/\/amazonsan\.pages\.dev\/"\s*\/>/);
-  assert.match(html, /<meta name="google-site-verification" content="[^"]+">/);
+  assert.match(html, /<meta name="google-site-verification" content="[^"]+"\s*\/>/);
   assert.match(html, /<title>Товари з Amazon в Україні — каталог AMAZONSAN/);
   assert.match(html, /"@type": "WebSite"/);
   assert.match(html, /"alternateName": "Амазонсан"/);
