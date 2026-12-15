@@ -3817,3 +3817,26 @@ p.inquiry-note.product-contact-hint{
   background-color: #29466c !important;
   border-color: rgba(140,234,255,.55) !important;
 }
+
+
+/* Темна тема карток відгуків у панелі модерації */
+.app-shell .account-page .inquiry-list > .review-admin-card {
+  background: linear-gradient(145deg, #1b304e 0%, #142640 100%) !important;
+  background-color: #1b304e !important;
+  border: 1px solid rgba(151,181,225,.28) !important;
+  color: #edf4ff !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.18) !important;
+}
+.app-shell .account-page .inquiry-list > .review-admin-card b {
+  color: #f1f6ff !important;
+  -webkit-text-fill-color: #f1f6ff !important;
+}
+.app-shell .account-page .inquiry-list > .review-admin-card small {
+  color: #b8c9e2 !important;
+}
+.app-shell .account-page .inquiry-list > .review-admin-card p {
+  color: #d8e4f5 !important;
+}
+.app-shell .account-page .inquiry-list > .review-admin-card .review-stars-static {
+  color: #ffd36a !important;
+}
