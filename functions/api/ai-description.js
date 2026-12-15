@@ -5,6 +5,44 @@ export async function onRequestPost({ request, env }) {
       headers: { "Content-Type": "application/json; charset=utf-8" },
     });
 
+
+  async function readLimitedText(request, maxBytes) {
+    const declared = Number(request.headers.get("content-length") || 0);
+    if (declared > maxBytes) {
+      const error = new Error("Запит завеликий.");
+      error.status = 413;
+      throw error;
+    }
+    const reader = request.body?.getReader();
+    if (!reader) return "";
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch {}
+          const error = new Error("Запит завеликий.");
+          error.status = 413;
+          throw error;
+        }
+        chunks.push(value);
+      }
+    } catch (error) {
+      try { await reader.cancel(); } catch {}
+      throw error;
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
   try {
     if (!env.AI) {
       return json({ error: "AI не підключений у Cloudflare Pages." }, 500);
@@ -58,7 +96,10 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Доступ дозволений лише адміністратору." }, 403);
     }
 
-    const body = await request.json();
+    if (!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {
+      return json({ error: 'Очікується JSON-запит.' }, 415);
+    }
+    const body = JSON.parse(await readLimitedText(request, 65536));
     const title = String(body.title || "").trim();
 
     if (!title) {
@@ -420,6 +461,6 @@ ${JSON.stringify(categories)}
   } catch (error) {
     return json({
       error: error?.message || "Помилка AI-помічника. Спробуй ще раз."
-    }, 500);
+    }, error?.status || 500);
   }
 }
