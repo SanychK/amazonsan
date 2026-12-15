@@ -507,6 +507,16 @@ const [heroPaused,setHeroPaused]=useState(false)
   const selectedFiles=Array.from(files||[])
   if(!selectedFiles.length)return
 
+  const allowedTypes=new Set(['image/jpeg','image/png','image/webp'])
+  const maxSize=20*1024*1024
+  const invalidFile=selectedFiles.find(file=>!allowedTypes.has(file.type)||file.size>maxSize)
+  if(invalidFile){
+    notify(!allowedTypes.has(invalidFile.type)
+      ?'Підтримуються лише фото у форматах JPG, PNG та WebP.'
+      :'Розмір одного фото не може перевищувати 20 МБ.')
+    return
+  }
+
   const uploadedUrls=[]
 
   for(const file of selectedFiles){
