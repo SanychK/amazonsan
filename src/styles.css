@@ -3660,3 +3660,44 @@ p.inquiry-note.product-contact-hint{
 .app-shell .future-stats>div:hover{
   box-shadow:0 12px 28px rgba(0,0,0,.24) !important;
 }
+
+
+/* AMAZONSAN — блок популярних категорій у темній темі */
+.app-shell .home-section.category-showcase{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+  color:#edf4ff !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2) !important;
+}
+.app-shell .category-showcase .section-head h2{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.app-shell .category-showcase .section-head p{
+  color:#b8c9e2 !important;
+  -webkit-text-fill-color:#b8c9e2 !important;
+}
+.app-shell .category-showcase .eyebrow{
+  color:#8ceaff !important;
+  -webkit-text-fill-color:#8ceaff !important;
+}
+.app-shell .category-showcase .category-tile{
+  background:linear-gradient(145deg,#1b304e,#142640) !important;
+  border:1px solid rgba(151,181,225,.23) !important;
+  color:#f1f6ff !important;
+}
+.app-shell .category-showcase .category-tile b{
+  color:#f1f6ff !important;
+  -webkit-text-fill-color:#f1f6ff !important;
+}
+.app-shell .category-showcase .category-tile small{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+}
+.app-shell .category-showcase .category-tile-icon{
+  background:#29466d !important;
+  color:#8ceaff !important;
+}
+.app-shell .category-showcase .category-tile>svg{
+  color:#a9c4e8 !important;
+}
