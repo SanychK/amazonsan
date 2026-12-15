@@ -3639,3 +3639,24 @@ p.inquiry-note.product-contact-hint{
   color:#b8c9e2 !important;
   -webkit-text-fill-color:#b8c9e2 !important;
 }
+
+
+/* AMAZONSAN — статистика каталогу в темно-синій темі */
+.app-shell .future-stats>div{
+  background:linear-gradient(155deg,#192c49 0%,#0d192d 100%) !important;
+  background-color:#14243d !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.16) !important;
+}
+.app-shell .future-stats>div>span{
+  color:#8ceaff !important;
+}
+.app-shell .future-stats>div>strong{
+  color:#f1f6ff !important;
+}
+.app-shell .future-stats>div>small{
+  color:#b8c9e2 !important;
+}
+.app-shell .future-stats>div:hover{
+  box-shadow:0 12px 28px rgba(0,0,0,.24) !important;
+}
