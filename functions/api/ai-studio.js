@@ -1,5 +1,32 @@
 const json=(d,s)=>new Response(JSON.stringify(d),{status:s||200,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})
 const clean=(v,n)=>String(v||'').trim().slice(0,n||500)
+function isPublicImageUrl(value){
+ let u;try{u=new URL(value)}catch{return false}
+ if(u.protocol!=='https:'||u.username||u.password||(u.port&&u.port!=='443'))return false;
+ const h=u.hostname.toLowerCase().replace(/^\\[|\\]$/g,'').replace(/\\.$/,'');
+ if(!h||h==='localhost'||h.endsWith('.localhost')||h.endsWith('.local')||h.endsWith('.internal')||h.endsWith('.test')||h.endsWith('.invalid')||h.endsWith('.example')||h==='metadata.google.internal')return false;
+ if(h.includes(':'))return false;
+ if(/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(h)){
+  const a=h.split('.').map(Number);if(a.some(x=>x>255))return false;
+  const [x,y]=a;
+  if(x===0||x===10||x===127||x>=224||x===169&&y===254||x===172&&y>=16&&y<=31||x===192&&(y===0||y===168)||x===100&&y>=64&&y<=127||x===198&&(y===18||y===19||y===51)||x===203&&y===0)return false;
+ }
+ return true;
+}
+async function fetchPublicImage(startUrl){
+ let current=new URL(startUrl);
+ for(let hop=0;hop<=4;hop++){
+  if(!isPublicImageUrl(current.href))throw Error('Посилання або перенаправлення веде на заборонену адресу.');
+  const response=await fetch(current.href,{redirect:'manual',headers:{Accept:'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8','User-Agent':'Mozilla/5.0 (compatible; AMAZONSAN-ImageFetcher/1.0)'}});
+  if([301,302,303,307,308].includes(response.status)){
+   const location=response.headers.get('location');try{await response.body?.cancel()}catch{}
+   if(!location||hop===4)throw Error('Забагато перенаправлень або відсутня адреса переходу.');
+   current=new URL(location,current);continue;
+  }
+  return response;
+ }
+ throw Error('Не вдалося безпечно завантажити зображення.');
+}
 async function auth(req,env){const base=env.VITE_SUPABASE_URL||env.SUPABASE_URL,key=env.VITE_SUPABASE_ANON_KEY||env.SUPABASE_ANON_KEY,token=(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');if(!base||!key||!token)throw Error('Потрібна авторизація адміністратора та Supabase.');const h={apikey:key,Authorization:'Bearer '+token};const a=await fetch(base+'/auth/v1/user',{headers:h});if(!a.ok)throw Error('Сесію не підтверджено. Увійди повторно.');const u=await a.json();const p=await fetch(base+'/rest/v1/profiles?id=eq.'+encodeURIComponent(u.id)+'&select=is_admin',{headers:h});if(!p.ok)throw Error('Не вдалося перевірити права адміністратора.');const rows=await p.json();if(!rows[0]||!rows[0].is_admin)throw Error('AI Studio доступна лише адміністратору.')}
 async function search(q,env,s,imgs,fast=false){if(!env.TAVILY_API_KEY)throw Error('Не налаштований TAVILY_API_KEY у Cloudflare Pages.');const r=await fetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.TAVILY_API_KEY},body:JSON.stringify({query:q,search_depth:fast?'basic':s&&s.searchDepth==='basic'?'basic':'advanced',max_results:fast?4:Math.min(12,Math.max(3,Number(s&&s.maxResults)||8)),include_raw_content:!fast,include_images:!!imgs})});if(!r.ok)throw Error('Сервіс пошуку тимчасово недоступний.');return r.json()}
 function parsed(r){let v=r&&r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.parsed;if(v&&typeof v==='object')return v;if(!v)v=r&&r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content;if(!v)v=r&&r.parsed;if(!v)v=r&&r.response;if(!v&&r&&r.output_text)v=r.output_text;if(Array.isArray(v)){v=v.map(x=>typeof x==='string'?x:x&&typeof x.text==='string'?x.text:'').filter(Boolean).join('\n')}if(v&&typeof v==='object'){if(typeof v.text==='string')v=v.text;else return v}if(!v)throw Error('AI не повернув текстову відповідь.');let raw=String(v).trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();try{return JSON.parse(raw)}catch(e){const start=raw.indexOf('{');if(start>=0){let depth=0,inString=false,escaped=false;for(let i=start;i<raw.length;i++){const c=raw[i];if(inString){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='\"')inString=false}else{if(c==='\"')inString=true;else if(c==='{')depth++;else if(c==='}')depth--;if(depth===0){try{return JSON.parse(raw.slice(start,i+1))}catch(_){break}}}}}const preview=raw.replace(/\s+/g,' ').slice(0,180);throw Error('AI сформував некоректний JSON. Фрагмент відповіді: '+preview)}}
@@ -156,14 +183,16 @@ export async function onRequestPost({request,env}){try{await auth(request,env);c
  for(const x of d.images||[]){const imageUrl=typeof x==='string'?x:x.url;if(imageUrl&&/^https:\/\//i.test(imageUrl)&&!seen[imageUrl]){seen[imageUrl]=1;out.push({url:imageUrl,description:clean(x.description||x.title||'Фото фону',220),source:clean(x.source||new URL(imageUrl).hostname,120)})}}
  return json({images:out.slice(0,12)});
  }if(mode==='background-image-proxy'){
- const imageUrl=clean(b.url,1800);let parsedUrl;try{parsedUrl=new URL(imageUrl)}catch(e){return json({error:'Некоректне посилання на зображення.'},400)}
- const host=parsedUrl.hostname.toLowerCase();
- if(parsedUrl.protocol!=='https:'||!host||host==='localhost'||host.endsWith('.local')||host==='metadata.google.internal'||/^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(host)||host.includes(':'))return json({error:'Це джерело зображення не дозволено.'},400);
- const response=await fetch(parsedUrl.toString(),{redirect:'follow',headers:{Accept:'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8','User-Agent':'Mozilla/5.0 (compatible; AMAZONSAN-ImageFetcher/1.0)'}});
+ const imageUrl=clean(b.url,1800);
+ if(!isPublicImageUrl(imageUrl))return json({error:'Дозволено завантажувати зображення лише з публічних HTTPS-адрес.'},400);
+ let response;try{response=await fetchPublicImage(imageUrl)}catch(error){return json({error:error.message||'Не вдалося безпечно завантажити зображення.'},400)}
  if(!response.ok)return json({error:'Не вдалося завантажити зображення з цього джерела (HTTP '+response.status+'). Спробуй інше фото.'},502);
- const buffer=await response.arrayBuffer();if(!buffer.byteLength||buffer.byteLength>8*1024*1024)return json({error:'Зображення порожнє або перевищує 8 МБ.'},413);
+ const contentLength=Number(response.headers.get('content-length')||0);if(contentLength>8*1024*1024){try{await response.body?.cancel()}catch{}return json({error:'Зображення перевищує 8 МБ.'},413)}
+ const reader=response.body?.getReader();if(!reader)return json({error:'Джерело не повернуло дані зображення.'},502);
+ const chunks=[];let total=0;try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>8*1024*1024){await reader.cancel();return json({error:'Зображення перевищує 8 МБ.'},413)}chunks.push(value)}}catch(error){return json({error:'Не вдалося повністю завантажити зображення.'},502)}
+ const buffer=new Uint8Array(total);let offset=0;for(const chunk of chunks){buffer.set(chunk,offset);offset+=chunk.byteLength}if(!buffer.byteLength)return json({error:'Зображення порожнє.'},415);
  // Не покладаємося лише на Content-Type: фотохостинги часто віддають справжнє фото як application/octet-stream.
- const bytes=new Uint8Array(buffer),header=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
+ const bytes=buffer,header=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
  const is=(...v)=>v.every((x,i)=>bytes[i]===x);
  let mime='';
  if(is(0xFF,0xD8,0xFF))mime='image/jpeg';
