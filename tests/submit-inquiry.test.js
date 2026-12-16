@@ -123,3 +123,41 @@ test("oversized inquiry body is rejected before any external request", async () 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("streaming inquiry body limit works without Content-Length", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    throw new Error("fetch should not be called");
+  };
+
+  const oversized = JSON.stringify({
+    ...validBody,
+    message: "x".repeat(13 * 1024)
+  });
+  const request = new Request("https://amazonsan.pages.dev/api/submit-inquiry", {
+    method: "POST",
+    headers: {
+      Origin: "https://amazonsan.pages.dev",
+      "Content-Type": "application/json"
+    },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(oversized));
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+
+  try {
+    const response = await onRequestPost({ request, env });
+    const result = await response.json();
+    assert.equal(response.status, 413);
+    assert.match(result.error, /завелике/i);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
