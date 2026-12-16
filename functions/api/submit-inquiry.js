@@ -7,6 +7,37 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 const clean = (value, max) => String(value ?? "").trim().slice(0, max);
+
+async function readLimitedText(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > maxBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    try { await reader.cancel(); } catch {}
+    throw new Error("Не вдалося прочитати звернення.");
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;",
   "<": "&lt;",
@@ -32,8 +63,8 @@ export async function onRequestPost({ request, env }) {
     if (!request.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
       return json({ error: "Очікується JSON-запит." }, 415);
     }
-    const rawBody = await request.text();
-    if (rawBody.length > 12000) return json({ error: "Звернення завелике." }, 413);
+    const rawBody = await readLimitedText(request, 12 * 1024);
+    if (rawBody === null) return json({ error: "Звернення завелике." }, 413);
     const body = JSON.parse(rawBody);
     if (clean(body.company, 160)) return json({ ok: true, emailSent: false, emailStatus: "filtered" });
 
