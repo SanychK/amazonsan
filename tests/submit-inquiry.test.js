@@ -101,3 +101,25 @@ test("database save failure prevents email sending", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("oversized inquiry body is rejected before any external request", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    throw new Error("fetch should not be called");
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, message: "x".repeat(13 * 1024) }),
+      env
+    });
+    const result = await response.json();
+    assert.equal(response.status, 413);
+    assert.match(result.error, /завелике/i);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
