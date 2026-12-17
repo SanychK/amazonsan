@@ -26,3 +26,13 @@ test("AI Studio photo background validates decoded PNG, JPEG, and WebP signature
   assert.match(source, /String\.fromCharCode\(\.\.\.bytes\.subarray\(0,4\)\)==='RIFF'[\s\S]*?String\.fromCharCode\(\.\.\.bytes\.subarray\(8,12\)\)==='WEBP'/);
   assert.match(source, /if\(!signatureMatches\)return json\(\{error:'Вміст фото не відповідає заявленому формату\./);
 });
+
+test("AI Studio generated backgrounds validate Base64, size, and actual image signatures", () => {
+  assert.match(source, /imageResult\.length>12\*1024\*1024/);
+  assert.match(source, /!\/^\[A-Za-z0-9\+\/\]\+={0,2}\$\//);
+  assert.match(source, /outputBinary\.length>9\*1024\*1024/);
+  assert.match(source, /outputIs\(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A\)\?'image\/png'/);
+  assert.match(source, /outputIs\(0xFF,0xD8,0xFF\)\?'image\/jpeg'/);
+  assert.match(source, /==='RIFF'[\s\S]*?==='WEBP'\?'image\/webp'/);
+  assert.match(source, /if\(!mimeType\)throw Error\('Модель повернула файл у непідтримуваному форматі/);
+});
