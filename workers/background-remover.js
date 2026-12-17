@@ -1,5 +1,12 @@
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 
+const matchesImageSignature=(bytes,mime)=>{
+  if(mime==='image/png')return bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4E&&bytes[3]===0x47&&bytes[4]===0x0D&&bytes[5]===0x0A&&bytes[6]===0x1A&&bytes[7]===0x0A;
+  if(mime==='image/jpeg')return bytes.length>=3&&bytes[0]===0xFF&&bytes[1]===0xD8&&bytes[2]===0xFF;
+  if(mime==='image/webp')return bytes.length>=12&&String.fromCharCode(...bytes.subarray(0,4))==='RIFF'&&String.fromCharCode(...bytes.subarray(8,12))==='WEBP';
+  return false;
+};
+
 export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return json({error:'Метод не підтримується.'},405);
@@ -28,6 +35,7 @@ export default {
       if(!total)return json({error:'Фото порожнє.'},413);
       const bytes=new Uint8Array(total);let offset=0;
       for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+      if(!matchesImageSignature(bytes,contentType))return json({error:'Вміст фото не відповідає заявленому формату.'},415);
       const result=await env.IMAGES.input(bytes).transform({segment:'foreground'}).output({format:'image/png'});
       return result.response({headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
     } catch (error) {
