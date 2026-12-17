@@ -250,8 +250,8 @@ export async function onRequestPost({request,env}){try{await auth(request,env);i
  else if(is(0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A))mime='image/png';
  else if(bytes.length>=12&&String.fromCharCode(...bytes.subarray(0,4))==='RIFF'&&String.fromCharCode(...bytes.subarray(8,12))==='WEBP')mime='image/webp';
  else if(bytes.length>=12&&String.fromCharCode(...bytes.subarray(4,8))==='ftyp'&&/avif|avis/.test(String.fromCharCode(...bytes.subarray(8,16))))mime='image/avif';
- else if(['image/jpeg','image/png','image/webp','image/avif'].includes(header))mime=header;
  else return json({error:'Посилання відкрило не саме фото, а сторінку або непідтримуваний формат. Спробуй інше зображення чи відкрий оригінал.'},415);
+ if(header&&header!=='application/octet-stream'&&header!=='binary/octet-stream'&&header!==mime)return json({error:'Формат зображення не відповідає типу файлу, який повідомило джерело.'},415);
  let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return json({image:'data:'+mime+';base64,'+btoa(binary),mimeType:mime});
  }if(mode==='background-remove'){
