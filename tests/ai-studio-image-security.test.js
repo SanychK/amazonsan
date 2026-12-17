@@ -36,3 +36,9 @@ test("AI Studio generated backgrounds validate Base64, size, and actual image si
   assert.match(source, /==='RIFF'[\s\S]*?==='WEBP'\?'image\/webp'/);
   assert.match(source, /if\(!mimeType\)throw Error\('Модель повернула файл у непідтримуваному форматі/);
 });
+
+test("AI Studio background search safely skips malformed image results", () => {
+  assert.match(source, /x&&typeof x\.url==='string'\?x\.url:''/);
+  assert.match(source, /try\{const parsedUrl=new URL\(imageUrl\);if\(parsedUrl\.protocol!=='https:'\)continue;hostname=parsedUrl\.hostname\}catch\{continue\}/);
+  assert.match(source, /x&&x\.source\|\|hostname/);
+});
