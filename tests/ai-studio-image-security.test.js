@@ -24,5 +24,5 @@ test("AI Studio photo background validates decoded PNG, JPEG, and WebP signature
   assert.match(source, /declaredMime==='image\/png'[\s\S]*?bytes\[0\]===0x89[\s\S]*?bytes\[7\]===0x0A/);
   assert.match(source, /declaredMime==='image\/jpeg'[\s\S]*?bytes\[0\]===0xFF[\s\S]*?bytes\[2\]===0xFF/);
   assert.match(source, /String\.fromCharCode\(\.\.\.bytes\.subarray\(0,4\)\)==='RIFF'[\s\S]*?String\.fromCharCode\(\.\.\.bytes\.subarray\(8,12\)\)==='WEBP'/);
-  assert.match(source, /if\(!signatureMatches\)return json\(\{error:'Вміст фото не відповідає заявленому формату\.'/);
+  assert.match(source, /if\(!signatureMatches\)return json\(\{error:'Вміст фото не відповідає заявленому формату\./);
 });
