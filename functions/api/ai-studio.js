@@ -231,7 +231,13 @@ function polishCopy(copy,facts){
 export async function onRequestPost({request,env}){try{await auth(request,env);if(!request.headers.get('Content-Type')?.toLowerCase().includes('application/json'))return json({error:'Очікується JSON-запит.'},415);const b=JSON.parse(await readLimitedText(request,2200000)),mode=clean(b.mode,30),p=b.product||{},title=clean(p.title,250),brand=clean(p.brand,120),model=clean(p.model,120),url=clean(p.url,1000),notes=clean(p.notes,1500);if(mode==='diagnostic')return json({tavilyConfigured:!!(env.TAVILY_API_KEY&&String(env.TAVILY_API_KEY).trim()),workersAIConfigured:!!env.AI});if(mode==='background-search'){
  const query=clean(b.query,180);if(query.length<2)return json({error:'Введи, який фон потрібно знайти.'},400);
  const d=await search(query+' background photography high quality',env,{searchDepth:'basic',maxResults:8},true,true),out=[],seen={};
- for(const x of d.images||[]){const imageUrl=typeof x==='string'?x:x.url;if(imageUrl&&/^https:\/\//i.test(imageUrl)&&!seen[imageUrl]){seen[imageUrl]=1;out.push({url:imageUrl,description:clean(x.description||x.title||'Фото фону',220),source:clean(x.source||new URL(imageUrl).hostname,120)})}}
+ for(const x of d.images||[]){
+  const imageUrl=typeof x==='string'?x:x&&typeof x.url==='string'?x.url:'';
+  if(!imageUrl||!/^https:\/\//i.test(imageUrl)||seen[imageUrl])continue;
+  let hostname='';try{const parsedUrl=new URL(imageUrl);if(parsedUrl.protocol!=='https:')continue;hostname=parsedUrl.hostname}catch{continue}
+  seen[imageUrl]=1;
+  out.push({url:imageUrl,description:clean(x&&x.description||x&&x.title||'Фото фону',220),source:clean(x&&x.source||hostname,120)});
+ }
  return json({images:out.slice(0,12)});
  }if(mode==='background-image-proxy'){
  const imageUrl=clean(b.url,1800);
