@@ -279,6 +279,14 @@ export async function onRequestPost({request,env}){try{await auth(request,env);i
  if(!match)return json({error:'Не отримано коректне фото товару. Повторно видали фон і спробуй ще раз.'},400);
  const binary=atob(match[2]);if(binary.length>1300000)return json({error:'Зображення для ШІ завелике. Спробуй фото меншої роздільності.'},413);
  const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ // Перевіряємо фактичний формат байтів, а не лише префікс data URL.
+ const declaredMime=match[1]==='jpeg'?'image/jpeg':'image/'+match[1];
+ const signatureMatches=declaredMime==='image/png'
+  ?bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4E&&bytes[3]===0x47&&bytes[4]===0x0D&&bytes[5]===0x0A&&bytes[6]===0x1A&&bytes[7]===0x0A
+  :declaredMime==='image/jpeg'
+   ?bytes.length>=3&&bytes[0]===0xFF&&bytes[1]===0xD8&&bytes[2]===0xFF
+   :bytes.length>=12&&String.fromCharCode(...bytes.subarray(0,4))==='RIFF'&&String.fromCharCode(...bytes.subarray(8,12))==='WEBP';
+ if(!signatureMatches)return json({error:'Вміст фото не відповідає заявленому формату. Повторно завантаж фото товару.'},415);
  const context=b.productContext||{},productName=clean(context.title,180),brandName=clean(context.brand,100),modelName=clean(context.model,100),productType=clean(context.productType,100),description=clean(context.description,500);
  const facts=Array.isArray(context.facts)?context.facts.slice(0,10).map(x=>clean(x,160)).filter(Boolean):[];
  const style=clean(b.style,30);
