@@ -99,7 +99,16 @@ export async function onRequestPost({ request, env }) {
     if (!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {
       return json({ error: 'Очікується JSON-запит.' }, 415);
     }
-    const body = JSON.parse(await readLimitedText(request, 65536));
+    const rawBody = await readLimitedText(request, 65536);
+    let body;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "Некоректний формат запиту." }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Некоректний формат запиту." }, 400);
+    }
     const title = String(body.title || "").trim();
 
     if (!title) {
