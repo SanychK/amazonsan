@@ -65,7 +65,15 @@ export async function onRequestPost({ request, env }) {
     }
     const rawBody = await readLimitedText(request, 12 * 1024);
     if (rawBody === null) return json({ error: "Звернення завелике." }, 413);
-    const body = JSON.parse(rawBody);
+    let body;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "Некоректний формат звернення." }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Некоректний формат звернення." }, 400);
+    }
     if (clean(body.company, 160)) return json({ ok: true, emailSent: false, emailStatus: "filtered" });
 
     const productId = clean(body.productId, 36);
