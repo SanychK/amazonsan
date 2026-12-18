@@ -161,3 +161,44 @@ test("streaming inquiry body limit works without Content-Length", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("malformed JSON is rejected with 400 before external requests", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("fetch should not be called"); };
+  try {
+    const request = new Request("https://amazonsan.pages.dev/api/submit-inquiry", {
+      method: "POST",
+      headers: { Origin: "https://amazonsan.pages.dev", "Content-Type": "application/json" },
+      body: "{invalid json"
+    });
+    const response = await onRequestPost({ request, env });
+    const result = await response.json();
+    assert.equal(response.status, 400);
+    assert.match(result.error, /формат/i);
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("non-object JSON bodies are rejected with 400 before external requests", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("fetch should not be called"); };
+  try {
+    for (const body of ["null", "[]", '"text"']) {
+      const request = new Request("https://amazonsan.pages.dev/api/submit-inquiry", {
+        method: "POST",
+        headers: { Origin: "https://amazonsan.pages.dev", "Content-Type": "application/json" },
+        body
+      });
+      const response = await onRequestPost({ request, env });
+      assert.equal(response.status, 400);
+    }
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
