@@ -557,6 +557,25 @@ const [heroPaused,setHeroPaused]=useState(false)
  }
  const setField=(k,v)=>setForm(f=>({...f,[k]:v}))
 
+ const getProductImages=current=>current.image_urls?.length?current.image_urls:current.image_url?[current.image_url]:[]
+ const moveProductImage=(from,to)=>setForm(current=>{
+   const images=getProductImages(current)
+   if(to<0||to>=images.length||from===to)return current
+   const next=[...images]
+   const [item]=next.splice(from,1)
+   next.splice(to,0,item)
+   return {...current,image_urls:next,image_url:next[0]||''}
+ })
+ const makeProductImageMain=index=>setForm(current=>{
+   const images=getProductImages(current)
+   if(index<0||index>=images.length)return current
+   const next=[...images]
+   const [main]=next.splice(index,1)
+   next.unshift(main)
+   return {...current,image_urls:next,image_url:next[0]||''}
+ })
+
+
 const generateAiDescription = async () => {
   if (!isAdmin || !session?.access_token) {
     setAiError('Увійди в акаунт адміністратора.')
@@ -850,20 +869,22 @@ AI використовує лише введені дані. Не вигаду�
     <label className="full upload-label"><ImagePlus size={17}/> Завантажити фото з пристрою<input type="file" accept="image/*" multiple onChange={e=>{uploadImage(e.target.files);e.target.value=''}}/></label>
     <div className="full admin-image-previews">
       {(form.image_urls?.length?form.image_urls:form.image_url?[form.image_url]:[]).map((url,index)=>(
-      <div className="admin-image-preview" key={`${url}-${index}`}>
+      <div className={`admin-image-preview ${index===0?'is-main':''}`} key={`${url}-${index}`}>
         <img src={url} alt={`Фото ${index+1}`}/>
-        <button type="button" onClick={()=>{
+        <button className="admin-image-delete" type="button" onClick={()=>{
           setForm(current=>{
-            const images=current.image_urls?.length
-              ?current.image_urls
-              :current.image_url?[current.image_url]:[]
+            const images=getProductImages(current)
             const next=images.filter((_,i)=>i!==index)
             return {...current,image_urls:next,image_url:next[0]||''}
           })
-        }} title="Видалити фото">
+        }} title="Видалити фото" aria-label={`Видалити фото ${index+1}`}>
           <X size={15}/>
         </button>
-        {index===0&&<span>Головне фото</span>}
+        <div className="admin-image-order">
+          <button type="button" onClick={()=>moveProductImage(index,index-1)} disabled={index===0} title="Перемістити ліворуч" aria-label="Перемістити фото ліворуч">←</button>
+          <button type="button" onClick={()=>moveProductImage(index,index+1)} disabled={index===(form.image_urls?.length||1)-1} title="Перемістити праворуч" aria-label="Перемістити фото праворуч">→</button>
+        </div>
+        {index===0?<span className="admin-image-main-label">★ Головне фото</span>:<button className="admin-image-make-main" type="button" onClick={()=>makeProductImageMain(index)}>Зробити головним</button>}
       </div>
     ))}
   </div>
