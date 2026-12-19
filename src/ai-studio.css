@@ -573,3 +573,106 @@
   -webkit-text-fill-color:#c4d2e8 !important;
   border:1px solid rgba(151,181,225,.25) !important;
 }
+
+
+/* Повний прохід AI STUDIO: прибрати білі поверхні у всіх вкладках і підвікнах */
+.ais-app :is(
+  .ais-top,
+  .ais-top-right button,
+  .ais-stats article,
+  .ais-tools>button,
+  .ais-intro>span,
+  .ais-card,
+  .ais-secondary,
+  .ais-next,
+  .ais-inline-settings,
+  .ais-empty,
+  .ais-image-card,
+  .ais-projects article,
+  .ais-seo-toolbar,
+  .ais-image-actions,
+  .ais-final-preview,
+  .ais-photo-studio,
+  .ais-photo-head>span,
+  .ais-photo-control-card,
+  .ais-photo-preview,
+  .ais-ai-gallery,
+  .ais-ai-variant,
+  .ais-background-results>button,
+  .ais-open-projects,
+  .ais-final-status,
+  .ais-summary,
+  .ais-image-warning,
+  .ais-safe,
+  .ais-source,
+  .ais-fact,
+  .ais-final-action,
+  .ais-final-gallery,
+  .ais-final-body,
+  .ais-content-grid article,
+  .ais-seo-toolbar,
+  .ais-image-pick
+){
+  background-color:#14243d !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.28) !important;
+}
+.ais-app :is(
+  .ais-top,.ais-stats article,.ais-tools>button,.ais-intro>span,
+  .ais-card,.ais-secondary,.ais-next,.ais-inline-settings,.ais-empty,
+  .ais-image-card,.ais-projects article,.ais-seo-toolbar,.ais-image-actions,
+  .ais-final-preview,.ais-photo-studio,.ais-photo-control-card,
+  .ais-photo-preview,.ais-ai-gallery,.ais-ai-variant,
+  .ais-background-results>button,.ais-open-projects,.ais-final-status,
+  .ais-summary,.ais-image-warning,.ais-safe,.ais-source,
+  .ais-final-action,.ais-final-gallery,.ais-final-body
+) :is(h1,h2,h3,h4,b,strong,label,p,small,span,em,li,dt,dd){
+  color:#dce8fa !important;
+  -webkit-text-fill-color:#dce8fa !important;
+}
+.ais-app :is(
+  .ais-fields input,.ais-fields textarea,.ais-fields select,
+  .ais-inline-settings input,.ais-inline-settings textarea,.ais-inline-settings select,
+  .ais-photo-control-card input:not([type="checkbox"]):not([type="range"]),
+  .ais-photo-control-card select,
+  .ais-photo-search-field input,
+  .ais-background-tools>label input,
+  .ais-final-type-field input,.ais-final-title-field input
+){
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  -webkit-text-fill-color:#edf4ff !important;
+  border-color:rgba(151,181,225,.35) !important;
+}
+.ais-app :is(input,textarea,select)::placeholder{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+  opacity:1 !important;
+}
+.ais-app .ais-fact > em.confirmed,
+.ais-app .ais-columns .ais-card .ais-fact > em.confirmed,
+.ais-app .ais-final-body .ais-fact > em.confirmed{
+  background:#123d36 !important;
+  background-color:#123d36 !important;
+  background-image:none !important;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  border:1px solid rgba(106,225,183,.4) !important;
+}
+.ais-app .ais-fact > em.conflict{
+  background:#49301f !important;
+  background-color:#49301f !important;
+  color:#ffd0a4 !important;
+  -webkit-text-fill-color:#ffd0a4 !important;
+  border:1px solid rgba(255,176,112,.35) !important;
+}
+.ais-app .ais-fact > em.unknown{
+  background:#26344b !important;
+  background-color:#26344b !important;
+  color:#c4d2e8 !important;
+  -webkit-text-fill-color:#c4d2e8 !important;
+  border:1px solid rgba(151,181,225,.3) !important;
+}
