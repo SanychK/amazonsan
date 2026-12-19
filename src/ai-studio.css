@@ -676,3 +676,43 @@
   -webkit-text-fill-color:#c4d2e8 !important;
   border:1px solid rgba(151,181,225,.3) !important;
 }
+
+
+/* PROJECT CARDS — dark surfaces and folder icons */
+.ais-app .ais-projects article{
+  background:#142844 !important;
+  background-color:#142844 !important;
+  background-image:none !important;
+  border:1px solid rgba(151,181,225,.24) !important;
+  color:#dce8fa !important;
+}
+.ais-app .ais-projects article>span{
+  background:#203d61 !important;
+  background-color:#203d61 !important;
+  color:#b9d3f5 !important;
+}
+.ais-app .ais-projects article>div>b{
+  color:#edf4ff !important;
+  -webkit-text-fill-color:#edf4ff !important;
+}
+.ais-app .ais-projects article>div>small{
+  color:#a9bad5 !important;
+  -webkit-text-fill-color:#a9bad5 !important;
+}
+
+/* CONFIRMED BADGE — JSX renders a span, not an em */
+.ais-app .ais-fact>span.confirmed,
+.ais-app .ais-columns .ais-card .ais-fact>span.confirmed,
+.ais-app .ais-final-body .ais-fact>span.confirmed{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#123d36 !important;
+  background-color:#123d36 !important;
+  background-image:none !important;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  border:1px solid rgba(106,225,183,.4) !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
