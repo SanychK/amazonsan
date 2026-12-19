@@ -4006,3 +4006,111 @@ p.inquiry-note.product-contact-hint{
   color:#dce8fa !important;
   background:transparent !important;
 }
+
+
+/* AMAZONSAN — наскрізна темна тема всього сайту, не лише AI Studio */
+:root{
+  color-scheme:dark;
+  --site-bg:#080d1c;
+  --site-panel:#14243d;
+  --site-panel-2:#1b3150;
+  --site-line:rgba(151,181,225,.25);
+  --site-text:#edf4ff;
+  --site-muted:#a9bad5;
+}
+body{background:radial-gradient(ellipse at 75% -10%,rgba(79,89,190,.18),transparent 38%),#080d1c !important;color:var(--site-text) !important}
+.app-shell{background:transparent !important;color:var(--site-text) !important}
+.app-shell :is(
+  .topbar,.sidebar,.catalog-section,.account-page,.account-card,.admin-bar,
+  .quick-stats>div,.future-stats>div,.product-card,.future-product,
+  .home-section,.new-arrivals-section,.deal-section,.promo-section,
+  .compare-panel,.compare-grid>div,.smart-callout,.category-menu,
+  .category-menu-item,.inquiry-card,.inquiry-note,.engage-chip,
+  .review-compose,.review-item,.price-notification-item,
+  .notification-panel,.notifications-panel,.notification-dropdown,
+  .inquiry-panel,.inquiries-panel,.popover-panel,.dropdown-panel,
+  .modal,.detail-modal,.account-page,.setup-warning,.upload-label,
+  .active-filter,.empty,.empty-icon,.admin-image-preview,.detail-thumb,
+  .home-mini-product,.home-info-strip>div,.category-tile,.brand-tile,
+  .promo-strip button,.promo-strip>a,.compare-toggle,.new-arrivals-section,
+  .deal-section,.future-product .product-info
+){
+  background-color:var(--site-panel) !important;
+  background-image:none !important;
+  color:var(--site-text) !important;
+  border-color:var(--site-line) !important;
+  box-shadow:none !important;
+}
+.app-shell :is(
+  .searchbox,.filters select,.filter-btn,.modal input,.modal select,
+  .modal textarea,.review-compose textarea,.inquiry-card select,
+  .ais-fields input,.ais-fields select,.ais-fields textarea
+){
+  background:var(--site-panel-2) !important;
+  background-color:var(--site-panel-2) !important;
+  color:var(--site-text) !important;
+  border-color:var(--site-line) !important;
+}
+.app-shell :is(
+  .topbar,.sidebar,.catalog-section,.account-page,.account-card,.admin-bar,
+  .quick-stats>div,.future-stats>div,.product-card,.future-product,
+  .home-section,.new-arrivals-section,.deal-section,.promo-section,
+  .compare-panel,.compare-grid>div,.smart-callout,.category-menu,
+  .category-menu-item,.inquiry-card,.inquiry-note,.engage-chip,
+  .review-compose,.review-item,.price-notification-item,.notification-panel,
+  .notifications-panel,.notification-dropdown,.inquiry-panel,.inquiries-panel,
+  .popover-panel,.dropdown-panel,.modal,.detail-modal,.setup-warning,
+  .upload-label,.active-filter,.admin-image-preview,.detail-thumb,
+  .home-mini-product,.home-info-strip>div,.category-tile,.brand-tile,
+  .promo-strip button,.promo-strip>a,.compare-toggle
+) :is(h1,h2,h3,h4,h5,b,strong,label,p,small,span,em,li,dt,dd){
+  color:var(--site-text) !important;
+  -webkit-text-fill-color:var(--site-text) !important;
+}
+.app-shell :is(
+  .side-head,.sidebar-bottom,.product-category,.product-info>p,
+  .product-bottom small,.section-head p,.muted,.detail-grid p,
+  .detail-price small,.switch-auth,.setup-warning,.inquiry-note
+){color:var(--site-muted) !important}
+.app-shell :is(
+  .cat-link,.subcats button,.icon-btn,.account-btn,.filters select,
+  .filter-btn,.btn.secondary,.google-btn,.arrow-btn,.admin-inline button,
+  .footer-links button,.modal label,.detail-actions button,.engage-chip,
+  .notification-btn,.inquiry-delete-btn
+){
+  color:#dce8fa !important;
+  border-color:var(--site-line) !important;
+}
+.app-shell :is(
+  .cat-link:hover,.cat-link.selected,.subcats button:hover,
+  .subcats button.sub-active,.icon-btn:hover,.icon-btn.active,
+  .arrow-btn,.active-filter,.empty-icon,.category-menu-item:hover
+){
+  background:#203958 !important;
+  color:#8ceaff !important;
+  border-color:rgba(140,234,255,.35) !important;
+}
+.app-shell :is(
+  .modal input,.modal select,.modal textarea,.searchbox input,
+  .filters select,.inquiry-card select,.review-compose textarea
+)::placeholder{color:var(--site-muted) !important;opacity:1 !important}
+.app-shell :is(.product-image,.detail-image,.home-mini-image,.promo-strip img,.compare-product-image,.compare-product-image .image-placeholder){
+  background:#0d192d !important;
+}
+.app-shell :is(.product-image img,.detail-image img,.home-mini-image img,.promo-strip img,.compare-product-image img,.brand-logo-image,.footer-logo-image){
+  background:transparent !important;
+}
+.app-shell .product-info{background:var(--site-panel) !important;color:var(--site-text) !important}
+.app-shell .product-bottom{border-color:var(--site-line) !important}
+.app-shell .product-bottom b,.app-shell .product-info h3{color:var(--site-text) !important}
+.app-shell .tag.new{background:#123d36 !important;color:#9af0cf !important}
+.app-shell .tag.popular,.app-shell .tag.daydeal,.app-shell .tag.sale,.app-shell .tag.exclusive{
+  background:#49301f !important;color:#ffd0a4 !important
+}
+.app-shell .btn.light,.app-shell .btn.secondary,.app-shell .google-btn,
+.app-shell .upload-label,.app-shell .compare-grid>div>button{
+  background:#1b3150 !important;color:#edf4ff !important;border:1px solid var(--site-line) !important
+}
+.app-shell .brand-logo-image,.app-shell .footer-logo-image{background:transparent !important}
+.app-shell .error{background:#492532 !important;color:#ffc3d0 !important}
+.app-shell .toast{background:#172943 !important;color:#edf4ff !important}
