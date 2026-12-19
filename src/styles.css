@@ -4132,3 +4132,38 @@ body{background:radial-gradient(ellipse at 75% -10%,rgba(79,89,190,.18),transpar
   mix-blend-mode: normal !important;
   filter: none !important;
 }
+
+
+/* AI STUDIO ONLY — authoritative overrides for confirmed labels and project icons */
+.ais-app .ais-work .ais-fact > span.confirmed,
+.ais-app .ais-work .ais-columns .ais-card .ais-fact > span.confirmed,
+.ais-app .ais-work .ais-final-body .ais-fact > span.confirmed {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#123d36 !important;
+  background-color:#123d36 !important;
+  background-image:none !important;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  border:1px solid rgba(106,225,183,.45) !important;
+  box-shadow:none !important;
+  mix-blend-mode:normal !important;
+  filter:none !important;
+  opacity:1 !important;
+}
+.ais-app .ais-work .ais-projects article,
+.ais-app .ais-work .ais-projects article > span,
+.ais-app .ais-work .ais-tools > button > span {
+  background:#203d61 !important;
+  background-color:#203d61 !important;
+  background-image:none !important;
+  color:#c5dcff !important;
+  -webkit-text-fill-color:#c5dcff !important;
+  border-color:rgba(151,181,225,.3) !important;
+  box-shadow:none !important;
+}
+.ais-app .ais-work .ais-projects article {
+  background:#142844 !important;
+  background-color:#142844 !important;
+}
