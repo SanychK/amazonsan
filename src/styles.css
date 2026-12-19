@@ -3913,3 +3913,20 @@ p.inquiry-note.product-contact-hint{
   background:#14243d;
   color:#edf4ff;
 }
+
+
+/* AMAZONSAN — характеристики товару: прибрати білий фон списку */
+.app-shell .detail-modal .spec-list{
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#dce8fa !important;
+  border:1px solid rgba(140,234,255,.18) !important;
+  border-radius:12px !important;
+  padding:12px 18px 12px 34px !important;
+  margin:14px 0 !important;
+}
+.app-shell .detail-modal .spec-list li{
+  color:#dce8fa !important;
+  background:transparent !important;
+}
