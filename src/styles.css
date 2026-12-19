@@ -4167,3 +4167,76 @@ body{background:radial-gradient(ellipse at 75% -10%,rgba(79,89,190,.18),transpar
   background:#142844 !important;
   background-color:#142844 !important;
 }
+
+
+/* Product photo manager: reorder photos and choose the main image */
+.admin-image-preview{
+  width:132px !important;
+  min-height:150px !important;
+  box-sizing:border-box;
+  background:linear-gradient(145deg,#192c49 0%,#0d192d 100%) !important;
+  border:1px solid rgba(151,181,225,.28) !important;
+  color:#edf4ff !important;
+}
+.admin-image-preview.is-main{
+  border:2px solid #65d6b5 !important;
+  box-shadow:0 0 0 2px rgba(101,214,181,.12) !important;
+}
+.admin-image-preview img{
+  width:116px !important;
+  height:78px !important;
+  object-fit:contain !important;
+  border-radius:7px;
+}
+.admin-image-preview .admin-image-delete{
+  position:absolute !important;
+  top:5px !important;
+  right:5px !important;
+  width:25px !important;
+  height:25px !important;
+  background:#49301f !important;
+  color:#ffd0a4 !important;
+  border:1px solid rgba(255,176,112,.35) !important;
+  z-index:2;
+}
+.admin-image-order{
+  display:flex;
+  width:100%;
+  justify-content:center;
+  gap:8px;
+}
+.admin-image-order button{
+  position:static !important;
+  width:30px !important;
+  height:27px !important;
+  border-radius:7px !important;
+  background:#203d61 !important;
+  color:#edf4ff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+  cursor:pointer;
+}
+.admin-image-order button:disabled{
+  opacity:.3 !important;
+  cursor:not-allowed;
+}
+.admin-image-preview .admin-image-make-main{
+  position:static !important;
+  width:100% !important;
+  min-height:25px !important;
+  padding:4px 5px !important;
+  border-radius:7px !important;
+  background:#1b3150 !important;
+  color:#dceaff !important;
+  border:1px solid rgba(151,181,225,.32) !important;
+  font-size:9px !important;
+  cursor:pointer;
+}
+.admin-image-preview .admin-image-main-label{
+  display:block;
+  width:100%;
+  text-align:center;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  font-size:9px;
+  font-weight:800;
+}
