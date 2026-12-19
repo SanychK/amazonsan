@@ -716,3 +716,30 @@
   box-shadow:none !important;
   opacity:1 !important;
 }
+
+
+/* FINAL OVERRIDE: dashboard tool icons and every confirmed status */
+.ais-app .ais-tools>button>span,
+.ais-app .ais-projects article>span{
+  background:#203d61 !important;
+  background-color:#203d61 !important;
+  background-image:none !important;
+  color:#c5dcff !important;
+  -webkit-text-fill-color:#c5dcff !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+  box-shadow:none !important;
+}
+.ais-app .ais-fact .confirmed,
+.ais-app .ais-columns .confirmed,
+.ais-app .ais-final-body .confirmed,
+.ais-app em.confirmed,
+.ais-app span.confirmed{
+  background:#123d36 !important;
+  background-color:#123d36 !important;
+  background-image:none !important;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  border:1px solid rgba(106,225,183,.45) !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
