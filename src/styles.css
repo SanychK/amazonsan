@@ -4114,3 +4114,21 @@ body{background:radial-gradient(ellipse at 75% -10%,rgba(79,89,190,.18),transpar
 .app-shell .brand-logo-image,.app-shell .footer-logo-image{background:transparent !important}
 .app-shell .error{background:#492532 !important;color:#ffc3d0 !important}
 .app-shell .toast{background:#172943 !important;color:#edf4ff !important}
+
+
+/* FIX: статус «Підтверджено» в AI Studio — найвищий пріоритет */
+.ais-app .ais-work .ais-fact > em.confirmed,
+.ais-app .ais-work .ais-columns .ais-card .ais-fact > em.confirmed,
+.ais-app .ais-work .ais-final-body .ais-fact > em.confirmed {
+  display: inline-flex !important;
+  background: #123d36 !important;
+  background-color: #123d36 !important;
+  background-image: none !important;
+  color: #9af0cf !important;
+  -webkit-text-fill-color: #9af0cf !important;
+  border: 1px solid rgba(106,225,183,.4) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+}
