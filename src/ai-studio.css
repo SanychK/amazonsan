@@ -542,3 +542,34 @@
   border-color:rgba(151,181,225,.32) !important;
 }
 .ais-app :is(input,textarea)::placeholder{color:#a9bad5 !important;opacity:1 !important}
+
+
+/* AI STUDIO — статус «Підтверджено» у характеристиках: темна плашка */
+.ais-app .ais-columns .ais-card .ais-fact > em.confirmed,
+.ais-app .ais-fact > em.confirmed{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#123d36 !important;
+  background-color:#123d36 !important;
+  background-image:none !important;
+  color:#9af0cf !important;
+  -webkit-text-fill-color:#9af0cf !important;
+  border:1px solid rgba(106,225,183,.35) !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+}
+.ais-app .ais-fact > em.conflict{
+  background:#49301f !important;
+  background-color:#49301f !important;
+  color:#ffd0a4 !important;
+  -webkit-text-fill-color:#ffd0a4 !important;
+  border:1px solid rgba(255,176,112,.32) !important;
+}
+.ais-app .ais-fact > em.unknown{
+  background:#26344b !important;
+  background-color:#26344b !important;
+  color:#c4d2e8 !important;
+  -webkit-text-fill-color:#c4d2e8 !important;
+  border:1px solid rgba(151,181,225,.25) !important;
+}
