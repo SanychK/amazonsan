@@ -3930,3 +3930,79 @@ p.inquiry-note.product-contact-hint{
   color:#dce8fa !important;
   background:transparent !important;
 }
+
+
+/* AMAZONSAN — фінальне вирівнювання всіх світлих панелей і вікон у темній темі */
+.app-shell :is(
+  .category-menu,.category-menu-item,
+  .inquiry-card,.promo-section,.compare-panel,.compare-product-image,
+  .review-item,.review-compose,.price-notification-item,
+  .admin-image-preview,.detail-thumb,
+  .home-section .home-mini-product,.home-section .home-info-strip>div,
+  .future-product .product-info,
+  .notification-panel,.notifications-panel,.notification-dropdown,
+  .inquiry-panel,.inquiries-panel,.popover-panel,.dropdown-panel,
+  .filter-panel,.compare-panel,.wishlist-panel,
+  .comparison-section,.product-detail-section,.new-arrivals-section,
+  .deal-section,.promo-section,.home-info-strip
+){
+  background:linear-gradient(150deg,#192c49 0%,#0d192d 100%) !important;
+  background-color:#14243d !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.25) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.2) !important;
+}
+.app-shell :is(
+  .category-menu,.category-menu-item,
+  .inquiry-card,.promo-section,.compare-panel,.review-item,
+  .price-notification-item,.admin-image-preview,.detail-thumb,
+  .home-section .home-mini-product,.home-section .home-info-strip>div,
+  .notification-panel,.notifications-panel,.notification-dropdown,
+  .inquiry-panel,.inquiries-panel,.popover-panel,.dropdown-panel
+) :is(h1,h2,h3,h4,b,strong,label,p,small,span,em,li,dt,dd){
+  color:#dce8fa !important;
+  -webkit-text-fill-color:#dce8fa !important;
+}
+.app-shell :is(
+  .category-menu-item,.inquiry-card select,.review-compose textarea,
+  .price-notification-item button,.admin-image-preview button,.detail-thumb,
+  .promo-strip button,.promo-strip>a,.compare-toggle
+){
+  background:#1b3150 !important;
+  background-color:#1b3150 !important;
+  background-image:none !important;
+  color:#edf4ff !important;
+  border-color:rgba(151,181,225,.3) !important;
+}
+.app-shell :is(.category-menu-item,.detail-thumb,.admin-image-preview,.compare-product-image) img{
+  background:transparent !important;
+}
+.app-shell :is(.category-menu-item,.home-section .home-mini-product,.promo-strip>a):hover{
+  background:#203958 !important;
+  border-color:rgba(140,234,255,.45) !important;
+}
+.app-shell .category-menu-item :is(svg,.category-tile-icon){
+  color:#8ceaff !important;
+}
+.app-shell .review-compose textarea,
+.app-shell .inquiry-card select{
+  color:#edf4ff !important;
+}
+.app-shell .review-compose textarea::placeholder{
+  color:#9fb2ce !important;
+}
+.app-shell .detail-modal .spec-list{
+  background:#080d1c !important;
+  background-color:#080d1c !important;
+  background-image:none !important;
+  color:#dce8fa !important;
+  border:1px solid rgba(140,234,255,.18) !important;
+  border-radius:12px !important;
+  padding:12px 18px 12px 34px !important;
+  margin:14px 0 !important;
+}
+.app-shell .detail-modal .spec-list li{
+  color:#dce8fa !important;
+  background:transparent !important;
+}
