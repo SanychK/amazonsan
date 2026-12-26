@@ -85,6 +85,34 @@ test("product route returns crawlable product metadata and safe fallback content
   }
 });
 
+test("product route keeps preview deployments canonicalized to the primary site domain", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([{
+    id: productId,
+    title: "Тестовий товар",
+    description: "Опис товару",
+    specs: [],
+    price_uah: 100,
+    stock_status: "in_stock",
+    status: "published"
+  }]), { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://preview-123.amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env: { ...env, SITE_URL: undefined }
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\\\.pages\\\\.dev/product/${productId}">`));
+    assert.match(html, /"url":"https:\\/\\/amazonsan\\.pages\\.dev\\/product\\//);
+    assert.doesNotMatch(html, /preview-123/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("product route returns 404 for an invalid product identifier without querying Supabase", async () => {
   const response = await onRequestGet({
     request: new Request("https://amazonsan.pages.dev/product/not-a-product"),
