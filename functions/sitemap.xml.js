@@ -33,8 +33,7 @@ const isUuid = value =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ""));
 
 export async function onRequestGet({ request, env }) {
-  const requestUrl = request?.url || "https://amazonsan.pages.dev";
-  const SITE_URL = String(env.SITE_URL || new URL(requestUrl).origin).replace(/\/+$/, "");
+  const SITE_URL = String(env.SITE_URL || "https://amazonsan.pages.dev").replace(/\/+$/, "");
   const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
 
