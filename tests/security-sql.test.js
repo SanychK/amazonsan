@@ -25,3 +25,11 @@ test("Supabase feature scripts use the same private admin helper", async () => {
     assert.doesNotMatch(sql, /public\.is_admin\(\)/i, path);
   }
 });
+
+
+test("Supabase inquiry inserts cannot spoof server-managed fields", async () => {
+  const sql = await readSql("../supabase/security_hardening.sql");
+  assert.match(sql, /revoke insert on table public\.product_inquiries from public, anon, authenticated/i);
+  assert.match(sql, /revoke insert \(\s*id, created_at, email_notification_sent_at, email_notification_error\s*\) on table public\.product_inquiries from public, anon, authenticated/i);
+  assert.match(sql, /grant insert \(\s*product_id, product_title, price_uah, customer_name,\s*customer_contact, message, status\s*\) on public\.product_inquiries to anon, authenticated/i);
+});
