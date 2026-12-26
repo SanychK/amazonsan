@@ -60,6 +60,9 @@ test("homepage exposes crawlable product links and structured catalog data", asy
     assert.match(response.headers.get("cache-control"), /no-store/);
     assert.match(html, /Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
     assert.match(html, /<meta name="description" content="Товари з Amazon в Україні в каталозі AMAZONSAN \(Амазонсан\)/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/amazonsan\.pages\.dev\/">/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/amazonsan\.pages\.dev\/">/);
+    assert.doesNotMatch(html, /preview\.example/);
     assert.match(html, /<section aria-label="Опубліковані товари AMAZONSAN">/);
     assert.match(html, /<a href="https:\/\/preview\.example\/product\/529f561f-1558-484c-bff3-95ca665915d1">Навушники Sony &amp; Friends<\/a>/);
     assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
