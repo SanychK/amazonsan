@@ -250,6 +250,84 @@ const [heroPaused,setHeroPaused]=useState(false)
   return ()=>window.removeEventListener('popstate',syncProductFromUrl)
  },[products])
  useEffect(()=>{
+  const productRoute=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
+  if(productRoute&&!selected)return
+
+  const siteUrl='https://amazonsan.pages.dev'
+  const isProduct=Boolean(selected?.id)
+  const pageUrl=isProduct?`${siteUrl}/product/${selected.id}`:`${siteUrl}/`
+  const homeTitle='Товари з Amazon в Україні — каталог AMAZONSAN (Амазонсан)'
+  const homeDescription='Товари з Amazon в Україні в каталозі AMAZONSAN (Амазонсан): електроніка, техніка, товари для дому, одяг, аксесуари, інструменти, спорт та інші категорії. Переглядайте описи й характеристики та звертайтеся щодо товарів.'
+  const productDescription=String(selected?.description||`Перегляньте ${selected?.title||'товар'} у каталозі AMAZONSAN.`).replace(/\\s+/g,' ').trim().slice(0,300)
+  const title=isProduct?`${String(selected.title||'Товар').slice(0,65)} | AMAZONSAN`:homeTitle
+  const description=isProduct?productDescription:homeDescription
+  const image=isProduct?(selected.image_urls?.[0]||selected.image_url||`${siteUrl}/favicon.svg`):`${siteUrl}/favicon.svg`
+
+  document.title=title
+  const setMeta=(selector,attribute,value)=>{
+    let node=document.head.querySelector(selector)
+    if(!node){node=document.createElement('meta');document.head.appendChild(node)}
+    node.setAttribute(attribute,value)
+  }
+  setMeta('meta[name="description"]','name','description')
+  document.head.querySelector('meta[name="description"]').content=description
+  setMeta('meta[property="og:title"]','property','og:title')
+  document.head.querySelector('meta[property="og:title"]').content=title
+  setMeta('meta[property="og:description"]','property','og:description')
+  document.head.querySelector('meta[property="og:description"]').content=description
+  setMeta('meta[property="og:url"]','property','og:url')
+  document.head.querySelector('meta[property="og:url"]').content=pageUrl
+  setMeta('meta[property="og:type"]','property','og:type')
+  document.head.querySelector('meta[property="og:type"]').content=isProduct?'product':'website'
+  setMeta('meta[property="og:image"]','property','og:image')
+  document.head.querySelector('meta[property="og:image"]').content=image
+  setMeta('meta[name="twitter:card"]','name','twitter:card')
+  document.head.querySelector('meta[name="twitter:card"]').content=isProduct?'summary_large_image':'summary'
+  setMeta('meta[name="twitter:title"]','name','twitter:title')
+  document.head.querySelector('meta[name="twitter:title"]').content=title
+  setMeta('meta[name="twitter:description"]','name','twitter:description')
+  document.head.querySelector('meta[name="twitter:description"]').content=description
+  setMeta('meta[name="twitter:image"]','name','twitter:image')
+  document.head.querySelector('meta[name="twitter:image"]').content=image
+
+  let canonical=document.head.querySelector('link[rel="canonical"]')
+  if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}
+  canonical.href=pageUrl
+
+  const oldProductSchema=document.getElementById('amazonsan-product-schema')
+  if(oldProductSchema)oldProductSchema.remove()
+  if(isProduct){
+    const schema={
+      '@context':'https://schema.org',
+      '@type':'Product',
+      name:selected.title,
+      description:productDescription,
+      image:[...(selected.image_urls||[]),selected.image_url].filter((url,index,all)=>url&&all.indexOf(url)===index),
+      url:pageUrl,
+      category:[selected.category,selected.subcategory].filter(Boolean).join(' / ')
+    }
+    if(selected.brand)schema.brand={'@type':'Brand',name:selected.brand}
+    if(selected.model)schema.model=selected.model
+    if(selected.sku)schema.sku=selected.sku
+    const price=Number(selected.price_uah)
+    if(Number.isFinite(price)&&price>0){
+      const availability=selected.stock_status==='out_of_stock'?'https://schema.org/OutOfStock':selected.stock_status==='in_stock'?'https://schema.org/InStock':null
+      schema.offers={
+        '@type':'Offer',
+        priceCurrency:'UAH',
+        price:price.toFixed(2),
+        url:pageUrl,
+        ...(availability?{availability}:{})
+      }
+    }
+    const script=document.createElement('script')
+    script.id='amazonsan-product-schema'
+    script.type='application/ld+json'
+    script.textContent=JSON.stringify(schema)
+    document.head.appendChild(script)
+  }
+ },[selected])
+ useEffect(()=>{
   if(!configured||!selected?.id)return
   let active=true
   const loadProductExtras=async()=>{
