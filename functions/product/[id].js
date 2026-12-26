@@ -94,7 +94,14 @@ export async function onRequestGet({ request, params, env }) {
     numericPrice > 0;
   const availability = product.stock_status === "out_of_stock"
     ? "https://schema.org/OutOfStock"
-    : "https://schema.org/InStock";
+    : product.stock_status === "in_stock"
+      ? "https://schema.org/InStock"
+      : null;
+  const availabilityLabel = product.stock_status === "out_of_stock"
+    ? "Немає в наявності"
+    : product.stock_status === "in_stock"
+      ? "В наявності"
+      : "Наявність уточнюйте у власника";
 
   const productSchema = {
     "@type": "Product",
@@ -114,7 +121,7 @@ export async function onRequestGet({ request, params, env }) {
         url: canonical,
         price: numericPrice,
         priceCurrency: "UAH",
-        availability
+        ...(availability ? { availability } : {})
       }
     } : {})
   };
@@ -192,7 +199,9 @@ export async function onRequestGet({ request, params, env }) {
       question: "Чи є товар у наявності?",
       answer: product.stock_status === "out_of_stock"
         ? "Наразі товар позначений як такий, що немає в наявності. Уточніть можливість замовлення через кнопку зв’язку з власником."
-        : "За даними каталогу AMAZONSAN товар є в наявності. Актуальну наявність можна додатково уточнити у власника."
+        : product.stock_status === "in_stock"
+          ? "За даними каталогу AMAZONSAN товар є в наявності. Актуальну наявність можна додатково уточнити у власника."
+          : "Актуальний статус наявності не вказаний у каталозі. Уточніть його у власника через кнопку зв’язку."
     },
     ...(specs.length ? [{
       question: "Які характеристики має товар?",
@@ -239,7 +248,7 @@ export async function onRequestGet({ request, params, env }) {
       ${product.brand ? `<p>Бренд: ${escapeHtml(product.brand)}</p>` : ""}
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
       ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
-      <p>Наявність: ${product.stock_status === "out_of_stock" ? "Немає в наявності" : "В наявності"}</p>
+      <p>Наявність: ${escapeHtml(availabilityLabel)}</p>
       <p>${escapeHtml(cleanedDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
       ${product.price_uah != null ? `<p>Ціна: ${escapeHtml(product.price_uah)} грн</p>` : ""}
