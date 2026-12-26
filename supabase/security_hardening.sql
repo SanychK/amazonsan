@@ -31,6 +31,11 @@ GRANT SELECT, DELETE ON public.favorites TO authenticated;
 GRANT INSERT (user_id, product_id) ON public.favorites TO authenticated;
 
 -- Visitors may submit inquiries, but cannot read, update, or delete them.
+-- Remove any legacy table-wide and column-level INSERT grants first.
+REVOKE INSERT ON TABLE public.product_inquiries FROM PUBLIC, anon, authenticated;
+REVOKE INSERT (
+  id, created_at, email_notification_sent_at, email_notification_error
+) ON TABLE public.product_inquiries FROM PUBLIC, anon, authenticated;
 -- Column-level INSERT prevents spoofing IDs, timestamps, or email status.
 GRANT INSERT (
   product_id, product_title, price_uah, customer_name,
