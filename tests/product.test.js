@@ -201,8 +201,8 @@ test("product route does not mark an unknown stock status as in stock", async ()
     assert.equal(response.status, 200);
     assert.match(html, /Наявність уточнюйте у власника/);
     assert.match(html, /Актуальний статус наявності не вказаний у каталозі/);
-    assert.doesNotMatch(html, /"availability":"https:\\/\\/schema\.org\\/InStock"/);
-    assert.doesNotMatch(html, /"availability":"https:\\/\\/schema\.org\\/OutOfStock"/);
+    assert.equal(html.includes('"availability":"https://schema.org/InStock"'), false);
+    assert.equal(html.includes('"availability":"https://schema.org/OutOfStock"'), false);
     assert.match(html, /"price":100/);
   } finally {
     globalThis.fetch = originalFetch;
