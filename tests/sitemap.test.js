@@ -49,18 +49,37 @@ test("sitemap returns standard XML with published product URLs", async () => {
   }
 });
 
-test("sitemap uses the active custom domain when configured", async () => {
+test("sitemap keeps preview deployments canonicalized to the primary site domain", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response("[]", { status: 200 });
 
   try {
     const response = await onRequestGet({
-      request: new Request("https://shop.example.com/sitemap.xml"),
+      request: new Request("https://preview-123.amazonsan.pages.dev/sitemap.xml"),
       env
     });
     const xml = await response.text();
     assert.equal(response.status, 200);
+    assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/<\/loc>/);
+    assert.doesNotMatch(xml, /preview-123/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("sitemap supports an explicitly configured custom production domain", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("[]", { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://preview-123.amazonsan.pages.dev/sitemap.xml"),
+      env: { ...env, SITE_URL: "https://shop.example.com/" }
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
     assert.match(xml, /<loc>https:\/\/shop\.example\.com\/<\/loc>/);
+    assert.doesNotMatch(xml, /preview-123/);
   } finally {
     globalThis.fetch = originalFetch;
   }
