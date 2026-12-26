@@ -13,7 +13,6 @@ const env = {
 <head>
 <title>AMAZONSAN — каталог товарів з Amazon</title>
 <meta name="description" content="Каталог товарів">
-<link rel="canonical" href="https://amazonsan.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AMAZONSAN">
 <meta property="og:description" content="Каталог товарів">
