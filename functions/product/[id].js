@@ -31,7 +31,7 @@ export async function onRequestGet({ request, params, env }) {
 
   endpoint.searchParams.set(
     "select",
-    "id,title,brand,model,category,subcategory,description,specs,image_url,sku,status,price_uah,original_price_uah,stock_status"
+    "id,title,brand,model,category,subcategory,description,specs,image_url,image_urls,sku,status,price_uah,original_price_uah,stock_status"
   );
   endpoint.searchParams.set("id", `eq.${id}`);
   endpoint.searchParams.set("status", "eq.published");
@@ -77,7 +77,8 @@ export async function onRequestGet({ request, params, env }) {
     ? seoDescriptionSource
     : seoDescriptionSource.slice(0, 300).replace(/\s+\S*$/, "").trim();
 
-  const image = product.image_url || "";
+  const images = [...new Set([...(Array.isArray(product.image_urls) ? product.image_urls : []), product.image_url].filter(url => typeof url === "string" && /^https?:\/\//i.test(url)))];
+  const image = images[0] || "";
   const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
   const canonical = `${siteUrl}/product/${product.id}`;
 
@@ -101,7 +102,7 @@ export async function onRequestGet({ request, params, env }) {
     name: title,
     description: seoDescription,
     url: canonical,
-    ...(image ? { image: [image] } : {}),
+    ...(images.length ? { image: images } : {}),
     ...(String(product.brand || "").trim()
       ? { brand: { "@type": "Brand", name: String(product.brand).trim() } }
       : {}),
@@ -270,10 +271,12 @@ export async function onRequestGet({ request, params, env }) {
     `<meta name="description" content="${escapeHtml(seoDescription)}">`
   );
 
-  html = html.replace(
-    /<link\s+rel="canonical"[^>]*>/i,
-    `<link rel="canonical" href="${canonical}">`
-  );
+  const canonicalTag = \`<link rel="canonical" href="\${escapeHtml(canonical)}">\`;
+  if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
+    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+  } else {
+    html = html.replace("</head>", \`\${canonicalTag}</head>\`);
+  }
 
   const replaceMeta = (property, content) => {
     const tag = `<meta property="${property}" content="${escapeHtml(content)}">`;
