@@ -1,5 +1,5 @@
 export async function onRequestGet({ request, env }) {
-  const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
+  const siteUrl = String(env.SITE_URL || "https://amazonsan.pages.dev").replace(/\/+$/, "");
   const body = [
     "User-agent: *",
     "Allow: /",
