@@ -105,8 +105,8 @@ test("product route keeps preview deployments canonicalized to the primary site 
     });
     const html = await response.text();
     assert.equal(response.status, 200);
-    assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\\\.pages\\\\.dev/product/${productId}">`));
-    assert.match(html, /"url":"https:\\/\\/amazonsan\\.pages\\.dev\\/product\\//);
+    assert.ok(html.includes(`<link rel="canonical" href="https://amazonsan.pages.dev/product/${productId}">`));
+    assert.ok(html.includes(`"url":"https://amazonsan.pages.dev/product/${productId}"`));
     assert.doesNotMatch(html, /preview-123/);
   } finally {
     globalThis.fetch = originalFetch;
