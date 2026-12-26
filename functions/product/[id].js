@@ -79,7 +79,7 @@ export async function onRequestGet({ request, params, env }) {
 
   const images = [...new Set([...(Array.isArray(product.image_urls) ? product.image_urls : []), product.image_url].filter(url => typeof url === "string" && /^https?:\/\//i.test(url)))];
   const image = images[0] || "";
-  const siteUrl = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
+  const siteUrl = String(env.SITE_URL || "https://amazonsan.pages.dev").replace(/\/+$/, "");
   const canonical = `${siteUrl}/product/${product.id}`;
 
   const specs = Array.isArray(product.specs)
