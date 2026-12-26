@@ -144,14 +144,18 @@ export async function onRequestGet({ request, env }) {
     html = html.replace(/<div id=["']root["']><\/div>/i, `<div id="root">${crawlableCatalog}</div>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  html = html.replace(
-    /<link\s+rel=["']canonical["'][^>]*>/i,
-    `<link rel="canonical" href="${SITE_URL}/">`
-  );
-  html = html.replace(
-    /<meta\s+property=["']og:url["'][^>]*>/i,
-    `<meta property="og:url" content="${SITE_URL}/">`
-  );
+  const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
+  if (/<link\\s+rel=["']canonical["'][^>]*>/i.test(html)) {
+    html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+  } else {
+    html = html.replace("</head>", `${canonicalTag}</head>`);
+  }
+  const ogUrlTag = `<meta property="og:url" content="${SITE_URL}/">`;
+  if (/<meta\\s+property=["']og:url["'][^>]*>/i.test(html)) {
+    html = html.replace(/<meta\\s+property=["']og:url["'][^>]*>/i, ogUrlTag);
+  } else {
+    html = html.replace("</head>", `${ogUrlTag}</head>`);
+  }
   html = html.replace(
     /<meta\s+name=["']description["'][^>]*>/i,
     `<meta name="description" content="${escapeHtml(description)}">`
