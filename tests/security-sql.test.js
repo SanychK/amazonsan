@@ -33,3 +33,12 @@ test("Supabase inquiry inserts cannot spoof server-managed fields", async () => 
   assert.match(sql, /revoke insert \(\s*id, created_at, email_notification_sent_at, email_notification_error\s*\) on table public\.product_inquiries from public, anon, authenticated/i);
   assert.match(sql, /grant insert \(\s*product_id, product_title, price_uah, customer_name,\s*customer_contact, message, status\s*\) on public\.product_inquiries to anon, authenticated/i);
 });
+
+
+test("Supabase SECURITY DEFINER helpers use an empty search_path", async () => {
+  const schema = await readSql("../supabase/schema.sql");
+  const alerts = await readSql("../supabase/product_reviews_price_alerts.sql");
+  assert.match(schema, /function private\.is_admin\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''/i);
+  assert.match(schema, /function public\.handle_new_user\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''/i);
+  assert.match(alerts, /function public\.notify_product_price_drop\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''/i);
+});
