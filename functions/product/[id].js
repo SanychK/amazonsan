@@ -271,11 +271,11 @@ export async function onRequestGet({ request, params, env }) {
     `<meta name="description" content="${escapeHtml(seoDescription)}">`
   );
 
-  const canonicalTag = \`<link rel="canonical" href="\${escapeHtml(canonical)}">\`;
+  const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonical)}">`;
   if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
     html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
   } else {
-    html = html.replace("</head>", \`\${canonicalTag}</head>\`);
+    html = html.replace("</head>", `${canonicalTag}</head>`);
   }
 
   const replaceMeta = (property, content) => {
