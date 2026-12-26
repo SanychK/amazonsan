@@ -294,6 +294,10 @@ const [heroPaused,setHeroPaused]=useState(false)
   if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}
   canonical.href=pageUrl
 
+  const serverProductSchema=document.getElementById('amazonsan-server-product-schema')
+  const currentProductPath=window.location.pathname.replace(/\/$/,'')
+  if(serverProductSchema&&isProduct&&currentProductPath===`/product/${selected.id}`)return
+  if(serverProductSchema)serverProductSchema.remove()
   const oldProductSchema=document.getElementById('amazonsan-product-schema')
   if(oldProductSchema)oldProductSchema.remove()
   if(isProduct){
