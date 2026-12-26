@@ -46,7 +46,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $ select exists(select 1 from public.profiles where id = auth.uid() and is_admin = true); $;
 
 revoke all on function private.is_admin() from public, anon;
@@ -102,7 +102,7 @@ create policy "admins update product inquiries" on public.product_inquiries for 
 
 -- Create profile automatically for each new account.
 create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   insert into public.profiles (id, email, display_name)
