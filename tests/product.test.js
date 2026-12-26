@@ -43,6 +43,7 @@ test("product route returns crawlable product metadata and safe fallback content
       description: "Опис товару з характеристиками. Підклю Каталог товарі",
       specs: ["Потужність: 5 Вт", "<script>alert(1)</script>"],
       image_url: "https://cdn.example.com/sony.jpg",
+      image_urls: ["https://cdn.example.com/sony.jpg", "https://cdn.example.com/sony-side.jpg"],
       sku: "SONY-123",
       price_uah: 4999,
       stock_status: "in_stock",
@@ -70,6 +71,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /Потужність: 5 Вт/);
     assert.match(html, /"@type":"WebPage"/);
     assert.match(html, /"@type":"Product"/);
+    assert.match(html, /"image":\["https:\/\/cdn\.example\.com\/sony\.jpg","https:\/\/cdn\.example\.com\/sony-side\.jpg"\]/);
     assert.match(html, /"@type":"Offer"/);
     assert.match(html, /"price":4999/);
     assert.match(html, /"priceCurrency":"UAH"/);
