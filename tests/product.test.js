@@ -177,3 +177,34 @@ test("product route removes a truncated catalog promotion from SEO descriptions"
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("product route does not mark an unknown stock status as in stock", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([{
+    id: productId,
+    title: "Товар із невідомою наявністю",
+    description: "Опис товару",
+    specs: [],
+    price_uah: 100,
+    stock_status: null,
+    status: "published"
+  }]), { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /Наявність уточнюйте у власника/);
+    assert.match(html, /Актуальний статус наявності не вказаний у каталозі/);
+    assert.doesNotMatch(html, /"availability":"https:\\/\\/schema\.org\\/InStock"/);
+    assert.doesNotMatch(html, /"availability":"https:\\/\\/schema\.org\\/OutOfStock"/);
+    assert.match(html, /"price":100/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
