@@ -329,7 +329,7 @@ export async function onRequestGet({ request, params, env }) {
 
   html = html.replace(
     "</head>",
-    `<script type="application/ld+json">${escapeJson(schema)}</script></head>`
+    `<script id="amazonsan-server-product-schema" type="application/ld+json">${escapeJson(schema)}</script></head>`
   );
 
   return new Response(html, {
