@@ -64,7 +64,7 @@ const fetchPublishedProducts = async env => {
 
 
 export async function onRequestGet({ request, env }) {
-  const SITE_URL = String(env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
+  const SITE_URL = String(env.SITE_URL || "https://amazonsan.pages.dev").replace(/\/+$/, "");
   let appResponse;
   try {
     appResponse = await env.ASSETS.fetch(new URL("/", request.url));
