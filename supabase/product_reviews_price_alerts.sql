@@ -91,8 +91,8 @@ create or replace function public.notify_product_price_drop()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   if old.price_uah is not null
      and new.price_uah is not null
