@@ -253,7 +253,8 @@ const [heroPaused,setHeroPaused]=useState(false)
   const productRoute=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
   if(productRoute&&!selected)return
 
-  const siteUrl='https://amazonsan.pages.dev'
+  const canonicalBase=document.head.querySelector('link[rel="canonical"]')?.href
+  const siteUrl=canonicalBase?new URL(canonicalBase,window.location.origin).origin:window.location.origin
   const isProduct=Boolean(selected?.id)
   const pageUrl=isProduct?`${siteUrl}/product/${selected.id}`:`${siteUrl}/`
   const homeTitle='Товари з Amazon в Україні — каталог AMAZONSAN (Амазонсан)'
