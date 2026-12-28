@@ -115,7 +115,7 @@ test("homepage replaces the static JSON-LD instead of emitting duplicate schema 
   try {
     const response = await onRequestGet({ request: new Request("https://amazonsan.pages.dev/"), env });
     const html = await response.text();
-    const scripts = html.match(/<script type="application\\/ld\\+json">/g) || [];
+    const scripts = html.split('<script type="application/ld+json">').length - 1;
     assert.equal(response.status, 200);
     assert.equal(scripts.length, 1);
     assert.match(html, /"@id":"https:\\/\\/amazonsan\\.pages\\.dev\\/#website"/);
