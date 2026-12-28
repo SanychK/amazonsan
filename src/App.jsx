@@ -262,7 +262,7 @@ const [heroPaused,setHeroPaused]=useState(false)
   const productDescription=String(selected?.description||`Перегляньте ${selected?.title||'товар'} у каталозі AMAZONSAN.`).replace(/\s+/g,' ').trim().slice(0,300)
   const title=isProduct?`${String(selected.title||'Товар').slice(0,65)} | AMAZONSAN`:homeTitle
   const description=isProduct?productDescription:homeDescription
-  const image=isProduct?(selected.image_urls?.[0]||selected.image_url||`${siteUrl}/favicon.svg`):`${siteUrl}/favicon.svg`
+  const image=isProduct?(selected.image_urls?.[0]||selected.image_url||`${siteUrl}/favicon.svg`):`${siteUrl}/hero-showcase.png`
 
   document.title=title
   const setMeta=(selector,attribute,value)=>{
@@ -283,7 +283,7 @@ const [heroPaused,setHeroPaused]=useState(false)
   setMeta('meta[property="og:image"]','property','og:image')
   document.head.querySelector('meta[property="og:image"]').content=image
   setMeta('meta[name="twitter:card"]','name','twitter:card')
-  document.head.querySelector('meta[name="twitter:card"]').content=isProduct?'summary_large_image':'summary'
+  document.head.querySelector('meta[name="twitter:card"]').content='summary_large_image'
   setMeta('meta[name="twitter:title"]','name','twitter:title')
   document.head.querySelector('meta[name="twitter:title"]').content=title
   setMeta('meta[name="twitter:description"]','name','twitter:description')
