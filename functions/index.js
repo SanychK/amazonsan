@@ -170,12 +170,12 @@ export async function onRequestGet({ request, env }) {
   );
 
 
-  const jsonLdTag = `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`;
-  const jsonLdPattern = /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>/i;
+  const jsonLdTag = \`<script type="application/ld+json">\${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\`;
+  const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
   if (jsonLdPattern.test(html)) {
     html = html.replace(jsonLdPattern, jsonLdTag);
   } else {
-    html = html.replace(/<\\/body>/i, `${jsonLdTag}</body>`);
+    html = html.replace(/<\/body>/i, \`\${jsonLdTag}</body>\`);
   }
 
   return new Response(html, {
