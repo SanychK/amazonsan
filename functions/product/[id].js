@@ -164,6 +164,21 @@ export async function onRequestGet({ request, params, env }) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "AMAZONSAN",
+        alternateName: "Амазонсан",
+        url: `${siteUrl}/`,
+        inLanguage: "uk"
+      },
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "AMAZONSAN",
+        alternateName: "Амазонсан",
+        url: `${siteUrl}/`
+      },
       productSchema,
       {
         "@type": "WebPage",
@@ -377,10 +392,13 @@ export async function onRequestGet({ request, params, env }) {
     `<div id="root">${fallback}</div>`
   );
 
-  html = html.replace(
-    "</head>",
-    `<script id="amazonsan-server-product-schema" type="application/ld+json">${escapeJson(schema)}</script></head>`
-  );
+  const jsonLdTag = '<script id="amazonsan-server-product-schema" type="application/ld+json">' + escapeJson(schema) + '</script>';
+  const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
+  if (jsonLdPattern.test(html)) {
+    html = html.replace(jsonLdPattern, jsonLdTag);
+  } else {
+    html = html.replace(/<\/head>/i, jsonLdTag + "</head>");
+  }
 
   return new Response(html, {
     headers: {

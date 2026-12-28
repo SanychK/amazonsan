@@ -18,6 +18,9 @@ const env = {
 <meta property="og:description" content="Каталог товарів">
 <meta property="og:url" content="https://amazonsan.pages.dev/">
 <meta property="og:image" content="https://amazonsan.pages.dev/favicon.svg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OLD STATIC WEBSITE"},{"@type":"Organization","name":"OLD STATIC ORGANIZATION"}]}
+</script>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>`, { status: 200 })
@@ -77,6 +80,10 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /"availability":"https:\/\/schema.org\/InStock"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
     assert.match(html, /<script id="amazonsan-server-product-schema" type="application\/ld\+json">/);
+    assert.equal((html.match(/<script[^>]*type="application\/ld\+json"/g) || []).length, 1);
+    assert.match(html, /"@type":"WebSite"/);
+    assert.match(html, /"@type":"Organization"/);
+    assert.doesNotMatch(html, /OLD STATIC WEBSITE|OLD STATIC ORGANIZATION/);
     assert.equal((html.match(/"@type":"Product"/g)||[]).length, 1);
     assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
     assert.match(html, /twitter:card" content="summary_large_image"/);
