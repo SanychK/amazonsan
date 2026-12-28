@@ -12,6 +12,9 @@ const env = {
 <meta name="description" content="Old description">
 <meta property="og:description" content="Old social description">
 <meta name="twitter:description" content="Old twitter description">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OLD STATIC WEBSITE"},{"@type":"Organization","name":"OLD STATIC ORGANIZATION","logo":"https://amazonsan.pages.dev/favicon.svg"}]}
+</script>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>`, {
