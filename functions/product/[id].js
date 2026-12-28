@@ -392,12 +392,12 @@ export async function onRequestGet({ request, params, env }) {
     `<div id="root">${fallback}</div>`
   );
 
-  const jsonLdTag = \`<script id="amazonsan-server-product-schema" type="application/ld+json">\${escapeJson(schema)}</script>\`;
+  const jsonLdTag = '<script id="amazonsan-server-product-schema" type="application/ld+json">' + escapeJson(schema) + '</script>';
   const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
   if (jsonLdPattern.test(html)) {
     html = html.replace(jsonLdPattern, jsonLdTag);
   } else {
-    html = html.replace(/<\/head>/i, \`\${jsonLdTag}</head>\`);
+    html = html.replace(/<\/head>/i, jsonLdTag + "</head>");
   }
 
   return new Response(html, {
