@@ -35,6 +35,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.equal(endpoint.searchParams.get("id"), `eq.${productId}`);
     assert.equal(endpoint.searchParams.get("status"), "eq.published");
     assert.equal(options.headers.apikey, "test-anon-key");
+    assert.equal(options.headers.Authorization, "Bearer test-anon-key");
     return new Response(JSON.stringify([{
       id: productId,
       title: "Навушники Sony & Friends",
@@ -89,6 +90,34 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /twitter:card" content="summary_large_image"/);
     assert.match(html, /Навушники Sony &amp; Friends — Sony · WH-1000XM/);
     assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("product route sends new-format Supabase API keys only in apikey", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options.headers.apikey, "sb_publishable_test-key");
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response(JSON.stringify([{
+      id: productId,
+      title: "Тестовий товар",
+      description: "Опис товару",
+      specs: [],
+      price_uah: 100,
+      stock_status: "in_stock",
+      status: "published"
+    }]), { status: 200 });
+  };
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env: { ...env, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test-key" }
+    });
+    assert.equal(response.status, 200);
   } finally {
     globalThis.fetch = originalFetch;
   }
