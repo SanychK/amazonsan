@@ -118,11 +118,11 @@ test("homepage replaces the static JSON-LD instead of emitting duplicate schema 
     const scripts = html.split('<script type="application/ld+json">').length - 1;
     assert.equal(response.status, 200);
     assert.equal(scripts, 1);
-    assert.match(html, /"@id":"https:\\/\\/amazonsan\\.pages\\.dev\\/#website"/);
+    assert.ok(html.includes(`"@id":"https://amazonsan.pages.dev/#website"`));
     assert.match(html, /"@type":"Organization"/);
     assert.match(html, /"@type":"ItemList"/);
     assert.match(html, /"name":"Тестовий товар"/);
-    assert.doesNotMatch(html, /"logo":"https:\\/\\/amazonsan\\.pages\\.dev\\/favicon\\.svg"/);
+    assert.ok(!html.includes(`"logo":"https://amazonsan.pages.dev/favicon.svg"`));
   } finally {
     globalThis.fetch = originalFetch;
   }
