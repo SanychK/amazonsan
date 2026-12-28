@@ -49,6 +49,24 @@ test("sitemap returns standard XML with published product URLs", async () => {
   }
 });
 
+test("sitemap sends new-format Supabase API keys only in apikey", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options.headers.apikey, "sb_publishable_test-key");
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response("[]", { status: 200 });
+  };
+
+  try {
+    const response = await onRequestGet({
+      env: { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test-key" }
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("sitemap keeps preview deployments canonicalized to the primary site domain", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response("[]", { status: 200 });

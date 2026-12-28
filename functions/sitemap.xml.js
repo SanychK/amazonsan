@@ -88,7 +88,7 @@ export async function onRequestGet({ request, env }) {
       response = await fetch(endpoint, {
         headers: {
           apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
+          ...(!supabaseKey.startsWith("sb_") ? { Authorization: `Bearer ${supabaseKey}` } : {}),
           Accept: "application/json"
         }
       });

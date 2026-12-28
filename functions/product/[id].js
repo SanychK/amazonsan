@@ -42,7 +42,7 @@ export async function onRequestGet({ request, params, env }) {
     response = await fetch(endpoint, {
       headers: {
         apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`
+        ...(!supabaseKey.startsWith("sb_") ? { Authorization: `Bearer ${supabaseKey}` } : {}),
       }
     });
   } catch {
@@ -215,7 +215,7 @@ export async function onRequestGet({ request, params, env }) {
       const relatedResponse = await fetch(relatedEndpoint, {
         headers: {
           apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`
+          ...(!supabaseKey.startsWith("sb_") ? { Authorization: `Bearer ${supabaseKey}` } : {}),
         }
       });
       if (relatedResponse.ok) {

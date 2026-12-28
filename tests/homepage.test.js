@@ -32,6 +32,7 @@ test("homepage exposes crawlable product links and structured catalog data", asy
     assert.equal(endpoint.searchParams.get("status"), "eq.published");
     assert.equal(endpoint.searchParams.get("limit"), "24");
     assert.equal(options.headers.apikey, "test-anon-key");
+    assert.equal(options.headers.Authorization, "Bearer test-anon-key");
     return new Response(JSON.stringify([
       {
         id: "529f561f-1558-484c-bff3-95ca665915d1",
@@ -71,6 +72,25 @@ test("homepage exposes crawlable product links and structured catalog data", asy
     assert.doesNotMatch(html, /not-a-uuid|javascript:|<script>alert\(1\)<\/script>/);
     assert.match(html, /application\/ld\+json/);
     assert.match(html, /"name":"Навушники Sony & Friends"/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("homepage sends new-format Supabase API keys only in apikey", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options.headers.apikey, "sb_publishable_test-key");
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response("[]", { status: 200 });
+  };
+
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://amazonsan.pages.dev/"),
+      env: { ...env, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test-key" }
+    });
+    assert.equal(response.status, 200);
   } finally {
     globalThis.fetch = originalFetch;
   }
