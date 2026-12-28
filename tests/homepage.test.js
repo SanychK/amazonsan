@@ -98,3 +98,32 @@ test("homepage returns a clear error when the static application cannot be loade
   });
   assert.equal(response.status, 502);
 });
+
+test("homepage replaces the static JSON-LD instead of emitting duplicate schema graphs", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([{
+    id: "529f561f-1558-484c-bff3-95ca665915d1",
+    title: "Тестовий товар",
+    brand: "Тест",
+    model: "T-1",
+    category: "Електроніка",
+    subcategory: "Аудіо",
+    description: "Опис тестового товару",
+    image_url: "https://cdn.example.com/test.jpg"
+  }]), { status: 200 });
+
+  try {
+    const response = await onRequestGet({ request: new Request("https://amazonsan.pages.dev/"), env });
+    const html = await response.text();
+    const scripts = html.match(/<script type="application\\/ld\\+json">/g) || [];
+    assert.equal(response.status, 200);
+    assert.equal(scripts.length, 1);
+    assert.match(html, /"@id":"https:\\/\\/amazonsan\\.pages\\.dev\\/#website"/);
+    assert.match(html, /"@type":"Organization"/);
+    assert.match(html, /"@type":"ItemList"/);
+    assert.match(html, /"name":"Тестовий товар"/);
+    assert.doesNotMatch(html, /"logo":"https:\\/\\/amazonsan\\.pages\\.dev\\/favicon\\.svg"/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
