@@ -14,7 +14,7 @@ test("sitemap returns standard XML with published product URLs", async () => {
     assert.equal(parsed.pathname, "/rest/v1/products");
     assert.equal(parsed.searchParams.get("status"), "eq.published");
     assert.equal(options.headers.apikey, "test-anon-key");
-    assert.equal(options.headers.Authorization, undefined);
+    assert.equal(options.headers.Authorization, "Bearer test-anon-key");
     return new Response(JSON.stringify([
       {
         id: "529f561f-1558-484c-bff3-95ca665915d1",
