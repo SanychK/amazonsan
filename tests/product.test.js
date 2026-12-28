@@ -208,3 +208,41 @@ test("product route does not mark an unknown stock status as in stock", async ()
     globalThis.fetch = originalFetch;
   }
 });
+
+test("product route returns a retryable response when the product database cannot be reached", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new TypeError("temporary network failure");
+  };
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("retry-after"), "60");
+    assert.match(await response.text(), /тимчасово недоступна/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("product route returns a retryable response for invalid database JSON", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("not-json", { status: 200 });
+
+  try {
+    const response = await onRequestGet({
+      request: new Request(`https://amazonsan.pages.dev/product/${productId}`),
+      params: { id: productId },
+      env
+    });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("retry-after"), "60");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

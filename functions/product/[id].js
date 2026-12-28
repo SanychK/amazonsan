@@ -37,20 +37,55 @@ export async function onRequestGet({ request, params, env }) {
   endpoint.searchParams.set("status", "eq.published");
   endpoint.searchParams.set("limit", "1");
 
-  const response = await fetch(endpoint, {
-    headers: {
-      apikey: supabaseKey,
-      Authorization: `Bearer ${supabaseKey}`
-    }
-  });
-
-  if (!response.ok) {
-    return new Response("Помилка завантаження товару", {
-      status: 502
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`
+      }
+    });
+  } catch {
+    return new Response("База товарів тимчасово недоступна", {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "Retry-After": "60"
+      }
     });
   }
 
-  const products = await response.json();
+  if (!response.ok) {
+    return new Response("Помилка завантаження товару", {
+      status: response.status >= 500 ? 503 : 502,
+      headers: {
+        "Cache-Control": "no-store",
+        ...(response.status >= 500 ? { "Retry-After": "60" } : {})
+      }
+    });
+  }
+
+  let products;
+  try {
+    products = await response.json();
+  } catch {
+    return new Response("База товарів повернула некоректну відповідь", {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "Retry-After": "60"
+      }
+    });
+  }
+  if (!Array.isArray(products)) {
+    return new Response("База товарів повернула некоректну відповідь", {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "Retry-After": "60"
+      }
+    });
+  }
   const product = products[0];
 
   if (!product) {
@@ -258,11 +293,17 @@ export async function onRequestGet({ request, params, env }) {
     </main>
   `;
 
-  const appResponse = await env.ASSETS.fetch(
-    new URL("/", request.url)
-  );
+  let appResponse;
+  try {
+    appResponse = await env.ASSETS.fetch(new URL("/", request.url));
+  } catch {
+    return new Response("Не вдалося завантажити основний сайт", {
+      status: 502,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
 
-  if (!appResponse.ok) {
+  if (!appResponse?.ok) {
     return new Response("Не вдалося завантажити основний сайт", {
       status: 502
     });
