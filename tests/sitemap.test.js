@@ -91,8 +91,9 @@ test("sitemap returns a non-cacheable error when the product database is unavail
 
   try {
     const response = await onRequestGet({ env });
-    assert.equal(response.status, 502);
+    assert.equal(response.status, 503);
     assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("retry-after"), "60");
     assert.match(await response.text(), /database status 503/);
   } finally {
     globalThis.fetch = originalFetch;
@@ -108,4 +109,21 @@ test("sitemap rejects missing or invalid Supabase configuration", async () => {
     env: { SUPABASE_URL: "http://example.supabase.co", SUPABASE_ANON_KEY: "test" }
   });
   assert.equal(invalid.status, 503);
+});
+
+
+test("sitemap returns a retryable response when the product database cannot be reached", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new TypeError("temporary network failure");
+  };
+
+  try {
+    const response = await onRequestGet({ env });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("retry-after"), "60");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
