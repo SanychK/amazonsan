@@ -117,7 +117,7 @@ test("homepage replaces the static JSON-LD instead of emitting duplicate schema 
     const html = await response.text();
     const scripts = html.split('<script type="application/ld+json">').length - 1;
     assert.equal(response.status, 200);
-    assert.equal(scripts.length, 1);
+    assert.equal(scripts, 1);
     assert.match(html, /"@id":"https:\\/\\/amazonsan\\.pages\\.dev\\/#website"/);
     assert.match(html, /"@type":"Organization"/);
     assert.match(html, /"@type":"ItemList"/);
