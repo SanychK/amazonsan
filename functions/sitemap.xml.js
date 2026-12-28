@@ -19,13 +19,14 @@ const xmlResponse = (body, status = 200) =>
     }
   });
 
-const errorResponse = (message, status) =>
+const errorResponse = (message, status, extraHeaders = {}) =>
   new Response(message, {
     status,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      ...extraHeaders
     }
   });
 
@@ -68,7 +69,7 @@ export async function onRequestGet({ request, env }) {
       headers.set("X-Sitemap-Source", "stale-cache");
       return new Response(cached.body, { status: 200, headers });
     }
-    return errorResponse(message, status);
+    return errorResponse(message, 503, { "Retry-After": "60" });
   };
 
   const entries = [{ loc: `${SITE_URL}/`, lastmod: null }];
