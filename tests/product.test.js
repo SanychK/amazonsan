@@ -80,7 +80,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /"availability":"https:\/\/schema.org\/InStock"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
     assert.match(html, /<script id="amazonsan-server-product-schema" type="application\/ld\+json">/);
-    assert.equal((html.match(/<script[^>]*type="application\\/ld\\+json"/g) || []).length, 1);
+    assert.equal((html.match(/<script[^>]*type="application\/ld\+json"/g) || []).length, 1);
     assert.match(html, /"@type":"WebSite"/);
     assert.match(html, /"@type":"Organization"/);
     assert.doesNotMatch(html, /OLD STATIC WEBSITE|OLD STATIC ORGANIZATION/);
