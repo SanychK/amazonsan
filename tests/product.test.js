@@ -87,7 +87,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.doesNotMatch(html, /OLD STATIC WEBSITE|OLD STATIC ORGANIZATION/);
     assert.equal((html.match(/"@type":"Product"/g)||[]).length, 1);
     assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
-    assert.match(html, /twitter:card" content="summary_large_image"/);
+    assert.doesNotMatch(html, /twitter:/i);
     assert.match(html, /Навушники Sony &amp; Friends — Sony · WH-1000XM/);
     assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
   } finally {

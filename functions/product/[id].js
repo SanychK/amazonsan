@@ -377,14 +377,10 @@ export async function onRequestGet({ request, params, env }) {
   replaceMeta("og:title", `${title} — AMAZONSAN`);
   replaceMeta("og:description", seoDescription);
   replaceMeta("og:url", canonical);
-  replaceNameMeta("twitter:card", "summary_large_image");
-  replaceNameMeta("twitter:title", `${title} — AMAZONSAN`);
-  replaceNameMeta("twitter:description", seoDescription);
   replaceNameMeta("robots", "index,follow,max-image-preview:large");
 
   if (image) {
     replaceMeta("og:image", image);
-    replaceNameMeta("twitter:image", image);
   }
 
   html = html.replace(
