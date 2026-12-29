@@ -150,6 +150,15 @@ export async function onRequestGet({ request, env }) {
   } else {
     html = html.replace("</head>", `${canonicalTag}</head>`);
   }
+  const socialImage = `${SITE_URL}/hero-showcase.png`;
+  const ogImageTag = `<meta property="og:image" content="${socialImage}">`;
+  if (/<meta\s+property=["']og:image["'][^>]*>/i.test(html)) {
+    html = html.replace(/<meta\s+property=["']og:image["'][^>]*>/i, ogImageTag);
+  } else {
+    html = html.replace("</head>", `${ogImageTag}</head>`);
+  }
+  html = html.replace(/<meta\s+name=["']twitter:[^>]*>/gi, "");
+
   const ogUrlTag = `<meta property="og:url" content="${SITE_URL}/">`;
   if (/<meta\s+property=["']og:url["'][^>]*>/i.test(html)) {
     html = html.replace(/<meta\s+property=["']og:url["'][^>]*>/i, ogUrlTag);
@@ -164,11 +173,6 @@ export async function onRequestGet({ request, env }) {
     /<meta\s+property=["']og:description["'][^>]*>/i,
     `<meta property="og:description" content="${escapeHtml(description)}">`
   );
-  html = html.replace(
-    /<meta\s+name=["']twitter:description["'][^>]*>/i,
-    `<meta name="twitter:description" content="${escapeHtml(description)}">`
-  );
-
 
   const jsonLdTag = '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script>";
   const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;

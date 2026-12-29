@@ -33,4 +33,6 @@ test("static homepage contains self-canonical metadata and Google site verificat
   assert.match(html, /<title>Товари з Amazon в Україні — каталог AMAZONSAN/);
   assert.match(html, /"@type": "WebSite"/);
   assert.match(html, /"alternateName": "Амазонсан"/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/amazonsan\.pages\.dev\/hero-showcase\.png"\s*\/>/);
+  assert.doesNotMatch(html, /twitter:/i);
 });
