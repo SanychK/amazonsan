@@ -11,7 +11,7 @@ const env = {
 <head>
 <meta name="description" content="Old description">
 <meta property="og:description" content="Old social description">
-<meta name="twitter:description" content="Old twitter description">
+
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OLD STATIC WEBSITE"},{"@type":"Organization","name":"OLD STATIC ORGANIZATION","logo":"https://amazonsan.pages.dev/favicon.svg"}]}
 </script>
@@ -67,8 +67,7 @@ test("homepage exposes crawlable product links and structured catalog data", asy
     assert.match(html, /<link rel="canonical" href="https:\/\/amazonsan\.pages\.dev\/">/);
     assert.match(html, /<meta property="og:url" content="https:\/\/amazonsan\.pages\.dev\/">/);
     assert.match(html, /<meta property="og:image" content="https:\/\/amazonsan\.pages\.dev\/hero-showcase\.png">/);
-    assert.match(html, /<meta name="twitter:image" content="https:\/\/amazonsan\.pages\.dev\/hero-showcase\.png">/);
-    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+    assert.doesNotMatch(html, /twitter:/i);
     assert.doesNotMatch(html, /preview\.example/);
     assert.match(html, /<section aria-label="Опубліковані товари AMAZONSAN">/);
     assert.match(html, /<a href="https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1">Навушники Sony &amp; Friends<\/a>/);
