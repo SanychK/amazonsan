@@ -1,4 +1,5 @@
 import { categories } from "../src/data.js";
+import { slugifyCategory } from "../src/category-seo.js";
 
 
 const escapeHtml = value =>
@@ -77,9 +78,17 @@ export async function onRequestGet({ request, env }) {
   }
 
   const products = await fetchPublishedProducts(env);
+  const publishedCategories = categories.filter(category => products.some(product => product.category === category.name));
   const title = "Товари з Amazon в Україні — каталог AMAZONSAN (Амазонсан)";
   const description =
     "Товари з Amazon в Україні в каталозі AMAZONSAN (Амазонсан): електроніка, техніка, товари для дому, одяг, аксесуари, інструменти, спорт та інші категорії. Переглядайте описи й характеристики та звертайтеся щодо товарів.";
+
+  // Category links form a crawlable path from the homepage to each published product group.
+  const crawlableCategories = publishedCategories.length
+    ? `<nav aria-label="Категорії каталогу AMAZONSAN"><h2>Категорії товарів</h2><ul>${publishedCategories.map(category =>
+        `<li><a href="${SITE_URL}/category/${slugifyCategory(category.name)}">${escapeHtml(category.name)}</a></li>`
+      ).join("")}</ul></nav>`
+    : "";
 
   // Provide ordinary HTML links before the client app starts so crawlers can discover product pages.
   const crawlableCatalog = products.length
@@ -115,11 +124,12 @@ export async function onRequestGet({ request, env }) {
         "@type": "ItemList",
         "@id": `${SITE_URL}/#categories`,
         name: "Каталог товарів з Amazon в Україні — категорії AMAZONSAN",
-        numberOfItems: categories.length,
-        itemListElement: categories.map((category, index) => ({
+        numberOfItems: publishedCategories.length,
+        itemListElement: publishedCategories.map((category, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: category.name,
+          url: `${SITE_URL}/category/${slugifyCategory(category.name)}`,
           description: `${category.name}: ${category.subs.join(", ")}. Категорія товарів у каталозі AMAZONSAN з Amazon.`
         }))
       },
@@ -140,9 +150,9 @@ export async function onRequestGet({ request, env }) {
 
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
-  if (crawlableCatalog) {
-    // Keep crawlable product links outside the React root so createRoot() cannot replace them.
-    const crawlableDetails = `<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари</summary>${crawlableCatalog}</details>`;
+  if (crawlableCategories || crawlableCatalog) {
+    // Keep these ordinary HTML links outside the React root so createRoot() cannot replace them.
+    const crawlableDetails = `<details class="seo-crawlable-catalog"><summary>Посилання на каталог AMAZONSAN</summary>${crawlableCategories}${crawlableCatalog}</details>`;
     html = html.replace(/<\/body>/i, `${crawlableDetails}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
