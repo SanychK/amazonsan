@@ -157,18 +157,7 @@ export async function onRequestGet({ request, env }) {
   } else {
     html = html.replace("</head>", `${ogImageTag}</head>`);
   }
-  const twitterImageTag = `<meta name="twitter:image" content="${socialImage}">`;
-  if (/<meta\s+name=["']twitter:image["'][^>]*>/i.test(html)) {
-    html = html.replace(/<meta\s+name=["']twitter:image["'][^>]*>/i, twitterImageTag);
-  } else {
-    html = html.replace("</head>", `${twitterImageTag}</head>`);
-  }
-  const twitterCardTag = '<meta name="twitter:card" content="summary_large_image">';
-  if (/<meta\s+name=["']twitter:card["'][^>]*>/i.test(html)) {
-    html = html.replace(/<meta\s+name=["']twitter:card["'][^>]*>/i, twitterCardTag);
-  } else {
-    html = html.replace("</head>", `${twitterCardTag}</head>`);
-  }
+  html = html.replace(/<meta\s+name=["']twitter:[^>]*>/gi, "");
 
   const ogUrlTag = `<meta property="og:url" content="${SITE_URL}/">`;
   if (/<meta\s+property=["']og:url["'][^>]*>/i.test(html)) {
