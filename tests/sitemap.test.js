@@ -20,6 +20,7 @@ test("sitemap returns standard XML with published product URLs", async () => {
         id: "529f561f-1558-484c-bff3-95ca665915d1",
         updated_at: "2026-12-05T12:00:00.000Z",
         title: "Навушники Sony & Friends",
+        category: "Електроніка",
         image_url: "https://cdn.example.com/sony.jpg"
       },
       {
@@ -40,6 +41,7 @@ test("sitemap returns standard XML with published product URLs", async () => {
     assert.match(xml, /xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
     assert.match(xml, /<loc>https:\/\/amazonsan\.pages\.dev\/<\/loc>/);
     assert.match(xml, /https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1/);
+    assert.match(xml, /https:\/\/amazonsan\.pages\.dev\/category\/elektronika/);
     assert.match(xml, /<lastmod>2026-12-05T12:00:00\.000Z<\/lastmod>/);
     assert.doesNotMatch(xml, /Навушники Sony|image:loc/);
     assert.doesNotMatch(xml, /not-a-uuid|javascript:|image:loc/);
