@@ -173,11 +173,6 @@ export async function onRequestGet({ request, env }) {
     /<meta\s+property=["']og:description["'][^>]*>/i,
     `<meta property="og:description" content="${escapeHtml(description)}">`
   );
-  html = html.replace(
-    /<meta\s+name=["']twitter:description["'][^>]*>/i,
-    `<meta name="twitter:description" content="${escapeHtml(description)}">`
-  );
-
 
   const jsonLdTag = '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script>";
   const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
