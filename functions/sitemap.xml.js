@@ -1,3 +1,6 @@
+import { categories } from "../src/data.js";
+import { slugifyCategory } from "../src/category-seo.js";
+
 const PAGE_SIZE = 1000;
 
 const escapeXml = value =>
@@ -73,11 +76,12 @@ export async function onRequestGet({ request, env }) {
   };
 
   const entries = [{ loc: `${SITE_URL}/`, lastmod: null }];
+  const publishedCategoryNames = new Set();
   let offset = 0;
 
   while (true) {
     const endpoint = new URL("/rest/v1/products", parsedSupabaseUrl);
-    endpoint.searchParams.set("select", "id,updated_at");
+    endpoint.searchParams.set("select", "id,updated_at,category");
     endpoint.searchParams.set("status", "eq.published");
     endpoint.searchParams.set("order", "id.asc");
     endpoint.searchParams.set("limit", String(PAGE_SIZE));
@@ -115,6 +119,9 @@ export async function onRequestGet({ request, env }) {
     }
 
     for (const product of products) {
+      if (typeof product?.category === "string" && product.category.trim()) {
+        publishedCategoryNames.add(product.category.trim());
+      }
       if (!isUuid(product?.id)) continue;
 
       const lastmodDate = product.updated_at ? new Date(product.updated_at) : null;
@@ -130,6 +137,12 @@ export async function onRequestGet({ request, env }) {
 
     if (products.length < PAGE_SIZE) break;
     offset += PAGE_SIZE;
+  }
+
+  for (const category of categories) {
+    if (publishedCategoryNames.has(category.name)) {
+      entries.push({ loc: `${SITE_URL}/category/${slugifyCategory(category.name)}`, lastmod: null });
+    }
   }
 
   const uniqueEntries = [...new Map(entries.map(entry => [entry.loc, entry])).values()];
