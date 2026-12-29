@@ -114,7 +114,7 @@ export async function onRequestGet({ request, params, env }) {
   replaceMeta("property", "og:description", description);
   replaceMeta("property", "og:url", canonical);
   const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonical)}">`;
-  html = /<link\\s+rel=["']canonical["'][^>]*>/i.test(html)
+  html = /<link\s+rel=["']canonical["'][^>]*>/i.test(html)
     ? html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag)
     : html.replace("</head>", `${canonicalTag}</head>`);
   const fallback = `<main><p><a href="/">AMAZONSAN — головна</a></p><nav aria-label="Навігаційний шлях"><a href="/">Головна</a> / <span>${escapeHtml(category.name)}</span></nav><h1>${escapeHtml(category.name)} — товари з Amazon в Україні</h1><p>${escapeHtml(description)}</p><p>У категорії опубліковано товарів: ${validProducts.length}.</p><ul>${productLinks}</ul><p><a href="/">Повернутися до каталогу AMAZONSAN</a></p></main>`;
