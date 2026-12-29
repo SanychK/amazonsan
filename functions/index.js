@@ -143,7 +143,7 @@ export async function onRequestGet({ request, env }) {
   if (crawlableCatalog) {
     // Keep crawlable product links outside the React root so createRoot() cannot replace them.
     const crawlableDetails = `<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари</summary>${crawlableCatalog}</details>`;
-    html = html.replace(/<\\/body>/i, `${crawlableDetails}</body>`);
+    html = html.replace(/<\/body>/i, `${crawlableDetails}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
