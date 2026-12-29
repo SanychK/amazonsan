@@ -155,7 +155,7 @@ export async function onRequestGet({ request, env }) {
     const crawlableDetails = crawlableCatalog
       ? `<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари</summary>${crawlableCatalog}</details>`
       : "";
-    html = html.replace(/<\\/body>/i, `${crawlableCategories}${crawlableDetails}</body>`);
+    html = html.replace(/<\/body>/i, `${crawlableCategories}${crawlableDetails}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
