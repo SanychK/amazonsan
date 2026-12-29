@@ -69,7 +69,9 @@ test("homepage exposes crawlable product links and structured catalog data", asy
     assert.match(html, /<meta property="og:image" content="https:\/\/amazonsan\.pages\.dev\/hero-showcase\.png">/);
     assert.doesNotMatch(html, /twitter:/i);
     assert.doesNotMatch(html, /preview\.example/);
-    assert.match(html, /<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари<\/summary>/);
+    assert.match(html, /<details class="seo-crawlable-catalog"><summary>Посилання на каталог AMAZONSAN<\/summary>/);
+    assert.match(html, /<nav aria-label="Категорії каталогу AMAZONSAN">/);
+    assert.match(html, /href="https:\/\/amazonsan\.pages\.dev\/category\/elektronika">Електроніка<\/a>/);
     assert.match(html, /<section aria-label="Опубліковані товари AMAZONSAN">/);
     assert.ok(html.indexOf('<details class="seo-crawlable-catalog">') > html.indexOf('<div id="root"></div>'), "crawlable links must remain outside the React root");
     assert.match(html, /<a href="https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1">Навушники Sony &amp; Friends<\/a>/);
