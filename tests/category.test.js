@@ -40,8 +40,8 @@ test("category landing page renders unique SEO metadata, schema and crawlable pr
     assert.match(html, /<title>Електроніка — товари з Amazon в Україні \| AMAZONSAN<\/title>/);
     assert.match(html, /rel="canonical" href="https:\/\/amazonsan\.pages\.dev\/category\/elektronika"/);
     assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
-    assert.match(html, /<div id="root"><\\/div><main class="seo-category-page"/);
-    assert.match(html, /#root\\{display:none!important\\}/);
+    assert.match(html, /<div id="root"><\/div><main class="seo-category-page"/);
+    assert.match(html, /#root\{display:none!important\}/);
     assert.match(html, /<h1>Електроніка — товари з Amazon в Україні<\/h1>/);
     assert.match(html, /href="https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1">HDMI-адаптер<\/a>/);
     assert.match(html, /"@type":"CollectionPage"/);
