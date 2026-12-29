@@ -117,8 +117,10 @@ export async function onRequestGet({ request, params, env }) {
   html = /<link\s+rel=["']canonical["'][^>]*>/i.test(html)
     ? html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag)
     : html.replace("</head>", `${canonicalTag}</head>`);
-  const fallback = `<main><p><a href="/">AMAZONSAN — головна</a></p><nav aria-label="Навігаційний шлях"><a href="/">Головна</a> / <span>${escapeHtml(category.name)}</span></nav><h1>${escapeHtml(category.name)} — товари з Amazon в Україні</h1><p>${escapeHtml(description)}</p><p>У категорії опубліковано товарів: ${validProducts.length}.</p><ul>${productLinks}</ul><p><a href="/">Повернутися до каталогу AMAZONSAN</a></p></main>`;
-  html = html.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`);
+  const fallback = `<main class="seo-category-page" id="amazonsan-category-page"><p><a href="/">AMAZONSAN — головна</a></p><nav aria-label="Навігаційний шлях"><a href="/">Головна</a> / <span>${escapeHtml(category.name)}</span></nav><h1>${escapeHtml(category.name)} — товари з Amazon в Україні</h1><p>${escapeHtml(description)}</p><p>У категорії опубліковано товарів: ${validProducts.length}.</p><ul>${productLinks}</ul><p><a href="/">Повернутися до каталогу AMAZONSAN</a></p></main>`;
+  html = html.replace('<div id="root"></div>', `<div id="root"></div>${fallback}`);
+  const categoryStyles = '<style id="amazonsan-category-page-styles">#root{display:none!important}.seo-category-page{max-width:1100px;margin:0 auto;padding:28px 20px;color:#e2e8f0;line-height:1.65}.seo-category-page a{color:#7dd3fc;text-decoration:underline}.seo-category-page h1,.seo-category-page h2{color:#f8fafc}.seo-category-page li{margin:0 0 24px}.seo-category-page article{padding:12px 0;border-bottom:1px solid rgba(148,163,184,.25)}.seo-category-page img{max-height:260px;object-fit:contain}</style>';
+  html = html.replace("</head>", `${categoryStyles}</head>`);
   const schemaTag = `<script id="amazonsan-category-schema" type="application/ld+json">${escapeJson(schema)}</script>`;
   const schemaPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
   html = schemaPattern.test(html) ? html.replace(schemaPattern, schemaTag) : html.replace("</head>", `${schemaTag}</head>`);
