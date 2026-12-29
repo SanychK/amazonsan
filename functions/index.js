@@ -151,9 +151,11 @@ export async function onRequestGet({ request, env }) {
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
   if (crawlableCategories || crawlableCatalog) {
-    // Keep these ordinary HTML links outside the React root so createRoot() cannot replace them.
-    const crawlableDetails = `<details class="seo-crawlable-catalog"><summary>Посилання на каталог AMAZONSAN</summary>${crawlableCategories}${crawlableCatalog}</details>`;
-    html = html.replace(/<\/body>/i, `${crawlableDetails}</body>`);
+    // Keep category navigation visible and all crawler links outside the React root.
+    const crawlableDetails = crawlableCatalog
+      ? `<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари</summary>${crawlableCatalog}</details>`
+      : "";
+    html = html.replace(/<\\/body>/i, `${crawlableCategories}${crawlableDetails}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
