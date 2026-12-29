@@ -104,7 +104,7 @@ export async function onRequestGet({ request, params, env }) {
     const tag = `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
     html = pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", `${tag}</head>`);
   };
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   replaceMeta("name", "description", description);
   replaceMeta("name", "robots", "index,follow,max-image-preview:large");
   replaceMeta("property", "og:type", "website");
