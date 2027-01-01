@@ -27,8 +27,10 @@ jobs:
           const base = 'https://amazonsan.pages.dev';
           const agents = {
             browser: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
-            googlebot: 'Googlebot',
-            inspection: 'Google-InspectionTool'
+            googlebot: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/W.X.Y.Z Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+            googlebotDesktop: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/W.X.Y.Z Safari/537.36',
+            inspection: 'Mozilla/5.0 (compatible; Google-InspectionTool/1.0)',
+            inspectionMobile: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/W.X.Y.Z Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0)'
           };
           const results = { checkedAt: new Date().toISOString(), base, agents: {}, urls: [], warnings: [] };
 
