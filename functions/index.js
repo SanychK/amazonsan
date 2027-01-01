@@ -171,7 +171,7 @@ export async function onRequestGet({ request, env }) {
     const categoriesMarkup = crawlableCategories
       ? `<div class="seo-home-categories">${crawlableCategories}</div>`
       : "";
-    html = html.replace(/<\\/body>/i, `${seoStyles}${categoriesMarkup}${crawlableCatalog}</body>`);
+    html = html.replace(/<\/body>/i, `${seoStyles}${categoriesMarkup}${crawlableCatalog}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
