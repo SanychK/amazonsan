@@ -164,6 +164,47 @@ jobs:
           console.log(await fs.readFile('diagnostics/seo-live-summary.md', 'utf8'));
           console.log('Full JSON report: diagnostics/seo-live-report.json');
           NODE
+      - name: Parse the live sitemap as strict XML and preserve the exact response
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import datetime, json, urllib.request, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          base = "https://amazonsan.pages.dev"
+          agents = {
+              "googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+              "inspection": "Mozilla/5.0 (compatible; Google-InspectionTool/1.0)",
+          }
+          report = {"checkedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "responses": {}}
+          Path("diagnostics").mkdir(exist_ok=True)
+          ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+          for name, ua in agents.items():
+              req = urllib.request.Request(base + "/sitemap.xml", headers={"User-Agent": ua, "Accept": "application/xml,text/xml,*/*"})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  body = response.read()
+                  headers = {k.lower(): v for k, v in response.headers.items()}
+                  item = {"status": response.status, "finalUrl": response.geturl(), "contentType": headers.get("content-type"), "contentLength": headers.get("content-length"), "bytes": len(body), "cfRay": headers.get("cf-ray"), "cacheControl": headers.get("cache-control")}
+              root = ET.fromstring(body)
+              if root.tag != ns + "urlset":
+                  raise SystemExit(f"{name}: unexpected root element {root.tag}")
+              urls = [node.text.strip() for node in root.findall(ns + "url/" + ns + "loc") if node.text]
+              if not urls:
+                  raise SystemExit(f"{name}: sitemap contains no URL entries")
+              if len(urls) != len(set(urls)):
+                  raise SystemExit(f"{name}: duplicate loc entries detected")
+              if any(not u.startswith(base + "/") for u in urls):
+                  raise SystemExit(f"{name}: non-production or non-HTTPS URL detected")
+              lastmods = [node.text.strip() for node in root.findall(ns + "url/" + ns + "lastmod") if node.text]
+              for value in lastmods:
+                  datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+              item.update({"xmlParse": "success", "root": root.tag, "urlCount": len(urls), "uniqueUrlCount": len(set(urls)), "lastmodCount": len(lastmods), "allLocsProductionHttps": True})
+              report["responses"][name] = item
+              if name == "googlebot":
+                  Path("diagnostics/sitemap.xml").write_bytes(body)
+          Path("diagnostics/sitemap-strict-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
       - name: Upload diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
