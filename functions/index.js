@@ -93,7 +93,7 @@ export async function onRequestGet({ request, env }) {
   // Render useful, visible catalogue content in the initial HTML, not inside a collapsed disclosure.
   const crawlableCatalog = products.length
     ? `<section class="seo-home-catalog" aria-labelledby="seo-home-catalog-title">
-        <h2 id="seo-home-catalog-title">Каталог товарів AMAZONSAN</h2>
+        <h1 id="seo-home-catalog-title">Каталог товарів AMAZONSAN — товари з Amazon в Україні</h1>
         <p>AMAZONSAN — український онлайн-каталог товарів з Amazon. Тут зібрані опубліковані пропозиції з описами, характеристиками та цінами. Відкрийте сторінку товару, щоб переглянути подробиці й зв’язатися з власником щодо наявності та замовлення.</p>
         <ul>${products.map(product => {
           const details = [product.brand, product.model, product.category, product.subcategory].filter(Boolean).join(" · ");
@@ -161,7 +161,7 @@ export async function onRequestGet({ request, env }) {
     // Keep the SEO content visible to visitors and available in the initial server HTML.
     const seoStyles = `<style id="amazonsan-home-seo-styles">
       .seo-home-catalog,.seo-home-categories{max-width:1100px;margin:28px auto;padding:0 20px;color:#cbd5e1;line-height:1.7}
-      .seo-home-catalog h2,.seo-home-categories h2{color:#f8fafc;font-size:1.25rem;margin:0 0 12px}
+      .seo-home-catalog h1,.seo-home-catalog h2,.seo-home-categories h2{color:#f8fafc;font-size:1.25rem;margin:0 0 12px}
       .seo-home-catalog ul,.seo-home-categories ul{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
       .seo-home-catalog article{height:100%;padding:14px 0;border-bottom:1px solid rgba(148,163,184,.24)}
       .seo-home-catalog h3{font-size:1rem;margin:0 0 8px}
