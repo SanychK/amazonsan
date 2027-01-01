@@ -1092,7 +1092,7 @@ AI використовує лише введені дані. Не вигаду�
 <section className="home-section category-showcase">
   <div className="section-head"><div><span className="eyebrow">ЗНАЙДИ СВІЙ НАПРЯМ</span><h2>Популярні категорії</h2><p>Обирай категорію та переходь до відповідних товарів</p></div></div>
   <div className="category-tiles">
-    {categories.map(c=>{const count=publishedProducts.filter(p=>p.category===c.name).length;return <a key={c.name} className="category-tile" href={`/category/${slugifyCategory(c.name)}`} onClick={event=>{event.preventDefault();openHeroCategory(c.name)}}><span className="category-tile-icon"><CategoryIcon name={c.name} size={25}/></span><b>{c.name}</b><small>{count} {count===1?'товар':count>1&&count<5?'товари':'товарів'}</small><ChevronRight size={16}/></a>})}
+    {categories.filter(c=>products.some(p=>p.status==='published'&&p.category===c.name)).map(c=>{const count=products.filter(p=>p.status==='published'&&p.category===c.name).length;return <a key={c.name} className="category-tile" href={`/category/${slugifyCategory(c.name)}`} onClick={event=>{event.preventDefault();openHeroCategory(c.name)}}><span className="category-tile-icon"><CategoryIcon name={c.name} size={25}/></span><b>{c.name}</b><small>{count} {count===1?'товар':count>1&&count<5?'товари':'товарів'}</small><ChevronRight size={16}/></a>})}
   </div>
 </section>
 
