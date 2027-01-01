@@ -67,7 +67,7 @@ test("product route returns crawlable product metadata and safe fallback content
     assert.match(html, /<title>Навушники Sony &amp; Friends — AMAZONSAN<\/title>/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://amazonsan\\.pages\\.dev/product/${productId}">`));
     assert.match(html, /<meta property="og:type" content="product">/);
-    assert.match(html, /<div id="root"><\/div><main id="amazonsan-server-product-content" class="seo-product-page">/);
+    assert.match(html, /<div id="root"><\/div>\s*<main id="amazonsan-server-product-content" class="seo-product-page">/);
     assert.match(html, /<h1>Навушники Sony &amp; Friends<\/h1>/);
     assert.match(html, /id="amazonsan-product-page-styles"/);
     assert.match(html, /amazonsan-product-app-ready #amazonsan-server-product-content/);
