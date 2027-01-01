@@ -1,3 +1,5 @@
+import { slugifyCategory } from "../../src/category-seo.js";
+
 
 const escapeHtml = (value = "") =>
   String(value).replace(/[&<>"']/g, char => ({
@@ -297,7 +299,7 @@ export async function onRequestGet({ request, params, env }) {
       ${image ? `<img class="seo-product-image" src="${escapeHtml(image)}" alt="${escapeHtml(title)}" fetchpriority="high" decoding="sync" style="display:block;width:100%;max-width:720px;max-height:none;height:auto;object-fit:contain;object-position:center;margin:0 auto">` : ""}
       ${product.brand ? `<p>Бренд: ${escapeHtml(product.brand)}</p>` : ""}
       ${product.model ? `<p>Модель: ${escapeHtml(product.model)}</p>` : ""}
-      ${product.category ? `<p>Категорія: ${escapeHtml(product.category)}</p>` : ""}
+      ${product.category ? `<p>Категорія: <a href="/category/${slugifyCategory(product.category)}">${escapeHtml(product.category)}</a></p>` : ""}
       <p>Наявність: ${escapeHtml(availabilityLabel)}</p>
       <p>${escapeHtml(cleanedDescription)}</p>
       ${specs.length ? `<h2>Характеристики</h2><ul>${specs.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
