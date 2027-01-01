@@ -1,0 +1,156 @@
+name: AMAZONSAN live SEO diagnostics
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/seo-live-diagnostics.yml"
+permissions:
+  contents: read
+jobs:
+  live-seo-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public production endpoints as browser and Google crawlers
+        shell: bash
+        run: |
+          mkdir -p diagnostics
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+
+          const base = 'https://amazonsan.pages.dev';
+          const agents = {
+            browser: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+            googlebot: 'Googlebot',
+            inspection: 'Google-InspectionTool'
+          };
+          const results = { checkedAt: new Date().toISOString(), base, agents: {}, urls: [], warnings: [] };
+
+          async function request(url, userAgent, method = 'GET') {
+            const started = Date.now();
+            try {
+              const response = await fetch(url, {
+                method,
+                redirect: 'follow',
+                headers: { 'User-Agent': userAgent, 'Accept': '*/*' },
+                signal: AbortSignal.timeout(20000)
+              });
+              const body = method === 'HEAD' ? '' : await response.text();
+              return {
+                requestedUrl: url,
+                finalUrl: response.url,
+                status: response.status,
+                ok: response.ok,
+                contentType: response.headers.get('content-type'),
+                cache: response.headers.get('cache-control'),
+                server: response.headers.get('server'),
+                cfRay: response.headers.get('cf-ray'),
+                bytes: Buffer.byteLength(body),
+                elapsedMs: Date.now() - started,
+                body
+              };
+            } catch (error) {
+              return { requestedUrl: url, error: String(error), elapsedMs: Date.now() - started };
+            }
+          }
+
+          for (const [label, ua] of Object.entries(agents)) {
+            const sitemap = await request(base + '/sitemap.xml', ua);
+            const robots = await request(base + '/robots.txt', ua);
+            const body = sitemap.body || '';
+            const locs = [...body.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(m => m[1].trim());
+            const sitemapChecks = {
+              http200: sitemap.status === 200,
+              xmlContentType: /application\/(xml|text\/xml)/i.test(sitemap.contentType || ''),
+              xmlDeclaration: /^\s*<\?xml version=/i.test(body),
+              sitemapNamespace: /xmlns=["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/i.test(body),
+              urlCount: locs.length,
+              containsProductionHost: locs.every(url => url.startsWith(base + '/')),
+              robotsHttp200: robots.status === 200,
+              robotsAllowsAll: /User-agent:\s*\*\s*[\s\S]*?Allow:\s*\//i.test(robots.body || ''),
+              robotsReferencesSitemap: (robots.body || '').includes(base + '/sitemap.xml')
+            };
+            results.agents[label] = {
+              userAgent: ua,
+              sitemap: { ...sitemap, body: undefined },
+              robots: { ...robots, body: undefined },
+              sitemapChecks,
+              locs
+            };
+            if (!sitemapChecks.http200 || !sitemapChecks.xmlContentType || !sitemapChecks.xmlDeclaration ||
+                !sitemapChecks.sitemapNamespace || !sitemapChecks.urlCount ||
+                !sitemapChecks.containsProductionHost || !sitemapChecks.robotsHttp200 ||
+                !sitemapChecks.robotsAllowsAll || !sitemapChecks.robotsReferencesSitemap) {
+              results.warnings.push(label + ': sitemap/robots check needs attention');
+            }
+          }
+
+          const locs = results.agents.googlebot?.locs || [];
+          const uniqueLocs = [...new Set(locs)];
+          let cursor = 0;
+          const workers = Array.from({ length: 5 }, async () => {
+            while (cursor < uniqueLocs.length) {
+              const url = uniqueLocs[cursor++];
+              const r = await request(url, agents.googlebot);
+              const html = r.body || '';
+              results.urls.push({
+                url,
+                finalUrl: r.finalUrl,
+                status: r.status,
+                ok: r.ok,
+                contentType: r.contentType,
+                elapsedMs: r.elapsedMs,
+                error: r.error || null,
+                hasHtml: /text\/html/i.test(r.contentType || ''),
+                hasTitle: /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html),
+                hasNoindex: /<meta\s+[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) ||
+                            /<meta\s+[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html),
+                canonical: html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || null
+              });
+            }
+          });
+          await Promise.all(workers);
+          results.urls.sort((a,b) => a.url.localeCompare(b.url));
+          results.urlSummary = {
+            total: results.urls.length,
+            httpOk: results.urls.filter(x => x.ok).length,
+            failed: results.urls.filter(x => !x.ok).length,
+            nonHtml: results.urls.filter(x => !x.hasHtml).length,
+            noindex: results.urls.filter(x => x.hasNoindex).length,
+            missingTitle: results.urls.filter(x => !x.hasTitle).length
+          };
+          results.warnings.push(...results.urls.filter(x => !x.ok).map(x => 'URL failed: ' + x.url + ' (' + (x.status || x.error) + ')'));
+          await fs.writeFile('diagnostics/seo-live-report.json', JSON.stringify(results, null, 2));
+          await fs.writeFile('diagnostics/seo-live-summary.md',
+            '# AMAZONSAN live SEO diagnostics\n\n' +
+            '- Checked: ' + results.checkedAt + '\n' +
+            '- Sitemap URLs: ' + uniqueLocs.length + '\n' +
+            '- URL responses OK: ' + results.urlSummary.httpOk + '\n' +
+            '- URL failures: ' + results.urlSummary.failed + '\n' +
+            '- Non-HTML responses: ' + results.urlSummary.nonHtml + '\n' +
+            '- noindex detected: ' + results.urlSummary.noindex + '\n' +
+            '- Missing title: ' + results.urlSummary.missingTitle + '\n\n' +
+            '## Sitemap/robots by User-Agent\n\n' +
+            Object.entries(results.agents).map(([name, item]) =>
+              '### ' + name + '\n' +
+              '- Sitemap HTTP: ' + (item.sitemap.status ?? item.sitemap.error) + '\n' +
+              '- Sitemap content-type: ' + item.sitemap.contentType + '\n' +
+              '- URLs: ' + item.sitemapChecks.urlCount + '\n' +
+              '- Robots HTTP: ' + (item.robots.status ?? item.robots.error) + '\n' +
+              '- Checks: ' + JSON.stringify(item.sitemapChecks) + '\n'
+            ).join('\n') +
+            '\n## Warnings\n\n' + (results.warnings.length ? results.warnings.map(x => '- ' + x).join('\n') : '- None') + '\n'
+          );
+          console.log(await fs.readFile('diagnostics/seo-live-summary.md', 'utf8'));
+          console.log('Full JSON report: diagnostics/seo-live-report.json');
+          NODE
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amazonsan-seo-live-diagnostics
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
