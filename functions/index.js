@@ -90,15 +90,22 @@ export async function onRequestGet({ request, env }) {
       ).join("")}</ul></nav>`
     : "";
 
-  // Provide ordinary HTML links before the client app starts so crawlers can discover product pages.
+  // Render useful, visible catalogue content in the initial HTML, not inside a collapsed disclosure.
   const crawlableCatalog = products.length
-    ? `<section aria-label="Опубліковані товари AMAZONSAN">
-        <h2>Опубліковані товари каталогу AMAZONSAN</h2>
-        <ul>${products.map(product =>
-          `<li><a href="${SITE_URL}/product/${encodeURIComponent(product.id)}">${escapeHtml(product.title)}</a></li>`
-        ).join("")}</ul>
+    ? `<section class="seo-home-catalog" aria-labelledby="seo-home-catalog-title">
+        <h2 id="seo-home-catalog-title">Каталог товарів AMAZONSAN</h2>
+        <p>AMAZONSAN — український онлайн-каталог товарів з Amazon. Тут зібрані опубліковані пропозиції з описами, характеристиками та цінами. Відкрийте сторінку товару, щоб переглянути подробиці й зв’язатися з власником щодо наявності та замовлення.</p>
+        <ul>${products.map(product => {
+          const details = [product.brand, product.model, product.category, product.subcategory].filter(Boolean).join(" · ");
+          const summary = String(product.description || "").replace(/\s+/g, " ").trim();
+          const excerpt = summary.length > 240 ? summary.slice(0, 237).replace(/\s+\S*$/, "") + "…" : summary;
+          return `<li><article><h3><a href="${SITE_URL}/product/${encodeURIComponent(product.id)}">${escapeHtml(product.title)}</a></h3>${details ? `<p>${escapeHtml(details)}</p>` : ""}${excerpt ? `<p>${escapeHtml(excerpt)}</p>` : ""}<p><a href="${SITE_URL}/product/${encodeURIComponent(product.id)}">Переглянути товар</a></p></article></li>`;
+        }).join("")}</ul>
       </section>`
-    : "";
+    : `<section class="seo-home-catalog" aria-labelledby="seo-home-catalog-title">
+        <h2 id="seo-home-catalog-title">Каталог товарів AMAZONSAN</h2>
+        <p>AMAZONSAN — український каталог товарів з Amazon. Переглядайте категорії, описи та характеристики товарів. Каталог оновлюється в міру публікації нових пропозицій.</p>
+      </section>`;
 
   // Keep the React storefront as the primary UI; the root fallback also exposes direct product links in raw HTML.
   const schema = {
@@ -151,11 +158,20 @@ export async function onRequestGet({ request, env }) {
   let html = await appResponse.text();
   html = html.replaceAll("https://amazonsan.pages.dev", SITE_URL);
   if (crawlableCategories || crawlableCatalog) {
-    // Keep category navigation visible and all crawler links outside the React root.
-    const crawlableDetails = crawlableCatalog
-      ? `<details class="seo-crawlable-catalog"><summary>Посилання на опубліковані товари</summary>${crawlableCatalog}</details>`
+    // Keep the SEO content visible to visitors and available in the initial server HTML.
+    const seoStyles = `<style id="amazonsan-home-seo-styles">
+      .seo-home-catalog,.seo-home-categories{max-width:1100px;margin:28px auto;padding:0 20px;color:#cbd5e1;line-height:1.7}
+      .seo-home-catalog h2,.seo-home-categories h2{color:#f8fafc;font-size:1.25rem;margin:0 0 12px}
+      .seo-home-catalog ul,.seo-home-categories ul{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+      .seo-home-catalog article{height:100%;padding:14px 0;border-bottom:1px solid rgba(148,163,184,.24)}
+      .seo-home-catalog h3{font-size:1rem;margin:0 0 8px}
+      .seo-home-catalog p{margin:6px 0}
+      .seo-home-catalog a,.seo-home-categories a{color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}
+    </style>`;
+    const categoriesMarkup = crawlableCategories
+      ? `<div class="seo-home-categories">${crawlableCategories}</div>`
       : "";
-    html = html.replace(/<\/body>/i, `${crawlableCategories}${crawlableDetails}</body>`);
+    html = html.replace(/<\\/body>/i, `${seoStyles}${categoriesMarkup}${crawlableCatalog}</body>`);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   const canonicalTag = `<link rel="canonical" href="${SITE_URL}/">`;
