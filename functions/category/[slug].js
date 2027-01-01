@@ -67,7 +67,22 @@ export async function onRequestGet({ request, params, env }) {
   const siteUrl = String(env.SITE_URL || "https://amazonsan.pages.dev").replace(/\/+$/, "");
   const canonical = `${siteUrl}/category/${slug}`;
   const title = `${category.name} — товари з Amazon в Україні | AMAZONSAN`;
-  const description = `Переглядайте опубліковані товари категорії «${category.name}» у каталозі AMAZONSAN. Опис, характеристики, ціни та можливість зв’язатися з власником щодо кожного товару.`;
+  const subcategories = [...new Set(validProducts.map(product => String(product.subcategory || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "uk"));
+  const brands = [...new Set(validProducts.map(product => String(product.brand || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "uk"));
+  const availableCount = validProducts.filter(product => product.stock_status === "in_stock").length;
+  const unavailableCount = validProducts.filter(product => product.stock_status === "out_of_stock").length;
+  const prices = validProducts.map(product => Number(product.price_uah)).filter(price => Number.isFinite(price) && price > 0);
+  const minPrice = prices.length ? Math.min(...prices) : null;
+  const maxPrice = prices.length ? Math.max(...prices) : null;
+  const formatPrice = value => new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(value);
+  const inventorySummary = [
+    `У категорії «${category.name}» опубліковано ${validProducts.length} товар(ів).`,
+    subcategories.length ? `Напрями каталогу: ${subcategories.join(", ")}.` : "",
+    `За даними каталогу, у наявності ${availableCount}; немає в наявності ${unavailableCount}.`,
+    minPrice !== null ? `Ціни на опубліковані позиції — від ${formatPrice(minPrice)} до ${formatPrice(maxPrice)} грн.` : "",
+    brands.length ? `Бренди, зазначені в картках: ${brands.join(", ")}.` : ""
+  ].filter(Boolean).join(" ");
+  const description = `Товари категорії «${category.name}» в AMAZONSAN: ${validProducts.length} опублікованих позицій, описи, ціни та статус наявності. Перегляньте каталог і зверніться до власника.`;
   const productLinks = validProducts.map((product, index) => {
     const productUrl = `${siteUrl}/product/${encodeURIComponent(product.id)}`;
     const image = typeof product.image_url === "string" && /^https?:\/\//i.test(product.image_url)
@@ -117,7 +132,7 @@ export async function onRequestGet({ request, params, env }) {
   html = /<link\s+rel=["']canonical["'][^>]*>/i.test(html)
     ? html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag)
     : html.replace("</head>", `${canonicalTag}</head>`);
-  const fallback = `<main class="seo-category-page" id="amazonsan-category-page"><p><a href="/">AMAZONSAN — головна</a></p><nav aria-label="Навігаційний шлях"><a href="/">Головна</a> / <span>${escapeHtml(category.name)}</span></nav><h1>${escapeHtml(category.name)} — товари з Amazon в Україні</h1><p>${escapeHtml(description)}</p><p>У категорії опубліковано товарів: ${validProducts.length}.</p><ul>${productLinks}</ul><p><a href="/">Повернутися до каталогу AMAZONSAN</a></p></main>`;
+  const fallback = `<main class="seo-category-page" id="amazonsan-category-page"><p><a href="/">AMAZONSAN — головна</a></p><nav aria-label="Навігаційний шлях"><a href="/">Головна</a> / <span>${escapeHtml(category.name)}</span></nav><h1>${escapeHtml(category.name)} — товари з Amazon в Україні</h1><p>${escapeHtml(inventorySummary)}</p>${subcategories.length ? `<section aria-labelledby="category-subcategories"><h2 id="category-subcategories">Підкатегорії</h2><ul>${subcategories.map(name => `<li>${escapeHtml(name)}</li>`).join("")}</ul></section>` : ""}<section aria-labelledby="category-products"><h2 id="category-products">Опубліковані товари категорії</h2><ul>${productLinks}</ul></section><p><a href="/">Повернутися до каталогу AMAZONSAN</a></p></main>`;
   html = html.replace('<div id="root"></div>', `<div id="root"></div>${fallback}`);
   const categoryStyles = '<style id="amazonsan-category-page-styles">#root{display:none!important}.seo-category-page{max-width:1100px;margin:0 auto;padding:28px 20px;color:#e2e8f0;line-height:1.65}.seo-category-page a{color:#7dd3fc;text-decoration:underline}.seo-category-page h1,.seo-category-page h2{color:#f8fafc}.seo-category-page li{margin:0 0 24px}.seo-category-page article{padding:12px 0;border-bottom:1px solid rgba(148,163,184,.25)}.seo-category-page img{max-height:260px;object-fit:contain}</style>';
   html = html.replace("</head>", `${categoryStyles}</head>`);
