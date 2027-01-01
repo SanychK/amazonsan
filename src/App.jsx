@@ -325,6 +325,12 @@ const [heroPaused,setHeroPaused]=useState(false)
   }
  },[selected])
  useEffect(()=>{
+  const productPath=window.location.pathname.match(/^\/product\/([0-9a-f-]{36})\/?$/i)
+  const ready=Boolean(productPath&&selected?.id&&productPath[1].toLowerCase()===String(selected.id).toLowerCase())
+  document.documentElement.classList.toggle('amazonsan-product-app-ready',ready)
+  return ()=>document.documentElement.classList.remove('amazonsan-product-app-ready')
+ },[selected])
+ useEffect(()=>{
   if(!configured||!selected?.id)return
   let active=true
   const loadProductExtras=async()=>{

@@ -291,7 +291,7 @@ export async function onRequestGet({ request, params, env }) {
   });
 
   const fallback = `
-    <main>
+    <main id="amazonsan-server-product-content" class="seo-product-page">
       <p><a href="/">AMAZONSAN — каталог товарів</a></p>
       <h1>${escapeHtml(title)}</h1>
       ${image ? `<img class="seo-product-image" src="${escapeHtml(image)}" alt="${escapeHtml(title)}" fetchpriority="high" decoding="sync" style="display:block;width:100%;max-width:720px;max-height:none;height:auto;object-fit:contain;object-position:center;margin:0 auto">` : ""}
@@ -385,8 +385,11 @@ export async function onRequestGet({ request, params, env }) {
 
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root">${fallback}</div>`
+    `<div id="root"></div>${fallback}`
   );
+
+  const productStyles = '<style id="amazonsan-product-page-styles">.seo-product-page{max-width:1100px;margin:0 auto;padding:28px 20px;color:#e2e8f0;line-height:1.65}.seo-product-page a{color:#7dd3fc;text-decoration:underline}.seo-product-page h1,.seo-product-page h2{color:#f8fafc}.seo-product-page img{max-height:520px;object-fit:contain}.amazonsan-product-app-ready #amazonsan-server-product-content{display:none!important}</style>';
+  html = html.replace("</head>", `${productStyles}</head>`);
 
   const jsonLdTag = '<script id="amazonsan-server-product-schema" type="application/ld+json">' + escapeJson(schema) + '</script>';
   const jsonLdPattern = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i;
