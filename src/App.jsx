@@ -1,6 +1,7 @@
 import React, {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react'
 import {Search, Heart, UserRound, Menu, X, Bell, SlidersHorizontal, Plus, Pencil, Trash2, Upload, Download, LogOut, Settings, Sparkles, Package, ChevronRight, ExternalLink, ImagePlus, ShieldCheck, LayoutGrid, Clock3, Star, Mail, Lock, Eye, EyeOff, Check, Info, Smartphone, House, Shirt, HeartPulse, Dumbbell, CarFront, Baby, Puzzle, Wrench, PawPrint, BriefcaseBusiness, Coffee, Music2, Sprout, Gem, Luggage, Store, Shapes} from 'lucide-react'
 import {categories, demoProducts} from './data'
+import {slugifyCategory} from './category-seo.js'
 import {supabase, configured} from './supabase'
 const AIStudio = lazy(() => import('./AIStudio.jsx'))
 
@@ -1091,7 +1092,7 @@ AI використовує лише введені дані. Не вигаду�
 <section className="home-section category-showcase">
   <div className="section-head"><div><span className="eyebrow">ЗНАЙДИ СВІЙ НАПРЯМ</span><h2>Популярні категорії</h2><p>Обирай категорію та переходь до відповідних товарів</p></div></div>
   <div className="category-tiles">
-    {categories.map(c=>{const count=publishedProducts.filter(p=>p.category===c.name).length;return <button key={c.name} className="category-tile" onClick={()=>openHeroCategory(c.name)}><span className="category-tile-icon"><CategoryIcon name={c.name} size={25}/></span><b>{c.name}</b><small>{count} {count===1?'товар':count>1&&count<5?'товари':'товарів'}</small><ChevronRight size={16}/></button>})}
+    {categories.map(c=>{const count=publishedProducts.filter(p=>p.category===c.name).length;return <a key={c.name} className="category-tile" href={`/category/${slugifyCategory(c.name)}`} onClick={event=>{event.preventDefault();openHeroCategory(c.name)}}><span className="category-tile-icon"><CategoryIcon name={c.name} size={25}/></span><b>{c.name}</b><small>{count} {count===1?'товар':count>1&&count<5?'товари':'товарів'}</small><ChevronRight size={16}/></a>})}
   </div>
 </section>
 
@@ -1238,16 +1239,17 @@ AI використовує лише введені дані. Не вигаду�
         </button>
 
         {categories.map((c,i)=>(
-          <button
+          <a
             key={c.name}
             className="category-menu-item"
+            href={`/category/${slugifyCategory(c.name)}`}
             style={{'--menu-delay':`${i*25}ms`}}
-            onClick={()=>openHeroCategory(c.name)}
+            onClick={event=>{event.preventDefault();openHeroCategory(c.name)}}
           >
             <span className="category-menu-icon"><CategoryIcon name={c.name} size={22}/></span>
             <span><b>{c.name}</b><small>{c.subs.length} підкатегорій</small></span>
             <ChevronRight/>
-          </button>
+          </a>
         ))}
       </div>
 
