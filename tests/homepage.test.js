@@ -73,6 +73,7 @@ test("homepage exposes visible crawlable product links and structured catalog da
     assert.match(html, /<nav aria-label="Категорії каталогу AMAZONSAN">/);
     assert.match(html, /href="https:\/\/amazonsan\.pages\.dev\/category\/elektronika">Електроніка<\/a>/);
     assert.match(html, /<section class="seo-home-catalog" aria-labelledby="seo-home-catalog-title">/);
+    assert.match(html, /<h1 id="seo-home-catalog-title">Каталог товарів AMAZONSAN — товари з Amazon в Україні<\/h1>/);
     assert.match(html, /Каталог товарів AMAZONSAN/);
     assert.ok(html.indexOf('<section class="seo-home-catalog"') > html.indexOf('<div id="root"></div>'), "catalog content must remain outside the React root");
     assert.match(html, /<a href="https:\/\/amazonsan\.pages\.dev\/product\/529f561f-1558-484c-bff3-95ca665915d1">Навушники Sony &amp; Friends<\/a>/);
