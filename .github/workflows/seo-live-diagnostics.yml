@@ -111,9 +111,16 @@ jobs:
                 error: r.error || null,
                 hasHtml: /text\/html/i.test(r.contentType || ''),
                 hasTitle: /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html),
+                title: html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || null,
+                hasDescription: /<meta\s+[^>]*name=["']description["'][^>]*content=["'][^"']+["']/i.test(html) ||
+                                /<meta\s+[^>]*content=["'][^"']+["'][^>]*name=["']description["']/i.test(html),
                 hasNoindex: /<meta\s+[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) ||
                             /<meta\s+[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html),
-                canonical: html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || null
+                canonical: html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || null,
+                canonicalMatchesRequested: (html.match(/<link\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || null) === url,
+                hasJsonLd: /<script\s+[^>]*type=["']application\/ld\+json["']/i.test(html),
+                hasH1: /<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(html),
+                htmlLangUk: /<html\b[^>]*lang=["']uk["']/i.test(html)
               });
             }
           });
@@ -137,7 +144,12 @@ jobs:
             '- URL failures: ' + results.urlSummary.failed + '\n' +
             '- Non-HTML responses: ' + results.urlSummary.nonHtml + '\n' +
             '- noindex detected: ' + results.urlSummary.noindex + '\n' +
-            '- Missing title: ' + results.urlSummary.missingTitle + '\n\n' +
+            '- Missing title: ' + results.urlSummary.missingTitle + '\n' +
+            '- Missing description: ' + results.urls.filter(x => !x.hasDescription).length + '\n' +
+            '- Canonical mismatch: ' + results.urls.filter(x => !x.canonicalMatchesRequested).length + '\n' +
+            '- Missing JSON-LD: ' + results.urls.filter(x => !x.hasJsonLd).length + '\n' +
+            '- Missing H1: ' + results.urls.filter(x => !x.hasH1).length + '\n' +
+            '- Missing Ukrainian lang: ' + results.urls.filter(x => !x.htmlLangUk).length + '\n\n' +
             '## Sitemap/robots by User-Agent\n\n' +
             Object.entries(results.agents).map(([name, item]) =>
               '### ' + name + '\n' +
